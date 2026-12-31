@@ -6,12 +6,13 @@ Llama tend to make different mistakes, so their agreement is a better one.
 
 from typing import Protocol
 
-import httpx
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel
 
 from adrian.domain.models import ClaimType
+from adrian.integrations.calls import Fuse
 from adrian.models.base import ClaimClassifier
+from adrian.models.llama import ask, new_fuse
 from adrian.settings import Company
 
 MAX_CHARS = 2000
@@ -46,8 +47,8 @@ def question(text: str) -> str:
 class LlamaOpinion:
     """Names a claim type. It cannot say how sure it is."""
 
-    def __init__(self, company: Company):
-        self._attempts = company.llm.attempts
+    def __init__(self, company: Company, fuse: Fuse | None = None):
+        self._attempts, self._fuse = company.llm.attempts, fuse or new_fuse()
         self._llm = ChatOllama(
             model=company.llm.model,
             temperature=0,
@@ -60,19 +61,10 @@ class LlamaOpinion:
 
     def label(self, text: str) -> ClaimType:
         chat = self._llm.with_structured_output(Judgement, method="json_schema")
-        error: Exception | None = None
-        for _ in range(self._attempts):
-            try:
-                reply = chat.invoke(question(text))
-                if reply is None:
-                    raise ValueError("empty reply")
-                return reply.label
-            except httpx.TimeoutException as caught:
-                error = caught
-                break  # trying again would double the customer's wait
-            except Exception as caught:
-                error = caught
-        raise ClassifierError(f"no second opinion: {type(error).__name__}") from error
+        try:
+            return ask(chat, question(text), self._attempts, self._fuse).label
+        except Exception as error:
+            raise ClassifierError(f"no second opinion: {type(error).__name__}") from error
 
 
 class TieBreaker(Protocol):

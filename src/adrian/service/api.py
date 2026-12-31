@@ -25,6 +25,7 @@ from adrian.integrations.shopify import refunded_lines, signed_by_shopify
 from adrian.models.learned_type import Versions
 from adrian.rules.autonomy import why_not_up, wrong_range
 from adrian.service import intake, privacy, review
+from adrian.service.monitor import health as health_of
 from adrian.service.office import Office
 from adrian.service.simulate import Changes, simulate
 from adrian.settings import ROOT
@@ -357,6 +358,7 @@ def create_api(
         t = o.company.thresholds
         return {
             "stopped": o.control.stopped(),
+            "health": health_of(o),
             "levels": levels,
             "learned": Versions(o.store).all(),
             "cases": states,

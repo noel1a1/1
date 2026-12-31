@@ -183,3 +183,5 @@ class ClaimResult(Frozen):
     ruling: Ruling | None = None
     transcript: str = ""
     created_at: datetime
+    seconds: dict[str, float] = {}  # how long each step took
+    failures: tuple[str, ...] = ()

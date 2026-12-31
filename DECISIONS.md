@@ -62,3 +62,7 @@
 | 58 | Tie-break score 0.60, chosen on validation | It added 5 claims and no mistake. 0.50 added 11 claims and one mistake | 0.50 |
 | 59 | Nobody may supply more than 70% of the lessons, so at least two reviewers are needed | One person, careless or dishonest, cannot teach ADRIAN alone | Trusting every reviewer equally |
 | 60 | Automatic replacements are left out for Shopify | There is no repeat-safe way to make one | Draft orders, which could ship twice |
+| 61 | Restoring a backup stops all automatic payouts | Refunds made after the backup are missing from it and could be paid again | Trusting the restored records |
+| 62 | Drift must exceed both a fixed limit and what chance would give | Small weeks move a lot by luck, and false alarms teach people to ignore alerts | A fixed limit alone |
+| 63 | Monitoring lives in ADRIAN's own database and console | Nothing else to run | Prometheus and Grafana, worth it with several machines |
+| 64 | No vector index yet for reused photos | It is needed beyond about 10,000 photos, and the demo has a handful | pgvector now, which SQLite lacks |

@@ -209,6 +209,22 @@ learned = sa.Table(
     sa.Column("active", sa.Boolean, nullable=False),
     sa.Column("at", sa.String, nullable=False),
 )
+# One row per message handled, for monitoring. It holds no customer words.
+runs = sa.Table(
+    "runs",
+    meta,
+    sa.Column("run_id", sa.String, primary_key=True),
+    sa.Column("tenant_id", sa.String, nullable=False),
+    sa.Column("at", sa.Float, nullable=False),
+    sa.Column("waited", sa.Float, nullable=False),
+    sa.Column("seconds", sa.Float, nullable=False),
+    sa.Column("steps", sa.Text, nullable=False),
+    sa.Column("action", sa.String, nullable=False),
+    sa.Column("claim_type", sa.String, nullable=False),
+    sa.Column("sure", sa.Boolean, nullable=False),
+    sa.Column("failures", sa.Text, nullable=False),
+    sa.Index("runs_by_time", "tenant_id", "at"),
+)
 # Messages from store platforms that were already handled.
 webhooks = sa.Table(
     "webhooks",

@@ -45,8 +45,10 @@ LOOKUPS = (
 
 
 class AgentPlanner(LlamaPlanner):
-    def __init__(self, company, search: Callable[[str, Order], tuple[PolicyHit, ...]], today):
-        super().__init__(company)
+    def __init__(
+        self, company, search: Callable[[str, Order], tuple[PolicyHit, ...]], today, fuse=None
+    ):
+        super().__init__(company, fuse)
         self._search, self._today = search, today
 
     def _look_up(self, name: str, words: str, order: Order) -> dict:

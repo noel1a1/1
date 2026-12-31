@@ -3,6 +3,8 @@
 python -m adrian           the web service and one worker, for one computer
 python -m adrian web       only the web service
 python -m adrian worker    only a worker
+python -m adrian backup FILE     save the database
+python -m adrian restore FILE    bring it back into an empty place, with payouts stopped
 """
 
 import logging
@@ -11,6 +13,7 @@ import signal
 import subprocess
 import sys
 import threading
+from pathlib import Path
 
 log = logging.getLogger("adrian")
 
@@ -68,11 +71,30 @@ def both() -> None:
         keeper.join()
 
 
+def copy(what: str, file: Path) -> int:
+    from adrian.settings import database_url
+    from adrian.storage.backup import BackupError, restore, save
+
+    try:
+        if what == "backup":
+            save(database_url(), file)
+            print(f"Saved to {file}.")
+        else:
+            restore(file, database_url())
+            print("Restored. Automatic payouts are stopped until a manager starts them.")
+    except BackupError as error:
+        print(f"Not done: {error}")
+        return 1
+    return 0
+
+
 def main() -> int:
     logging.basicConfig(level=logging.INFO, format="%(asctime)s %(name)s %(levelname)s %(message)s")
     for noisy in ("httpx", "httpcore", "RapidOCR", "faster_whisper"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
     what = sys.argv[1] if len(sys.argv) > 1 else ""
+    if what in ("backup", "restore") and len(sys.argv) == 3:
+        return copy(what, Path(sys.argv[2]))
     if what not in ("", "web", "worker"):
         print(__doc__)
         return 2

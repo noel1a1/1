@@ -5,7 +5,8 @@ import { Problem, Shell, api, percent, plain, rupees, useMe, usePolling, when } 
 type Level = { claim_type: string; level: number; reviewed: number; wrong: number; wrong_range: [number, number]; why_not_up: string | null; changed_at: string; changed_by: string; can_pay: boolean };
 type Rules = Record<"auto_limit_rupees" | "damaged_days" | "damage_score" | "item_match_score" | "risk_score" | "max_questions", number>;
 type Version = { version: number; lessons: number; exam_score: number; active: boolean; at: string };
-type Overview = { learned: Version[]; stopped: boolean; levels: Level[]; cases: Record<string, number>; rules: Rules };
+type Health = { claims: number; alerts: string[]; typical_seconds: number; slow_seconds: number; slow_wait: number; failing_share: number; failures: Record<string, number>; to_person_share: number; drift: { claim_types: number; sure: number } | null; rupees_per_claim: number };
+type Overview = { health: Health; learned: Version[]; stopped: boolean; levels: Level[]; cases: Record<string, number>; rules: Rules };
 type Result = { claims: number; before: Record<string, number>; after: Record<string, number>; automatic_paise: { before: number; after: number }; moved: { case_id: string; before: string; after: string; why: string }[] };
 const LEVELS = ["Shadow: decides in private", "Assist: proposes, a person approves", "Limited: small payouts alone", "Full: payouts up to the limit alone"];
 const RULE: Record<keyof Rules, [string, string]> = {
@@ -46,9 +47,27 @@ export default function Manage() {
             <button className="quiet" disabled={l.level === 0} onClick={() => put("level", { claim_type: l.claim_type, direction: "down" })}>Move down</button></div>
           {l.why_not_up && l.level < 3 && <small>Not yet: {l.why_not_up}.</small>}
         </article>))}</div>
+      <HealthPart h={o.health} />
       <Learned versions={o.learned} use={(version) => put("learned", { version })} />
       <Simulator rules={o.rules} />
     </Shell>
+  );
+}
+
+function HealthPart({ h }: { h: Health }) {
+  const rows: [string, string][] = !h.claims ? [] : [
+    ["Messages handled", String(h.claims)], ["Usual time", `${h.typical_seconds} s`], ["Slowest 1 in 20", `${h.slow_seconds} s or more`],
+    ["Longest waits, 1 in 20", `${h.slow_wait} s or more`], ["Sent to a person", percent(h.to_person_share)],
+    ["Something failed", `${percent(h.failing_share)}${Object.keys(h.failures).length ? ` (${Object.entries(h.failures).map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}`],
+    ["Cost of computing", h.rupees_per_claim ? `₹${h.rupees_per_claim} each` : "₹0, on your own computer"],
+    ["Change from the 4 weeks before", h.drift ? `claim types ${h.drift.claim_types}, certainty ${h.drift.sure} (0 is no change)` : "Not enough messages to compare"],
+  ];
+  return (
+    <section>
+      <h2>Health over the last 7 days</h2>
+      {h.alerts.map((a) => <p key={a} role="alert" className="problem">{a}</p>)}
+      {!h.claims ? <p>No messages handled yet.</p> : <dl className="facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+    </section>
   );
 }
 

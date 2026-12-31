@@ -8,7 +8,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 6: Integrations and learning. Status: started. Plan: `docs/PHASE_6.md`.** Phases 4 and 5 are finished. Reports: `docs/PHASE_4.md`, `docs/PHASE_5.md`. Phase 3 was approved without photos of real damage, so how much real damage is missed is unmeasured. Report: `docs/PHASE_3.md`. Phase 2 was approved with real Indian English speech (Svarah) still unmeasured. Report: `docs/PHASE_2.md`. Phase 1 left two things open: the owner's label check and Svarah access. Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
+**Phase 8: Final evaluation and job package. Status: started. Plan: `docs/PHASE_8.md`.** Phases 4 to 7 are finished. Reports: `docs/PHASE_4.md` to `docs/PHASE_7.md`. Phase 3 was approved without photos of real damage, so how much real damage is missed is unmeasured. Report: `docs/PHASE_3.md`. Phase 2 was approved with real Indian English speech (Svarah) still unmeasured. Report: `docs/PHASE_2.md`. Phase 1 left two things open: the owner's label check and Svarah access. Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
 
 Update this section when a phase starts or ends. Work on one phase at a time. **Owner's decision, 1 January 2027: carry on through Phases 4 to 8 without stopping for approval at each one.** Still ask before creating accounts, publishing anything online, spending money or breaking a rule below. Still report each phase in `docs/`.
 
@@ -95,6 +95,10 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 | Measure policy search (choose on validation, report test) | `uv run --env-file .env python -m evaluation.policy_search validation` |
 | Train the learned next-step ranking (seconds) | `uv run --env-file .env python -m training.train_next_step` |
 | Compare planners (needs Ollama) | `uv run --env-file .env python -m evaluation.next_step validation` |
+| Measure learning and false feedback (`validation`, then `test`) | `uv run --env-file .env python -m evaluation.learning validation` |
+| Load test, needs no models | `uv run python -m evaluation.load_test` |
+| Speed with the real models (needs Ollama) | `uv run --env-file .env python -m evaluation.real_speed` |
+| Back up, restore | `uv run --env-file .env python -m adrian backup FILE`, `... restore FILE` |
 | Check labels against a person | `uv run python evaluation/label_check.py` |
 | Lint and format | `uv run ruff check .` and `uv run ruff format .` |
 

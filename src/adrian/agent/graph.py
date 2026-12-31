@@ -8,8 +8,10 @@ Progress is saved after each step, so a claim interrupted by a crash can carry o
 customer sent (raw text, voice, pictures) is handed to the steps but never saved with the progress.
 """
 
+import functools
 import logging
 import math
+import time
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
@@ -111,6 +113,20 @@ class State(TypedDict, total=False):
     ruling: Ruling
     succeeded: bool
     reply: str
+    seconds: dict[str, float]
+
+
+def _timed(name: str, step: Callable) -> Callable:
+    """Add how long the step took to the claim's progress."""
+
+    @functools.wraps(step)  # LangGraph reads the step's signature
+    def run(s: State, *args, **kwargs) -> State:
+        started = time.perf_counter()
+        out = step(s, *args, **kwargs)
+        took = round(time.perf_counter() - started, 4)
+        return {**out, "seconds": {**s.get("seconds", {}), name: took}}
+
+    return run
 
 
 def _thread(name: str) -> dict:
@@ -125,7 +141,7 @@ class Adrian:
         steps = [self._listen, self._understand, self._plan, self._check, self._act, self._queue]
         names = ["listen", "understand", "make_plan", "check_plan", "act", "queue"]
         for name, step in zip(names, steps, strict=True):
-            graph.add_node(name, step)
+            graph.add_node(name, _timed(name, step))
         for start, end in zip([START, *names], [*names, END], strict=True):
             graph.add_edge(start, end)
         self._graph = graph.compile(checkpointer=parts.progress)
@@ -181,6 +197,8 @@ class Adrian:
             ruling=state["ruling"],
             transcript=state["new_text"] if state["spoken"] else "",
             created_at=datetime.now(UTC),
+            seconds=state["seconds"],
+            failures=tuple(state["failures"]),
         )
 
     def _try(self, failures: list[str], name: str, work: Callable, default):

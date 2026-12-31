@@ -92,6 +92,15 @@ class Learning(Strict):
     tie_break_score: float = Field(gt=0, le=1)
 
 
+class Monitoring(Strict):
+    min_claims: int = Field(gt=0)
+    max_seconds: float = Field(gt=0)
+    max_wait_seconds: float = Field(gt=0)
+    max_failure_share: float = Field(gt=0, le=1)
+    max_shift: float = Field(gt=0)
+    rupees_per_hour: float = Field(ge=0)
+
+
 class LLM(Strict):
     model: str
     timeout_seconds: float = Field(gt=0)
@@ -114,6 +123,7 @@ class Company(Strict):
     privacy: Privacy
     shop: Shop
     learning: Learning
+    monitoring: Monitoring
 
 
 COMPANIES = ROOT / "config" / "companies"

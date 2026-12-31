@@ -23,6 +23,7 @@ from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
 from adrian.models.bill import RapidBillReader  # noqa: E402
 from adrian.models.fine_tuned import FineTunedClassifier, FineTunedSentiment  # noqa: E402
 from adrian.models.learned_type import LearnedTypes, Teacher  # noqa: E402
+from adrian.models.llama import new_fuse  # noqa: E402
 from adrian.models.next_step import LearnedPlanner  # noqa: E402
 from adrian.models.photo_copy import PhotoCopyFinder  # noqa: E402
 from adrian.models.risk import XgbRisk  # noqa: E402
@@ -122,6 +123,7 @@ def build_all(offices: dict[str, Office]) -> dict[str, Adrian]:
     embedder, vision = Embedder(), ClipPhotoModel(first.thresholds, photos)
     speech, bills, risk = WhisperSpeech(), RapidBillReader(), XgbRisk()
     trained, sentiment = claim_classifier(), sentiment_model()
+    fuse = new_fuse()  # there is one Ollama, so everything that uses it shares one breaker
 
     def one(office: Office) -> Adrian:
         company = office.company
@@ -130,6 +132,7 @@ def build_all(offices: dict[str, Office]) -> dict[str, Adrian]:
             company,
             lambda words, order: policies.search(ClaimType.OTHER, words, order),
             date.today,
+            fuse,
         )
         return Adrian(
             Parts(
@@ -140,7 +143,7 @@ def build_all(offices: dict[str, Office]) -> dict[str, Adrian]:
                 speech=speech,
                 classifier=TwoOpinions(
                     trained,
-                    LlamaOpinion(company),
+                    LlamaOpinion(company, fuse),
                     company.thresholds.claim_type_confidence,
                     LearnedTypes(office.store, company, embedder),
                 ),

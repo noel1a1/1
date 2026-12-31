@@ -19,6 +19,7 @@ from adrian.storage.tables import (
     photo_descriptions,
     photos,
     queue,
+    runs,
     webhooks,
 )
 
@@ -321,6 +322,16 @@ class Store:
                     compensation.c.status != "done",
                 )
             )
+
+    # Monitoring
+    def add_run(self, **row) -> None:
+        with self.engine.begin() as db:
+            db.execute(self._insert_new(runs).values(tenant_id=self.tenant_id, **row))
+
+    def runs_since(self, at: float) -> list[dict]:
+        query = sa.select(runs).where(runs.c.tenant_id == self.tenant_id, runs.c.at >= at)
+        with self.engine.connect() as db:
+            return [dict(r) for r in db.execute(query).mappings()]
 
     # Privacy
     def erase_case(self, case_id: str) -> None:

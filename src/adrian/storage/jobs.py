@@ -28,6 +28,7 @@ class Job:
     text: str
     attempts: int
     worker: str
+    created: float
     files: dict[str, bytes]
 
 

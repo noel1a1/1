@@ -10,13 +10,14 @@ from collections.abc import Callable
 from datetime import date
 from typing import Literal
 
-import httpx
 from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, SystemMessage
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel, Field
 
 from adrian.domain.models import Action, Category, ClaimType, Evidence, Order, Plan, Question
+from adrian.integrations.calls import Fuse
 from adrian.models.base import Planner
+from adrian.models.llama import ask, new_fuse
 from adrian.rules.checker import outside_window
 from adrian.settings import Company
 
@@ -169,8 +170,8 @@ class PlanReply(BaseModel):
 
 
 class LlamaPlanner:
-    def __init__(self, company: Company):
-        self._company = company
+    def __init__(self, company: Company, fuse: Fuse | None = None):
+        self._company, self._fuse = company, fuse or new_fuse()
         self.source = company.llm.model
         self._llm = self._chat(company.llm.timeout_seconds)
 
@@ -197,19 +198,10 @@ class LlamaPlanner:
 
     def _ask(self, messages: list[BaseMessage], schema: type[BaseModel]):
         chat = self._llm.with_structured_output(schema, method="json_schema")
-        error: Exception | None = None
-        for _ in range(self._company.llm.attempts):
-            try:
-                reply = chat.invoke(messages)
-                if reply is None:
-                    raise ValueError("empty reply")
-                return reply
-            except httpx.TimeoutException as caught:
-                error = caught
-                break  # trying again would double the customer's wait
-            except Exception as caught:  # any failure must end in a person, never an approval
-                error = caught
-        raise PlannerError(f"no valid plan: {type(error).__name__}") from error
+        try:
+            return ask(chat, messages, self._company.llm.attempts, self._fuse)
+        except Exception as error:  # any failure must end in a person, never an approval
+            raise PlannerError(f"no valid plan: {type(error).__name__}") from error
 
     def plan(self, evidence: Evidence, order: Order) -> Plan:
         question = next_question(evidence, self._company)

@@ -71,3 +71,11 @@ learning:                      # from claim types that people confirmed: docs/PH
   min_exam_score: 0.60         # a new version must score this on the fixed exam
   max_exam_drop: 0.03          # and may not fall further than this below the one in use
   tie_break_score: 0.60        # chosen on validation: adds claims without adding mistakes
+
+monitoring:                    # alerts in the manager console, over the last 7 days
+  min_claims: 30               # no alerts on fewer messages than this
+  max_seconds: 30
+  max_wait_seconds: 120
+  max_failure_share: 0.05
+  max_shift: 0.25              # drift: a common limit for the population stability index
+  rupees_per_hour: 0           # cost of the computer. 0 = your own, and no AI service is paid
