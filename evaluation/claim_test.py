@@ -7,6 +7,7 @@ rule that a claim type counts as sure only when DistilBERT and Llama agree.
 """
 
 import numpy as np
+from scipy.stats import binomtest
 from sklearn.metrics import confusion_matrix, f1_score
 
 from adrian.datasets.claims import English, Split
@@ -28,12 +29,6 @@ everyone = np.arange(len(test))
 
 def macro(guess, rows):
     return f1_score(truth[rows], guess[rows], average="macro", labels=LABELS, zero_division=0)
-
-
-def share(rows, chosen, good):
-    """Of the chosen claims in this redraw, the share that are good."""
-    picked = rows[chosen[rows]]
-    return good[picked].mean() if len(picked) else np.nan
 
 
 def fine_tuned(seed):
@@ -79,7 +74,8 @@ for name, guess, counted in (
 ):
     for what, chosen in (("sure", counted), ("sure, damaged", counted & (guess == "damaged"))):
         good = guess == truth
-        low, high = interval(lambda i, c=chosen, g=good: share(i, c, g), len(test))
+        # Exact interval: redrawing cannot show doubt when no mistake was seen.
+        low, high = binomtest(int(good[chosen].sum()), int(chosen.sum())).proportion_ci()
         print(f"{name:27} {what:14} {chosen.sum():3} right {good[chosen].sum():3}", end="")
         print(f" = {good[chosen].mean():.0%} (95% {low:.0%} to {high:.0%})")
 wrong = (sure >= limit) & (bert == llama) & (bert == "damaged") & (truth != "damaged")

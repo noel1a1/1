@@ -18,10 +18,11 @@ Replace the Phase 0 claim classifier, which scores macro F1 0.57 on synthetic te
 | 6 | Speech: how often errors change the claim type | Synthetic claims in Windows' Indian, UK and US voices |
 | 7 | Sentiment model, used for queue priority only (rule 5) | DynaSent, plus the baseline |
 
-## Needs the owner's approval
+## Needs the owner
 
-- **Transformers library** and the **DistilBERT** weights (268 MB, Apache 2.0). A new major dependency. Training runs on the CPU, so the large CUDA download is not needed unless it proves too slow.
+- **Decide:** should ADRIAN count a claim type as sure only when DistilBERT and Llama agree? See the last table.
 - **Svarah** access terms, for the only real Indian English speech.
+- Transformers and DistilBERT were approved and added on 31 December 2026.
 
 ## Limits known in advance
 
@@ -46,7 +47,9 @@ Replace the Phase 0 claim classifier, which scores macro F1 0.57 on synthetic te
 
 ### Training claims
 
-Llama wrote 1,413 usable claims. Its blind second label matched on 1,141 (81%). Samples show errors in both the first and the second labels.
+Llama wrote 1,413 claims. Its blind second label matched on 1,141 (81%). Samples show errors in both the first and the second labels.
+
+**Correction:** 60 of the 1,413 were Hinglish although Llama was asked for English. A word-list filter now removes them (38 had matching labels). DistilBERT trains on 1,271 English claims: the matching Llama claims plus the Phase 0 English patterns. The first five rows of the next table were measured before the filter.
 
 ### Claim type, on 96 synthetic validation claims
 
@@ -57,9 +60,42 @@ Llama wrote 1,413 usable claims. Its blind second label matched on 1,141 (81%). 
 | Baseline, Llama claims with matching labels | 1,141 | 0.59 (0.49 to 0.68) |
 | Baseline, Llama's second labels | 1,413 | 0.54 (0.43 to 0.62) |
 | Baseline, Phase 0 + matching Llama claims | 1,636 | 0.63 (0.53 to 0.72) |
+| Baseline, English only | 1,271 | 0.62 (0.52 to 0.71) |
+| DistilBERT, English only, 3 seeds | 1,271 | mean 0.74, spread 0.01 |
 | **Llama 3.2 3B itself, no training** | 0 | **0.81 (0.72 to 0.88)** |
 
-- Llama takes about 1.4 s a claim (timed with the tests running alongside), against milliseconds for the baseline, and gives no confidence score. ADRIAN needs one to know when to ask.
-- Claude wrote both Llama's label descriptions and the validation claims, which may flatter Llama.
-- **DistilBERT now has to beat 0.81, not just the baseline,** or be close to it and much faster.
-- Nothing here has been run on the synthetic test claims, and the app still uses the Phase 0 classifier.
+- The rule fixed beforehand was the lowest threshold where 90% of answered claims are right. DistilBERT alone met it on only one of three seeds: it is often wrong while very sure.
+- Where DistilBERT (seed 0) and Llama agreed, 60 of 64 were right. That rule, seed 0 and the existing 0.60 threshold were committed (`0d14707`) before the test was run.
+- Claude wrote both Llama's label descriptions and these claims, which may flatter Llama.
+
+### Claim type, on 300 synthetic test claims (run once)
+
+Macro F1 with 95% intervals.
+
+| Model | All (300) | Indian English (150) | Other English (150) |
+|---|---|---|---|
+| Phase 0 baseline | 0.57 (0.51 to 0.62) | 0.61 (0.53 to 0.68) | 0.53 (0.44 to 0.60) |
+| Baseline, same training claims as DistilBERT | 0.63 (0.58 to 0.68) | 0.69 (0.61 to 0.75) | 0.58 (0.50 to 0.65) |
+| **DistilBERT, seed 0** | **0.78 (0.74 to 0.83)** | 0.79 (0.72 to 0.85) | 0.78 (0.71 to 0.84) |
+| Llama 3.2 3B, no training | 0.86 (0.82 to 0.90) | 0.84 (0.78 to 0.90) | 0.89 (0.83 to 0.93) |
+
+- Three seeds: mean 0.78, spread 0.01.
+- Fine-tuning gains 0.15 over the baseline on the same data (0.10 to 0.21).
+- DistilBERT is 0.08 **worse** than Llama (0.02 to 0.14).
+- DistilBERT takes 35 ms a claim on the CPU; Llama about 1.4 s on the GPU.
+
+What happens when ADRIAN would act on the claim type (threshold 0.60, exact 95% intervals):
+
+| Rule | Claims it is sure about | Right | Called damaged | Right |
+|---|---|---|---|---|
+| Phase 0 baseline | 121 of 300 | 79% (71 to 86) | 32 | 27 |
+| DistilBERT alone | 276 of 300 | 82% (76 to 86) | 43 | 41 |
+| **DistilBERT and Llama agree** | **207 of 300** | **97% (93 to 99)** | **33** | **33** |
+
+- 33 of 33 does not mean never wrong: the interval is 89% to 100%.
+- Agreement asks or escalates on 31% of claims, and calls Llama for every claim.
+- The app still uses the Phase 0 classifier until the owner decides.
+
+### Still to do in Phase 2
+
+Put the chosen classifier in the app, repeat the speech test with it, time Whisper alone, the sentiment model, and Svarah.

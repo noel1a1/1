@@ -79,6 +79,9 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 | Download and verify datasets | `uv run --env-file .env python -m adrian.datasets.sources` |
 | Measure the datasets | `uv run --env-file .env python evaluation/data_report.py` |
 | Baseline on synthetic test claims | `uv run python evaluation/claims_synthetic.py` |
+| Fine-tune the claim classifier (about 25 min for three seeds at once) | `uv run --env-file .env python -m training.train_claim_type SEED` |
+| Compare classifiers on validation | `uv run --env-file .env python -m evaluation.classifier_choices` |
+| Score classifiers on the test claims (report only) | `uv run --env-file .env python -m evaluation.claim_test` |
 | Check labels against a person | `uv run python evaluation/label_check.py` |
 | Lint and format | `uv run ruff check .` and `uv run ruff format .` |
 
