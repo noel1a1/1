@@ -1,6 +1,6 @@
 # DEMO DATA. DemoKart is a fictional retailer. Change company rules here, not in code.
 tenant_id: demokart
-company_name: DemoKart (fictional demo store)
+company_name: DemoKart        # fictional
 automatic_actions: true        # false sends every payout to a person
 
 payouts:

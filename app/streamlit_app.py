@@ -4,9 +4,7 @@ import logging
 
 import streamlit as st
 
-from adrian.agent.graph import OrderNotFound
 from adrian.agent.replies import rupees
-from adrian.bootstrap import build
 from adrian.domain.models import Action, ClaimInput
 
 st.set_page_config(page_title="ADRIAN", page_icon="📦", layout="centered")
@@ -22,9 +20,13 @@ NEXT_STEP = {
 
 @st.cache_resource(show_spinner="Loading the speech, photo and language models…")
 def get_adrian():
+    # Imported here because it takes a while, and the page should say so instead of staying blank.
+    from adrian.bootstrap import build
+
     return build()
 
 
+st.title("ADRIAN")
 adrian = get_adrian()
 shop, store = adrian.p.shop, adrian.p.store
 
@@ -46,6 +48,8 @@ def explain(result) -> None:
 
 
 def claim_tab() -> None:
+    from adrian.agent.graph import OrderNotFound  # slow to import; loaded by now
+
     customer = st.selectbox("Demo customer", shop.customers())
     orders = {
         f"{o.order_id}: {o.product}, {rupees(o.amount_paise)}": o for o in shop.orders_for(customer)
@@ -127,9 +131,8 @@ def cases_tab() -> None:
                 st.json(row["detail"], expanded=False)
 
 
-st.title("ADRIAN")
 st.caption(
-    f"AI claims assistant for {adrian.p.company.company_name}. "
+    f"AI claims assistant for {adrian.p.company.company_name}, a fictional demo store. "
     "All customers, orders and refunds are invented, and no money moves."
 )
 make, review = st.tabs(["Make a claim", "Cases"])

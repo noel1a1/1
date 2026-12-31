@@ -6,7 +6,7 @@ from adrian.domain.models import Action, Order, PolicyHit, Question, Ruling
 from adrian.settings import Company
 
 INTRO = (
-    "I'm ADRIAN, {company}'s AI assistant. "
+    "I'm ADRIAN, the AI assistant for {company}. "
     "You can ask for a person at any time by typing “talk to a person”."
 )
 

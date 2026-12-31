@@ -6,7 +6,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 0: Foundation and first working slice. Status: plan awaiting the owner's approval. No application code yet.**
+**Phase 0: Foundation and first working slice. Status: built, waiting for a real photo of a damaged item and the owner's approval.** Results and gaps: `docs/PHASE_0.md`.
 
 Update this section when a phase starts or ends. Work on one phase at a time and stop for approval at the end of each.
 
@@ -65,18 +65,19 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 
 ## Commands
 
-**Planned. None of these work until Phase 0 creates the project; confirm or correct them then.**
-
 | Task | Command |
 |---|---|
 | Install | `uv sync` |
-| Run the app | `uv run streamlit run app/streamlit_app.py` |
+| Run the app | `uv run --env-file .env python -m adrian` |
 | All tests | `uv run pytest` |
 | Tests for the 15 rules only | `uv run pytest tests/rules` |
+| Measure the claim baseline | `uv run python evaluation/claim_baseline.py` |
+| Measure Llama's plans (needs Ollama) | `uv run python evaluation/planner_live.py` |
 | Lint and format | `uv run ruff check .` and `uv run ruff format .` |
 
 ## Development machine
 
 - Windows 11, Python 3.12 (the default `py` is 3.14, so name 3.12 explicitly), 16 GB RAM, RTX 3050 Ti with 4 GB VRAM.
 - Load one GPU model at a time.
-- Drive C: is nearly full. Keep model and dataset caches on D:.
+- Drive C: is nearly full. Keep model and dataset caches on D: (`HF_HOME` in `.env`; set `UV_CACHE_DIR=D:/adrian-cache/uv` and `UV_LINK_MODE=copy` when installing).
+- The owner's own recordings and photos live in `data/private/`, which Git ignores. Never commit them.
