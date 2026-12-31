@@ -1,6 +1,6 @@
 # Phase 3: Photos, bills and risk
 
-Status: **started 31 December 2026.**
+Status: **finished 1 January 2027, waiting for the owner's approval.** One gap is left open: no photo of real damage has been tested (owner's decision to go on without them).
 
 ## Goal
 
@@ -36,6 +36,22 @@ OpenCV, RapidOCR and XGBoost (all Apache 2.0) and the Amazon photo index (CC BY 
 | Roboflow sets | Origin of the images not established |
 
 ## Results so far
+
+### Damage: only false alarms are measured
+
+Undamaged goods should never be paid out. 3,011 real catalogue photos from the test products, run once. "Passes" means damage scored 0.80 or more **and** the item was accepted.
+
+| The photo shows | Damage seen | **Passes both checks (false approval)** |
+|---|---|---|
+| The right item, undamaged | 0.4% (0.2 to 0.7) | **0.3% (8 photos, 0.1 to 0.5)** |
+| Another item of the same type, undamaged | 0.4% (0.2 to 0.7) | 1 photo (0 to 0.2%) |
+| Another type of product, undamaged | 0.5% (0.3 to 0.8) | 0 photos (0 to 0.1%) |
+
+- Rule set beforehand: at most 1% of undamaged photos may score as damaged, and the limit may rise from 0.80 but not fall. On validation 0.80 passed 0.4%, so it stayed.
+- **False rejections are not measured.** Nobody knows how much real damage this check misses. If it misses a lot, honest customers are asked for more photos and then reach a person; they are not refused.
+- The model is zero-shot CLIP, not fine-tuned. Fine-tuning needs damage photos.
+- The photos are clean shop pictures, assumed undamaged. Messy phone photos could raise more false alarms.
+- The copy, bill, risk and photo-quality checks are not part of these figures.
 
 ### Reused photos
 
@@ -110,3 +126,13 @@ Each product's second photo plays the customer's photo. Rule set beforehand: acc
 - **Risk data will be synthetic.** No public data links claims to confirmed fraud. The model can only recover patterns we put in, so its scores will show that the method works, not that it catches real fraud.
 - CORD bills are Indonesian receipts, not Indian ones.
 - A small set of the owner's photos gives wide intervals.
+
+## What does not work yet
+
+- **No photo of real damage has been tested**, so nobody knows how often ADRIAN recognises real damage. No automatic refund has been made on a real damage photo either. This gap has been open since Phase 0.
+- Copy detection flags 6% of innocent catalogue photos, above the 1% we set, and misses 89 of 100 copies with a banner over a corner.
+- About one in three photos of a different item of the same type is accepted as the right item.
+- Bill reading has not been tried on real Indian bills. It finds the right total on 73% of real Indonesian ones.
+- The risk model has seen only invented claims.
+- Copy detection compares each photo with every earlier one in memory. That is fine for a demo and must change before large numbers of claims (Phase 7).
+- Photo size, sharpness and copy limits were set by judgement, not chosen on validation data.

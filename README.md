@@ -6,7 +6,7 @@ ADRIAN handles customer claims for an online store from text, voice and photos. 
 
 Every AI model runs on your own computer. There are no paid APIs and no API keys. The store, customers, orders and refunds are invented, and no money moves.
 
-**Status: Phase 3 of 8, in progress.** Damaged-item claims work end to end. Other claim types go to a person.
+**Status: Phase 3 of 8, finished and waiting for approval.** Damaged-item claims work end to end. Other claim types go to a person.
 
 ## Run it
 
