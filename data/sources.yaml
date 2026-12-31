@@ -16,6 +16,7 @@ sentimix:
   licence: CC-BY-4.0
   page: https://zenodo.org/records/3974927
   synthetic: false
+  blocked: "Paused: Hindi and Hinglish are out of scope for now"
   files:
     - name: sentimix.zip
       url: https://zenodo.org/api/records/3974927/files/Semeval_2020_task9_data.zip/content
@@ -27,6 +28,7 @@ fleurs_hindi:
   licence: CC-BY-4.0
   page: https://huggingface.co/datasets/google/fleurs
   synthetic: false
+  blocked: "Paused: Hindi and Hinglish are out of scope for now"
   files:
     - name: dev.tsv
       url: https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/dev.tsv
@@ -60,6 +62,7 @@ mucs_hinglish:
   licence: CC-BY-SA-4.0
   page: https://www.openslr.org/104/
   synthetic: false
+  blocked: "Paused: Hindi and Hinglish are out of scope for now"
   files:
     - name: hindi_english_test.tar.gz
       url: https://www.openslr.org/resources/104/Hindi-English_test.tar.gz

@@ -75,7 +75,7 @@ def claim_tab() -> None:
     waiting = bool(chat["turns"]) and chat["turns"][-1]["result"].action is Action.ASK
     st.subheader("Your answer" if waiting else "What went wrong?")
     with st.form("claim", clear_on_submit=True):
-        text = st.text_area("Type here in English, Hindi or Hinglish", max_chars=2000)
+        text = st.text_area("Type here in English", max_chars=2000)
         voice = st.audio_input("Or record it")
         voice_file = st.file_uploader(
             "Or add a recording (up to 3 minutes)", type=["wav", "mp3", "m4a", "mp4", "ogg"]

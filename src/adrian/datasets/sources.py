@@ -144,6 +144,7 @@ def main() -> int:
         for name, source in load_sources().items():
             if source.blocked:
                 print(f"SKIP  {name}: {source.blocked}")
+                continue
             for item in source.files:
                 jobs.append((name, item, pool.submit(download, root / name, item)))
         for name, item, job in jobs:

@@ -5,7 +5,6 @@ Run: uv run --env-file .env python evaluation/data_report.py
 
 import csv
 import json
-import tarfile
 from collections import Counter
 
 import pyarrow.parquet as parquet
@@ -51,25 +50,6 @@ def report_fleurs():
         print(shares(row[6] for row in rows))
 
 
-def report_mucs():
-    segments, words = [], 0
-    with tarfile.open(folder / "mucs_hinglish" / "hindi_english_test.tar.gz", "r|gz") as archive:
-        recordings = 0
-        for member in archive:
-            name = member.name.rsplit("/", 1)[-1]
-            recordings += name.endswith(".wav")
-            if name == "segments":
-                lines = archive.extractfile(member).read().decode("utf-8").splitlines()
-                segments = [line.split() for line in lines if line.strip()]
-            elif name == "text":
-                text = archive.extractfile(member).read().decode("utf-8")
-                words = sum(len(line.split()) - 1 for line in text.splitlines() if line.strip())
-    hours = sum(float(s[3]) - float(s[2]) for s in segments) / 3600
-    print(
-        f"  test: {len(segments)} clips from {recordings} recordings, {hours:.1f} h, {words} words"
-    )
-
-
 def report_products():
     files = sorted((folder / "amazon_berkeley_objects").glob("listings-*.parquet"))
     columns = ["item_id", "country", "product_type", "main_image_id"]
@@ -90,10 +70,9 @@ def report_bills():
 
 
 for title, report in {
-    "SentiMix Hinglish": report_sentimix,
+    "SentiMix Hinglish (paused)": report_sentimix,
     "Bitext": report_bitext,
-    "FLEURS Hindi": report_fleurs,
-    "MUCS 2021 Hinglish": report_mucs,
+    "FLEURS Hindi (paused)": report_fleurs,
     "Amazon Berkeley Objects": report_products,
     "CORD v2": report_bills,
 }.items():

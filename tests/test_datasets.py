@@ -4,7 +4,7 @@ import pytest
 from pydantic import ValidationError
 
 from adrian.datasets import claims, public, sources, splits
-from adrian.datasets.claims import ClaimRecord, Language, Origin, Split
+from adrian.datasets.claims import ClaimRecord, English, Origin, Split
 from adrian.domain.models import ClaimType
 
 
@@ -13,7 +13,7 @@ def claim(number, text, writer="V01", **changes):
         "claim_id": f"c{number}",
         "writer": writer,
         "text": text,
-        "language": Language.ENGLISH,
+        "english": English.INDIAN,
         "origin": Origin.ROLE_PLAYED,
     }
     return ClaimRecord(**(values | changes))
@@ -93,9 +93,9 @@ def test_contact_details_are_refused():
         claim(1, "cup broken, call 9876543210")
 
 
-def test_saving_and_loading_keeps_hindi(tmp_path):
+def test_saving_and_loading_keeps_every_character(tmp_path):
     path = tmp_path / "claims.jsonl"
-    records = [claim(1, "मेरा मग टूटा हुआ आया है", language=Language.HINDI)]
+    records = [claim(1, "Paid ₹499, the “café” mug is broken 😡", english=English.OTHER)]
     claims.save(records, path)
     assert claims.load(path) == records
     claims.save(records * 2, path)
@@ -104,6 +104,16 @@ def test_saving_and_loading_keeps_hindi(tmp_path):
 
 
 # --- splits
+
+
+def test_paused_datasets_are_not_downloaded(monkeypatch):
+    item = file_for(b"x")
+    paused = sources.Source(
+        use="u", licence="l", page="https://p", synthetic=False, blocked="Paused", files=(item,)
+    )
+    monkeypatch.setattr(sources, "load_sources", lambda: {"old": paused})
+    monkeypatch.setattr(sources, "download", lambda *args: pytest.fail("downloaded"))
+    assert sources.main() == 0
 
 
 def test_near_copies_are_dropped_and_human_text_wins():

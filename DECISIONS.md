@@ -14,7 +14,8 @@
 | 10 | Question limits and "with a person" status count per order, not per case | Opening a new case must not reset them | Per case |
 | 11 | SQLite now, PostgreSQL in Phase 5 | Nothing to install yet; SQLAlchemy keeps the move small | PostgreSQL from day one |
 | 12 | PyAV held below version 17 | faster-whisper 1.2 crashed with 19.1, and 16.1 works | Newest version |
-| 13 | Claims are collected from volunteers | No public dataset has real claims with our five types in English or Hinglish | Relabelling Bitext; testing on generated text |
+| 13 | Claims are collected from volunteers | No public dataset has real claims with our five types | Relabelling Bitext; testing on generated text |
 | 14 | A writer's claims all stay in one split, chosen by a hash | People repeat their own phrases, which would inflate scores | Random split by claim |
 | 15 | Amazon Berkeley Objects comes from Hugging Face's copy | Same image bytes, publishes checksums, much faster | Amazon's server, about 50 KB/s per connection |
 | 16 | Usernames and links in tweets are masked on reading | They are real people's accounts | Using the tweets as published |
+| 17 | English only for now: Indian English and other English | Owner's decision. All 400 claims go to one language, so results are firmer. Hindi and Hinglish data stay registered but paused | Hinglish alongside English, as first planned |

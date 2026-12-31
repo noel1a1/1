@@ -14,10 +14,11 @@ from adrian.domain.models import ClaimType, Frozen
 from adrian.privacy.redact import redact
 
 
-class Language(StrEnum):
-    ENGLISH = "english"
-    HINGLISH = "hinglish"
-    HINDI = "hindi"
+class English(StrEnum):
+    """Results are reported for each group. The writer says which one fits them."""
+
+    INDIAN = "indian"
+    OTHER = "other"
 
 
 class Origin(StrEnum):
@@ -36,7 +37,7 @@ class ClaimRecord(Frozen):
     claim_id: str = Field(pattern=r"^[\w-]+$")
     writer: str = Field(pattern=r"^(V\d{2,}|OWNER|MODEL)$")  # a code, never a name
     text: str = Field(min_length=3, max_length=2000)
-    language: Language
+    english: English
     origin: Origin
     card: str | None = None
     label: ClaimType | None = None  # the owner's label

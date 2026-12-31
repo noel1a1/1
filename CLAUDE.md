@@ -2,6 +2,8 @@
 
 **Agentic Dispute Resolution with Image, Audio and NLP.** It resolves customer claims (damaged, wrong, defective, missing, overcharged) for a fictional Indian online retailer from voice, text and photos. All products, orders, customers and policies are invented demo data and are marked as such.
 
+**Languages (owner's decision, for now): Indian English and regular English only.** Report the two separately. Hindi and Hinglish are paused; do not collect, train on or claim support for them.
+
 Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase

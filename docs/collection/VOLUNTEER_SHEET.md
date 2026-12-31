@@ -4,7 +4,7 @@ Thank you for helping. Please read and agree to the consent note first. It takes
 
 1. Imagine you ordered from an online shop called DemoKart. Read a card, then **look away from it** and write the message you would really send.
 2. Use your own words. Don't copy the card. Short, long, angry, polite, with spelling mistakes: all fine.
-3. Write in the language you would normally use. For about half the cards, please use Hinglish if that is natural for you ("order abhi tak nahi aaya").
+3. Write in English, the way you normally write it. Don't correct your style to sound formal or "proper".
 4. You may change the product to something you really buy.
 5. Don't include real names, phone numbers, addresses or order numbers.
 6. Please don't use ChatGPT or any other AI tool. We need how people really write.
@@ -42,7 +42,7 @@ If you have had a real problem like one of these, write about that one and mark 
 
 ## What to send back
 
-For each message: card number, language (English, Hinglish or Hindi), your message, and "real" if it really happened to you.
+For each message: card number, your message, and "real" if it really happened to you. Also tell us once whether you mostly use Indian English or another kind of English.
 
 ## Optional extras
 
