@@ -1,6 +1,6 @@
 """One claim, start to finish, as a LangGraph flow:
 
-    listen -> understand -> plan -> check -> act
+    listen -> understand -> plan -> check -> act -> queue
 
 Any model failure becomes a flag, and a flag always leads to a person.
 """
@@ -14,6 +14,7 @@ from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
 
+from adrian.agent.queue import REASONS, queue_order
 from adrian.agent.replies import write_reply
 from adrian.domain.models import (
     Action,
@@ -29,7 +30,13 @@ from adrian.domain.models import (
 )
 from adrian.integrations.base import StoreAdapter
 from adrian.knowledge.search import PolicySearch
-from adrian.models.base import ClaimClassifier, PhotoModel, Planner, SpeechModel
+from adrian.models.base import (
+    ClaimClassifier,
+    PhotoModel,
+    Planner,
+    SentimentModel,
+    SpeechModel,
+)
 from adrian.privacy.photos import BadPhoto, clean_photo
 from adrian.privacy.redact import redact
 from adrian.rules.checker import check
@@ -63,6 +70,7 @@ class Parts:
     vision: PhotoModel
     policies: PolicySearch
     planner: Planner
+    sentiment: SentimentModel
 
 
 class State(TypedDict, total=False):
@@ -87,8 +95,8 @@ class Adrian:
         self.p = parts
         self._today = today
         graph = StateGraph(State)
-        steps = [self._listen, self._understand, self._plan, self._check, self._act]
-        names = ["listen", "understand", "make_plan", "check_plan", "act"]
+        steps = [self._listen, self._understand, self._plan, self._check, self._act, self._queue]
+        names = ["listen", "understand", "make_plan", "check_plan", "act", "queue"]
         for name, step in zip(names, steps, strict=True):
             graph.add_node(name, step)
         for start, end in zip([START, *names], [*names, END], strict=True):
@@ -266,6 +274,39 @@ class Adrian:
             created_at=earlier["created_at"] if earlier else datetime.now(UTC).isoformat(),
         )
         return {"ruling": ruling, "succeeded": succeeded, "reply": reply}
+
+    def _queue(self, s: State) -> State:
+        """Runs last, after the decision and the reply, so sentiment cannot reach either (rule 5).
+
+        A failure here only costs the claim its place among upset customers.
+        """
+        if s["ruling"].action is not Action.ESCALATE:
+            return {}
+        negativity = self._try([], "sentiment", lambda: self._negativity(s["complaint"]), None)
+        # The case is already saved as waiting, so it stays in the queue even if this fails.
+        self._try(
+            [],
+            "queue",
+            lambda: self.p.store.put_in_queue(s["case_id"], s["evidence"].flags, negativity),
+            None,
+        )
+        return {}
+
+    def _negativity(self, text: str) -> float:
+        score = self.p.sentiment.negativity(text)
+        if not 0 <= score <= 1:  # also catches NaN
+            raise ValueError("sentiment score out of range")
+        return score
+
+    def waiting(self, now: datetime | None = None) -> list[dict]:
+        """Claims that need a person, most urgent first, each with the reason for its place."""
+        company, now = self.p.company, now or datetime.now(UTC)
+        keyed = [
+            (queue_order(c, now, company.queue.overdue_hours, company.queue.upset_score), c)
+            for c in self.p.store.waiting_cases()
+        ]
+        keyed.sort(key=lambda pair: pair[0])
+        return [{**case, "why": REASONS[key[0]]} for key, case in keyed]
 
     def _compensate(self, order: Order, case_id: str, ruling: Ruling) -> tuple[bool, Ruling]:
         store, shop = self.p.store, self.p.shop

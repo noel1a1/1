@@ -122,12 +122,16 @@ def claim_tab() -> None:
 
 def cases_tab() -> None:
     cases = store.list_cases()
-    waiting = [c for c in cases if c["status"] == "with_person"]
+    waiting = adrian.waiting()
     st.write(f"{len(waiting)} of {len(cases)} cases need a person.")
-    st.caption("Read-only for now. Reviewers can decide cases from Phase 5.")
+    st.caption(
+        "Safety first, then legal, long waits and upset customers. "
+        "Read-only for now: reviewers can decide cases from Phase 5."
+    )
     only = st.toggle("Only show cases that need a person", value=True)
     for case in waiting if only else cases:
-        with st.expander(f"{case['case_id']}, {case['order_id']}, {case['status']}"):
+        place = case.get("why") or case["status"]
+        with st.expander(f"{case['case_id']}, {case['order_id']}, {place}"):
             st.write(case["complaint"])
             if case["photo_hash"]:
                 st.image(store.get_photo(case["photo_hash"], case["order_id"]), width=280)

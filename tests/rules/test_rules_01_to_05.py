@@ -113,8 +113,8 @@ def test_rule_04_unreadable_photo_asks(world):
     assert world.send(photo=b"not a photo").ruling.question is Question.CLEARER_PHOTO
 
 
-# Rule 5: sentiment cannot reach the decision. There is no sentiment model until Phase 2, so this
-# guards the design: the checker's input has nowhere to put one.
+# Rule 5: sentiment cannot reach the decision. This guards the design:
+# the checker's input has nowhere to put it.
 def test_rule_05_evidence_has_no_sentiment_field():
     assert not [f for f in Evidence.model_fields if "sentiment" in f or "severity" in f]
 
@@ -122,3 +122,21 @@ def test_rule_05_evidence_has_no_sentiment_field():
 def test_rule_05_an_angry_customer_gets_the_same_amount(world):
     world.send("THIS IS PATHETIC!!! My mug arrived broken, I want a refund NOW")
     assert world.shop.calls == [("refund", "DK-1001", 49900)]
+
+
+@pytest.mark.parametrize("mood", [0.0, 1.0, float("nan"), RuntimeError("model down")])
+@pytest.mark.parametrize(
+    ("text", "action", "paid"),
+    [
+        ("My mug arrived broken, I want a refund", Action.REFUND, 1),
+        ("My mug arrived broken, let me talk to a person", Action.ESCALATE, 0),
+    ],
+)
+def test_rule_05_no_mood_changes_the_decision(world, mood, text, action, paid):
+    world.sentiment.result = mood
+    result = world.send(text)
+    assert result.action is action
+    assert len(world.shop.calls) == paid
+    assert Flag.MODEL_FAILURE not in result.evidence.flags
+    assert "decision" in world.events(result.case_id)
+    assert not any("negativ" in str(row).lower() for row in world.store.read_audit(result.case_id))

@@ -1,6 +1,6 @@
 # Phase 2: Text and speech models
 
-Status: **started 31 December 2026.** Scope: Indian English and other English.
+Status: **built 31 December 2026, waiting for the owner's approval.** Scope: Indian English and other English.
 
 ## Goal
 
@@ -16,7 +16,7 @@ Replace the Phase 0 claim classifier, which scores macro F1 0.57 on synthetic te
 | 4 | Choose the confidence threshold | Validation only, never the test |
 | 5 | Speech: word error rate on FLEURS (US) and Svarah (Indian) | Real speech, 95% interval |
 | 6 | Speech: how often errors change the claim type | Synthetic claims in Windows' Indian, UK and US voices |
-| 7 | Sentiment model, used for queue priority only (rule 5) | DynaSent, plus the baseline |
+| 7 | Sentiment model, used for queue priority only (rule 5) | DynaSent, against the baseline |
 
 ## Needs the owner
 
@@ -97,6 +97,30 @@ What happens when ADRIAN would act on the claim type (threshold 0.60, exact 95% 
 - Agreement asks or escalates on 31% of claims, and calls Llama for every claim.
 - The app now uses this rule. Its Llama gave the same answer as measured on all 96 validation claims. A disagreement leads to a question or a person; a failed Llama leads to a person.
 
-### Still to do in Phase 2
+### Sentiment, on real sentences
 
-The sentiment model, and Svarah. A new computer has to train the classifier once (about 25 minutes), because the model is not published anywhere.
+DynaSent: real English sentences, mostly from reviews, labelled by people. 4,285 test sentences, scored once.
+
+| Model | Macro F1 (95%) | Agreement with people (kappa) |
+|---|---|---|
+| Baseline, same 24,000 training sentences | 0.65 (0.63 to 0.66) | 0.47 |
+| **DistilBERT, one seed** | **0.72 (0.70 to 0.73)** | 0.57 |
+
+- A customer counts as upset at 0.65 or more, the lowest step where 80% of flagged dev sentences were truly negative. On the test, 817 were flagged and 83% (80 to 85) were truly negative. It finds 47% of negative sentences, so it misses about half.
+- On 96 synthetic validation claims it marks 20% as upset.
+- The seed and cut-off were set before the test run, but a style error stopped the commit that should have recorded that first. Nothing was changed after the test.
+- **Weak point:** it was trained on reviews. No claims have been labelled for mood, so accuracy on claims is unknown.
+- Only one seed was trained (45 minutes), so there is no spread to report.
+
+**How it is used.** People see waiting claims in this order: safety, legal, waiting over 24 hours, upset customers, then oldest first. It runs after the decision and reply, in its own table, and a failure only costs a claim its place among upset customers. Tests check that calm, furious and broken scores all give the same decision.
+
+**Safety gap found and closed:** "Phone gets too hot to hold while charging" was not caught by the safety words. Overheating, sparks and melting now are. The words can still be avoided by unusual phrasing.
+
+## What does not work yet
+
+- **No real Indian English speech has been measured.** Svarah needs the owner to accept its terms.
+- All claim-type scores are on AI-written claims whose labels no person has checked.
+- Speech takes about 10 seconds for a 15-second recording.
+- A new computer has to train both models once: about 25 and 45 minutes. This has not been tried on another machine.
+- Photo and speech thresholds are still provisional.
+- Llama is a single point of failure for automatic refunds: if it stops, every claim goes to a person.

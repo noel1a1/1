@@ -8,7 +8,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 2: Text and speech models. Status: started. Plan: `docs/PHASE_2.md`.** Phase 1 left two things open: the owner's label check and Svarah access. Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
+**Phase 2: Text and speech models. Status: built, waiting for the owner's approval. Report: `docs/PHASE_2.md`.** Open: real Indian English speech (Svarah). Phase 1 left two things open: the owner's label check and Svarah access. Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
 
 Update this section when a phase starts or ends. Work on one phase at a time and stop for approval at the end of each.
 
@@ -80,6 +80,8 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 | Measure the datasets | `uv run --env-file .env python evaluation/data_report.py` |
 | Baseline on synthetic test claims | `uv run python evaluation/claims_synthetic.py` |
 | Fine-tune the claim classifier (about 25 min for three seeds at once) | `uv run --env-file .env python -m training.train_claim_type SEED` |
+| Fine-tune the sentiment model (about 45 min) | `uv run --env-file .env python -m training.train_sentiment` |
+| Measure sentiment (choose on dev, report test) | `uv run --env-file .env python -m evaluation.sentiment dev` |
 | Compare classifiers on validation | `uv run --env-file .env python -m evaluation.classifier_choices` |
 | Score classifiers on the test claims (report only) | `uv run --env-file .env python -m evaluation.claim_test` |
 | Check labels against a person | `uv run python evaluation/label_check.py` |

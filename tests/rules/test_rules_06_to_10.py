@@ -16,6 +16,8 @@ from tests.conftest import make_photo
     [
         ("The mug broke and cut my hand, refund", Flag.SAFETY),
         ("Charger se aag lag gayi, refund do", Flag.SAFETY),
+        ("The kettle was broken and gets too hot to hold, refund", Flag.SAFETY),
+        ("Charger is overheating and there were sparks, refund", Flag.SAFETY),
         ("मग टूटा और खून निकला, रिफंड चाहिए", Flag.SAFETY),
         ("Broken mug, refund or I call my lawyer", Flag.LEGAL),
         ("Mug toota hai, consumer forum jaunga, refund", Flag.LEGAL),

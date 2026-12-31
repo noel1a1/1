@@ -48,6 +48,15 @@ compensation = sa.Table(
     sa.Column("status", sa.String, nullable=False),  # reserved, done or unknown
     sa.Column("reference", sa.String),
 )
+# Kept apart from cases, so nothing that decides a claim reads it by accident.
+queue = sa.Table(
+    "queue",
+    meta,
+    sa.Column("tenant_id", sa.String, primary_key=True),
+    sa.Column("case_id", sa.String, primary_key=True),
+    sa.Column("flags", sa.String, nullable=False),
+    sa.Column("negativity", sa.Float),  # empty when the sentiment model failed
+)
 audit = sa.Table(
     "audit",
     meta,
@@ -110,6 +119,34 @@ class Store:
         with self.engine.connect() as db:
             rows = db.execute(query.order_by(cases.c.created_at.desc())).mappings().all()
         return [dict(r) for r in rows]
+
+    # Queue for people
+    def put_in_queue(self, case_id: str, flags: Sequence[str], negativity: float | None) -> None:
+        mine = (queue.c.tenant_id == self.tenant_id, queue.c.case_id == case_id)
+        with self.engine.begin() as db:
+            db.execute(sa.delete(queue).where(*mine))
+            db.execute(
+                sa.insert(queue).values(
+                    tenant_id=self.tenant_id,
+                    case_id=case_id,
+                    flags=json.dumps(sorted(flags)),
+                    negativity=negativity,
+                )
+            )
+
+    def waiting_cases(self) -> Sequence[dict]:
+        """Every case a person must handle, even one that has no queue row."""
+        query = (
+            sa.select(cases, queue.c.flags, queue.c.negativity)
+            .outerjoin(
+                queue,
+                sa.and_(queue.c.tenant_id == cases.c.tenant_id, queue.c.case_id == cases.c.case_id),
+            )
+            .where(cases.c.tenant_id == self.tenant_id, cases.c.status == "with_person")
+        )
+        with self.engine.connect() as db:
+            rows = db.execute(query).mappings().all()
+        return [{**r, "flags": json.loads(r["flags"] or "[]")} for r in rows]
 
     def order_history(self, order_id: str) -> tuple[int, bool]:
         """Questions asked and whether a person has the order, across all of its cases.

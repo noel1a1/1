@@ -21,6 +21,10 @@ class ClaimClassifier(Protocol):
     def predict(self, text: str) -> tuple[ClaimType, float]: ...
 
 
+class SentimentModel(Protocol):
+    def negativity(self, text: str) -> float: ...
+
+
 class PhotoModel(Protocol):
     def check(self, photo: Image.Image, product: str) -> PhotoCheck: ...
 

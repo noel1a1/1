@@ -6,7 +6,7 @@ ADRIAN handles customer claims for an online store from text, voice and photos. 
 
 Every AI model runs on your own computer. There are no paid APIs and no API keys. The store, customers, orders and refunds are invented, and no money moves.
 
-**Status: Phase 2 of 8, in progress.** Damaged-item claims work end to end. Other claim types go to a person.
+**Status: Phase 2 of 8.** Damaged-item claims work end to end. Other claim types go to a person.
 
 ## Run it
 
@@ -17,10 +17,12 @@ ollama pull llama3.2:3b
 Copy-Item .env.example .env    # then edit HF_HOME if you have no D: drive
 uv sync
 uv run --env-file .env python -m training.train_claim_type 0    # once, about 25 minutes
+uv run --env-file .env python -m adrian.datasets.sources         # optional, for sentiment: 3.9 GB
+uv run --env-file .env python -m training.train_sentiment        # optional, about 45 minutes
 uv run --env-file .env python -m adrian
 ```
 
-The training step downloads DistilBERT (268 MB) and trains the claim classifier, which is too large for Git. Without it ADRIAN still starts, but sends every claim to a person.
+The training step downloads DistilBERT (268 MB) and trains the claim classifier, which is too large for Git. Without it ADRIAN still starts, but sends every claim to a person. Without the sentiment model, waiting claims are ordered without looking for upset customers.
 
 The first start downloads about 1.1 GB of speech and photo models. Loading Llama can take a few minutes the first time after a restart.
 
@@ -34,7 +36,7 @@ flowchart LR
     D --> E{Rule checker<br/>plain code}
     E -->|approved| F[Audit log, then refund or replacement]
     E -->|unclear| G[Ask one question]
-    E -->|risky or failed| H[Person]
+    E -->|risky or failed| H[Person<br/>most urgent first]
 ```
 
 Models only propose. [`checker.py`](src/adrian/rules/checker.py) decides, and the amount always comes from the order record.

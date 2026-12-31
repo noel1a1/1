@@ -36,6 +36,11 @@ class Conversation(Strict):
     max_questions: int = Field(ge=0)
 
 
+class Queue(Strict):
+    overdue_hours: float = Field(gt=0)
+    upset_score: float = Field(gt=0, le=1)
+
+
 class Service(Strict):
     acknowledge_hours: int
     resolve_days: int
@@ -55,6 +60,7 @@ class Company(Strict):
     windows: Windows
     thresholds: Thresholds
     conversation: Conversation
+    queue: Queue
     service: Service
     llm: LLM
 

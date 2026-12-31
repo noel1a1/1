@@ -23,6 +23,10 @@ thresholds:
 conversation:
   max_questions: 2             # after this many questions, a person takes over
 
+queue:                         # the order in which people see claims; never what is owed
+  overdue_hours: 24            # half of the 48 hours allowed to acknowledge
+  upset_score: 0.65            # chosen on DynaSent dev data: docs/PHASE_2.md
+
 service:                       # Consumer Protection (E-Commerce) Rules, 2020, rule 4(5)
   acknowledge_hours: 48
   resolve_days: 30

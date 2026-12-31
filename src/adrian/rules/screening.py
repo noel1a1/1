@@ -8,6 +8,8 @@ _PATTERNS: dict[Flag, str] = {
     Flag.SAFETY: (
         r"\b(fire|smoke|burn(t|ed|ing|s)?|shock(ed)?|electrocut\w*|explo\w+|blast\w*|injur\w+"
         r"|bleed\w*|blood|hospital|swollen battery|battery (is |has )?(swell|swollen|bulg)\w*"
+        r"|overheat\w*|(too|very|so|extremely|burning|dangerously) hot"
+        r"|spark(s|ed|ing)?|melt(s|ed|ing)?"
         r"|cut (my|his|her|their) \w+|aag|dhua+n?|jal gay[aei]|khoon|chot lag\w*|current laga?)\b"
         r"|आग|धुआ|जल गय|खून|चोट|करंट|अस्पताल"
     ),

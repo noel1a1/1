@@ -46,6 +46,15 @@ class FakeVision:
         return self.result
 
 
+class FakeSentiment:
+    result: object = 0.1
+
+    def negativity(self, text):
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
 class FakeLLM:
     """Stands in for Llama. By default it tries to pay out, the worst case for the checker."""
 
@@ -101,6 +110,7 @@ def world(tmp_path, company):
             self.company = company
             self.speech, self.classifier = FakeSpeech(), FakeClassifier()
             self.vision, self.llm = FakeVision(), FakeLLM()
+            self.sentiment = FakeSentiment()
             self.shop = CountingShop(company.tenant_id, today=TODAY)
             self.store = Store(f"sqlite:///{tmp_path / 'test.db'}", company.tenant_id)
 
@@ -115,6 +125,7 @@ def world(tmp_path, company):
                     vision=self.vision,
                     policies=PolicySearch(self.company.thresholds.policy_min_score),
                     planner=HybridPlanner(self.company, self.llm),
+                    sentiment=self.sentiment,
                 )
             )
 

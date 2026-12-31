@@ -23,3 +23,6 @@
 | 19 | DistilBERT is fine-tuned on 1,271 English claims for a fixed four passes | Beats the baseline by 0.15 on the synthetic test. A fixed length means validation does not pick the stopping point | Keeping the best pass on validation; training on Llama's claims with mismatched labels |
 | 20 | Hinglish that Llama wrote as "Indian English" is filtered by a word list | The owner's scope is English only. A test now checks it | Trusting the generator's instructions |
 | 21 | A claim type counts as sure only when DistilBERT and Llama agree | Owner's decision. On the synthetic test 200 of 207 were right, against 225 of 276 for DistilBERT alone. Costs about 0.4 s a claim. If Llama fails, the claim goes to a person | DistilBERT alone; Llama alone, which gives no confidence |
+| 22 | Sentiment runs after the decision and only orders the queue for people | Rule 5. It cannot reach the checker even by mistake | Adding it to the evidence and asking the checker to ignore it |
+| 23 | A long wait outranks an upset customer | Otherwise calm customers could wait forever behind angry ones | Sorting by sentiment alone |
+| 24 | Sentiment is trained on 24,000 of DynaSent's 93,553 sentences, one pass, one seed | The full set would take hours on this CPU | Full set; three seeds |
