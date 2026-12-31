@@ -23,6 +23,7 @@ from adrian.models.speech import WhisperSpeech  # noqa: E402
 from adrian.models.two_opinions import LlamaOpinion, NoClassifier, TwoOpinions  # noqa: E402
 from adrian.models.vision import ClipPhotoModel  # noqa: E402
 from adrian.settings import Company, data_dir, load_company, models_dir  # noqa: E402
+from adrian.storage.progress import open_progress  # noqa: E402
 from adrian.storage.store import Store  # noqa: E402
 
 log = logging.getLogger("adrian")
@@ -67,7 +68,7 @@ def build(database_url: str | None = None) -> Adrian:
         log.warning("Llama is not ready: %s", type(error).__name__)
     shop = DemoStore(company.tenant_id)
     vision = ClipPhotoModel(company.thresholds, shop.catalogue_photos())
-    return Adrian(
+    adrian = Adrian(
         Parts(
             company=company,
             store=Store(database_url or f"sqlite:///{data_dir() / 'adrian.db'}", company.tenant_id),
@@ -81,5 +82,10 @@ def build(database_url: str | None = None) -> Adrian:
             copies=PhotoCopyFinder(vision.vector, company.thresholds),
             bills=RapidBillReader(),
             risk=XgbRisk(),
+            progress=open_progress(data_dir() / "progress.db"),
         )
     )
+    finished = adrian.finish_interrupted()
+    if finished:
+        log.warning("Finished %d claims that a stop had cut short", len(finished))
+    return adrian

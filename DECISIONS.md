@@ -44,3 +44,8 @@
 | 40 | Policy wording is chosen by the day the item was delivered | The customer is judged by the rules that applied to that delivery, not by later changes | Always using the newest wording |
 | 41 | The LLM's tools only read. It gets no tool that pays | Rule 1 | Giving it a refund tool guarded by a prompt |
 | 42 | Phases 4 to 8 run without an approval stop between them | Owner's decision, 1 January 2027. Accounts, publishing and spending still need a yes | Stopping after each phase |
+| 43 | Policy search works by meaning alone | Best on validation by the rule set in advance. Hybrid and reranking were lower at Recall@1 there | Reranking, 0.02 higher on the test, seen only after the choice |
+| 44 | Llama plans messy claims and the learned ranking is its fallback | **Departs from the rule set in advance**, which picks the ranking. The ranking left 2 of 11 customers who needed a person waiting on validation; Llama left none | The ranking first, which is faster and slightly more accurate |
+| 45 | Lookups are choices in a validated reply | Ollama's own tool calling got 16 of 36 with this model, against 33 of 36 | Native tool calling |
+| 46 | Replaces part of 4: when Llama fails, ADRIAN uses the learned ranking, then a person | Neither can propose a payout, so rule 4 holds | Straight to a person |
+| 47 | Customer files are not saved with a claim's progress | They would sit on disk outside the photo rules. A claim cut short that early goes to a person | Saving them so that every claim resumes |

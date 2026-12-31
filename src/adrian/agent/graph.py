@@ -3,16 +3,22 @@
     listen -> understand -> plan -> check -> act -> queue
 
 Any model failure becomes a flag, and a flag always leads to a person.
+
+Progress is saved after each step, so a claim interrupted by a crash is finished later. What the
+customer sent (raw text, voice, pictures) is handed to the steps but never saved with the progress.
 """
 
 import logging
 import math
+import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime
+from datetime import UTC, date, datetime, timedelta
 from typing import TypedDict
 
+from langgraph.checkpoint.base import BaseCheckpointSaver
 from langgraph.graph import END, START, StateGraph
+from langgraph.runtime import Runtime
 from PIL import Image
 
 from adrian.agent.queue import REASONS, queue_order
@@ -82,10 +88,11 @@ class Parts:
     copies: CopyFinder
     bills: BillReader
     risk: RiskModel
+    progress: BaseCheckpointSaver | None = None
 
 
 class State(TypedDict, total=False):
-    claim: ClaimInput
+    spoken: bool
     order: Order
     case_id: str
     earlier: dict | None
@@ -101,18 +108,22 @@ class State(TypedDict, total=False):
     reply: str
 
 
+def _thread(name: str) -> dict:
+    return {"configurable": {"thread_id": name}}
+
+
 class Adrian:
     def __init__(self, parts: Parts, today: Callable[[], date] = date.today):
         self.p = parts
         self._today = today
-        graph = StateGraph(State)
+        graph = StateGraph(State, context_schema=ClaimInput)
         steps = [self._listen, self._understand, self._plan, self._check, self._act, self._queue]
         names = ["listen", "understand", "make_plan", "check_plan", "act", "queue"]
         for name, step in zip(names, steps, strict=True):
             graph.add_node(name, step)
         for start, end in zip([START, *names], [*names, END], strict=True):
             graph.add_edge(start, end)
-        self._graph = graph.compile()
+        self._graph = graph.compile(checkpointer=parts.progress)
 
     def handle(self, claim: ClaimInput) -> ClaimResult:
         order = self.p.shop.get_order(claim.customer_id, claim.order_id)
@@ -126,15 +137,71 @@ class Adrian:
         ):
             raise OrderNotFound(NOT_FOUND)
 
-        state = self._graph.invoke(
-            {
-                "claim": claim,
-                "order": order,
-                "earlier": earlier,
-                "case_id": claim.case_id or new_case_id(),
-                "failures": [],
-            }
+        case_id = claim.case_id or new_case_id()
+        start = {
+            "order": order,
+            "earlier": earlier,
+            "case_id": case_id,
+            "spoken": bool(claim.audio),
+            "failures": [],
+        }
+        thread = f"{order.tenant_id}:{case_id}:{uuid.uuid4().hex}"
+        try:
+            state = self._graph.invoke(start, _thread(thread), context=claim)
+        except Exception:
+            self._forget(thread)  # the customer sees the error and can send it again
+            raise
+        self._forget(thread)
+        return self._result(state)
+
+    def _forget(self, thread: str) -> None:
+        if self.p.progress:
+            self.p.progress.delete_thread(thread)
+
+    def finish_interrupted(self, older_than: timedelta = timedelta(minutes=5)) -> list[ClaimResult]:
+        """Finish claims that a crash cut short. Run at start-up.
+
+        `older_than` leaves alone claims that another running copy may still be working on.
+        """
+        progress, tenant, done = self.p.progress, self.p.company.tenant_id, []
+        if progress is None:
+            return done
+        newest: dict[str, str] = {}
+        for saved in progress.list(None):
+            thread, at = saved.config["configurable"]["thread_id"], saved.checkpoint["ts"]
+            newest[thread] = max(at, newest.get(thread, ""))
+        for thread, at in newest.items():
+            fresh = datetime.now(UTC) - datetime.fromisoformat(at) < older_than
+            if fresh or not thread.startswith(f"{tenant}:"):
+                continue
+            snapshot = self._graph.get_state(_thread(thread))
+            if {"listen", "understand", "__start__"} & set(snapshot.next):
+                self._hand_over(snapshot.values)  # the photo or recording is gone
+            else:
+                state = self._graph.invoke(None, _thread(thread)) if snapshot.next else None
+                done += [self._result(state or snapshot.values)]
+            self._forget(thread)
+        return done
+
+    def _hand_over(self, s: State) -> None:
+        """A claim cut short before its evidence was read cannot be judged, so a person gets it."""
+        if not s:
+            return
+        store, order, earlier = self.p.store, s["order"], s["earlier"]
+        store.write_audit(s["case_id"], "interrupted", {"order_id": order.order_id})
+        store.save_case(
+            case_id=s["case_id"],
+            customer_id=order.customer_id,
+            order_id=order.order_id,
+            complaint=s.get("complaint") or (earlier["complaint"] if earlier else ""),
+            photo_hash=earlier["photo_hash"] if earlier else None,
+            questions_asked=earlier["questions_asked"] if earlier else 0,
+            status="with_person",
+            last_reply="",
+            created_at=earlier["created_at"] if earlier else datetime.now(UTC).isoformat(),
         )
+
+    def _result(self, state: State) -> ClaimResult:
         return ClaimResult(
             case_id=state["case_id"],
             action=state["ruling"].action,
@@ -143,7 +210,7 @@ class Adrian:
             evidence=state["evidence"],
             plan=state["plan"],
             ruling=state["ruling"],
-            transcript=state["new_text"] if claim.audio else "",
+            transcript=state["new_text"] if state["spoken"] else "",
             created_at=datetime.now(UTC),
         )
 
@@ -156,8 +223,8 @@ class Adrian:
             failures.append(name)
             return default
 
-    def _listen(self, s: State) -> State:
-        claim, failures = s["claim"], list(s["failures"])
+    def _listen(self, s: State, runtime: Runtime[ClaimInput]) -> State:
+        claim, failures = runtime.context, list(s["failures"])
         spoken, unclear = "", False
         if claim.audio:
             heard = self._try(
@@ -176,9 +243,11 @@ class Adrian:
             "failures": failures,
         }
 
-    def _look(self, s: State, failures: list[str]) -> tuple[PhotoCheck | None, str | None, bool]:
+    def _look(
+        self, s: State, claim: ClaimInput, failures: list[str]
+    ) -> tuple[PhotoCheck | None, str | None, bool]:
         """Return the photo check, the photo's hash and whether it was used on another order."""
-        claim, order, earlier = s["claim"], s["order"], s["earlier"]
+        order, earlier = s["order"], s["earlier"]
         reused = False
         if claim.photo:
             try:
@@ -198,16 +267,16 @@ class Adrian:
         )
         return result, digest, reused
 
-    def _read_bill(self, s: State, failures: list[str]) -> BillCheck | None:
+    def _read_bill(self, order: Order, claim: ClaimInput, failures: list[str]) -> BillCheck | None:
         """Keeps only the total. The picture is dropped, because bills show names and addresses."""
-        if not s["claim"].bill:
+        if not claim.bill:
             return None
         try:
-            image, _, _ = clean_photo(s["claim"].bill)
+            image, _, _ = clean_photo(claim.bill)
         except BadPhoto:
             return BillCheck(total_paise=None, matches_order=False)
         total = self._try(failures, "bill reader", lambda: self.p.bills.total_paise(image), None)
-        return BillCheck(total_paise=total, matches_order=total == s["order"].amount_paise)
+        return BillCheck(total_paise=total, matches_order=total == order.amount_paise)
 
     def _risk(self, order: Order, photo: PhotoCheck | None, bill: BillCheck | None) -> RiskCheck:
         others = len(self.p.shop.orders_for(order.customer_id)) - 1
@@ -235,13 +304,14 @@ class Adrian:
             lambda name: clean_photo(store.photo_by_hash(name))[0],
         )
 
-    def _understand(self, s: State) -> State:
+    def _understand(self, s: State, runtime: Runtime[ClaimInput]) -> State:
+        claim = runtime.context
         failures, text = list(s["failures"]), s["complaint"]
         claim_type, confidence = self._try(
             failures, "classifier", lambda: self.p.classifier.predict(text), (ClaimType.OTHER, 0.0)
         )
-        photo, photo_hash, reused = self._look(s, failures)
-        bill = self._read_bill(s, failures)
+        photo, photo_hash, reused = self._look(s, claim, failures)
+        bill = self._read_bill(s["order"], claim, failures)
         risk = self._try(failures, "risk", lambda: self._risk(s["order"], photo, bill), None)
         policies = self._try(
             failures,
@@ -320,11 +390,14 @@ class Adrian:
             simulated=self.p.shop.simulated,
         )
         earlier = s["earlier"]
+        complaint = s["complaint"]
+        if ruling.action is Action.ANSWER and earlier and earlier["complaint"]:
+            complaint = earlier["complaint"]  # a side question is not part of the complaint
         store.save_case(
             case_id=case_id,
             customer_id=order.customer_id,
             order_id=order.order_id,
-            complaint=s["complaint"],
+            complaint=complaint,
             photo_hash=s["photo_hash"],
             questions_asked=(earlier["questions_asked"] if earlier else 0)
             + (ruling.action is Action.ASK),
@@ -372,6 +445,9 @@ class Adrian:
         if not store.reserve_compensation(
             order.order_id, case_id, ruling.action.value, ruling.amount_paise
         ):
+            taken = store.compensation_for(order.order_id)
+            if taken["case_id"] == case_id and taken["status"] == "done":
+                return True, ruling  # this very claim was paid just before a crash
             store.write_audit(case_id, "blocked", {"reason": "order already compensated"})
             return False, Ruling(action=Action.ESCALATE, reasons=("order already compensated",))
         key = f"{order.tenant_id}:{order.order_id}"

@@ -120,6 +120,23 @@ def test_a_poor_match_is_not_quoted(world):
     assert world.send("zzz", photo=None).action is Action.ESCALATE
 
 
+def test_a_question_is_answered_even_when_the_claim_type_is_unclear(world):
+    world.classifier.result = (ClaimType.OTHER, 0.1)
+    world.llm.result = Plan(action=Action.ANSWER, policy_id="REF-1", source="fake")
+    text = "Refunds go back to original card UPI wallet within working days"
+    assert world.send(text, photo=None).action is Action.ANSWER
+
+
+def test_a_side_question_does_not_change_the_complaint(world):
+    first = world.send("My mug arrived broken, refund", photo=None)
+    world.classifier.result = (ClaimType.OTHER, 0.1)
+    world.llm.result = Plan(action=Action.ANSWER, policy_id="REF-1", source="fake")
+    text = "Refunds go back to original card UPI wallet within working days"
+    assert world.send(text, photo=None, case_id=first.case_id).action is Action.ANSWER
+    saved = world.store.get_case(first.case_id, "C-01")["complaint"]
+    assert saved == "My mug arrived broken, refund"
+
+
 # The learned ranking takes over when the LLM fails
 class Fails:
     def plan(self, evidence, order):

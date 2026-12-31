@@ -160,6 +160,7 @@ def world(tmp_path, company):
             self.sentiment, self.words = FakeSentiment(), WordEmbedder()
             self.bills, self.risk = FakeBills(), FakeRisk()
             self.copies = PhotoCopyFinder(tiny_vector, company.thresholds)
+            self.progress = None
             self.shop = CountingShop(company.tenant_id, today=TODAY)
             self.store = Store(f"sqlite:///{tmp_path / 'test.db'}", company.tenant_id)
 
@@ -178,6 +179,7 @@ def world(tmp_path, company):
                     copies=self.copies,
                     bills=self.bills,
                     risk=self.risk,
+                    progress=self.progress,
                 )
             )
 
