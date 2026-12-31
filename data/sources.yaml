@@ -1,0 +1,285 @@
+# Every outside dataset ADRIAN uses. Files are pinned, and refused if size or checksum differ.
+# checksum_from: publisher = published by the source; ours = recorded at our first download.
+bitext:
+  use: Training examples of messages that are not claims
+  licence: CDLA-Sharing-1.0
+  page: https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset
+  synthetic: true
+  files:
+    - name: bitext.csv
+      url: https://huggingface.co/datasets/bitext/Bitext-customer-support-llm-chatbot-training-dataset/resolve/430d1a89bd93bd1fa23c16f29dd53e73f0087443/Bitext_Sample_Customer_Support_Training_Dataset_27K_responses-v11.csv
+      bytes: 19202474
+      sha256: 6f81102b0100b97b8468eb04368033a23206bf1fde9d53500d5806ec1001a434
+      checksum_from: publisher
+sentimix:
+  use: Hinglish sentiment
+  licence: CC-BY-4.0
+  page: https://zenodo.org/records/3974927
+  synthetic: false
+  files:
+    - name: sentimix.zip
+      url: https://zenodo.org/api/records/3974927/files/Semeval_2020_task9_data.zip/content
+      bytes: 2807728
+      md5: 4d93553c213b3a966b6d55b7a7c03be7
+      checksum_from: publisher
+fleurs_hindi:
+  use: Hindi speech error
+  licence: CC-BY-4.0
+  page: https://huggingface.co/datasets/google/fleurs
+  synthetic: false
+  files:
+    - name: dev.tsv
+      url: https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/dev.tsv
+      bytes: 249853
+      sha256: cea87c57a37a0d38ed0afce30e68a35ad7b3945414648430fee09a54ca7b72ba
+      checksum_from: ours
+    - name: test.tsv
+      url: https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/test.tsv
+      bytes: 473366
+      sha256: 889e82e2875490f9533ff59ab67326fcfa01cf828fc4412758aaaa1f442a729f
+      checksum_from: ours
+    - name: dev.tar.gz
+      url: https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/audio/dev.tar.gz
+      bytes: 131741732
+      sha256: 9adbca6d6fc70e40c121910941bcd7c8906eee60b402b6d21b4bd160e20030c7
+      checksum_from: publisher
+    - name: test.tar.gz
+      url: https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/hi_in/audio/test.tar.gz
+      bytes: 249331325
+      sha256: 47c238b9cf7016ba596639bb3038b0c89dc6e85759f16d09c4f58c6dfa25c65f
+      checksum_from: publisher
+svarah:
+  use: Indian English speech error
+  licence: CC-BY-4.0
+  page: https://huggingface.co/datasets/ai4bharat/Svarah
+  synthetic: false
+  blocked: The owner must accept the access terms on the dataset page first
+  files: []
+mucs_hinglish:
+  use: Hinglish speech error
+  licence: CC-BY-SA-4.0
+  page: https://www.openslr.org/104/
+  synthetic: false
+  files:
+    - name: hindi_english_test.tar.gz
+      url: https://www.openslr.org/resources/104/Hindi-English_test.tar.gz
+      bytes: 443929204
+      connections: 4
+amazon_berkeley_objects:
+  use: Item match
+  licence: CC-BY-4.0
+  # Hugging Face's repackaging: same image bytes as Amazon's release, faster, with checksums
+  page: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects
+  synthetic: false
+  files:
+    - name: listings-train-listings_0.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_0.json.parquet
+      bytes: 12278327
+      sha256: 41b735de98f37cb478ac43f2cd2bb487799e59268c7cd3da53c0f8e0b5eeab6b
+      checksum_from: publisher
+    - name: listings-train-listings_1.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_1.json.parquet
+      bytes: 12092049
+      sha256: eee92d42cb5145a8bcb9a7e03e4faf96d4ec869fe2dadb844619a1abcff9f56e
+      checksum_from: publisher
+    - name: listings-train-listings_2.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_2.json.parquet
+      bytes: 12311470
+      sha256: 7a06aaf787158eea9030a39312adbcba294f11513be644533a588069ae69c24e
+      checksum_from: publisher
+    - name: listings-train-listings_3.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_3.json.parquet
+      bytes: 12214196
+      sha256: 80f70607f3e3d78a5202109d83055339d05e292a454d4bb60d1df11fa575f7dd
+      checksum_from: publisher
+    - name: listings-train-listings_4.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_4.json.parquet
+      bytes: 12462566
+      sha256: 5f7b714915a7665f8fcf5f2bf90c49691396c0372b373f987de7133c7c67fcdf
+      checksum_from: publisher
+    - name: listings-train-listings_5.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_5.json.parquet
+      bytes: 12598824
+      sha256: 798a51c47ff2f8bc2ea39f997ad41cfd67985a37f3e6b7a6a8e0310691c82fd9
+      checksum_from: publisher
+    - name: listings-train-listings_6.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_6.json.parquet
+      bytes: 12356505
+      sha256: b0634f3b8f682b06df4d5822bff34ea0595447c47ec866863f63aa030c78550f
+      checksum_from: publisher
+    - name: listings-train-listings_7.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_7.json.parquet
+      bytes: 12278030
+      sha256: 4d67c03a96c6be5392ef4672fa018e318e706115d5111c41fd8a52e738949f8b
+      checksum_from: publisher
+    - name: listings-train-listings_8.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_8.json.parquet
+      bytes: 12461569
+      sha256: 562fc031e61b9eaf80c080091bcead0228b8928525c9071c1835e0eaa7f8604d
+      checksum_from: publisher
+    - name: listings-train-listings_9.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_9.json.parquet
+      bytes: 12360882
+      sha256: e692ad362b5310e02dfbcc4a4163c80c65687045f77443ba34cbb8a2c3f516cb
+      checksum_from: publisher
+    - name: listings-train-listings_a.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_a.json.parquet
+      bytes: 12305101
+      sha256: 93484abffcb753125ff052da24d4ebe447236da52f1d60033b854a9ae92c4a6e
+      checksum_from: publisher
+    - name: listings-train-listings_b.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_b.json.parquet
+      bytes: 12287982
+      sha256: c4e4e613d749e7cf20f2b353e658a0bd067bece08a9d6267cf1d6b3fffc1f7cb
+      checksum_from: publisher
+    - name: listings-train-listings_c.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_c.json.parquet
+      bytes: 12313455
+      sha256: eded9f3a28dc12a5500bbd76f332a240cb6078d48d74de99e307e192b81e5990
+      checksum_from: publisher
+    - name: listings-train-listings_d.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_d.json.parquet
+      bytes: 12216906
+      sha256: 218fdd04b2e80db55ca5fe6fece2d7726242f3abb6f2c19ccf741da0337cba64
+      checksum_from: publisher
+    - name: listings-train-listings_e.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_e.json.parquet
+      bytes: 12353086
+      sha256: b976c5d85d0bcf9c53f1dd46a7e611f6314e35368c3273331c5f47254833a64e
+      checksum_from: publisher
+    - name: listings-train-listings_f.json.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_f.json.parquet
+      bytes: 12327452
+      sha256: 0e6e40759940a7aeba04446c982c5b31f49053e93d36f9abf7df7e6574bc43d6
+      checksum_from: publisher
+    - name: images_small-train-00000.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00000.parquet
+      bytes: 150125881
+      sha256: efaf48f66b623c684d0f22504d18cd0851bcae81a973a2448dee4f80b32a9548
+      checksum_from: publisher
+    - name: images_small-train-00001.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00001.parquet
+      bytes: 149740745
+      sha256: 5c765b7cb6268629e5ef350ca90e49e6b3d6483c1f29e8d6362295250d5c3c5b
+      checksum_from: publisher
+    - name: images_small-train-00002.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00002.parquet
+      bytes: 74114321
+      sha256: 7580002df7e9c933f22c578e21c408857923a0ca908fd54aeade0153c65ea7a8
+      checksum_from: publisher
+    - name: images_small-train-00003.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00003.parquet
+      bytes: 148641521
+      sha256: 1a4d305d59e007ecb4d33815a9772da3becd3f8a86605fab795c2098fe391375
+      checksum_from: publisher
+    - name: images_small-train-00004.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00004.parquet
+      bytes: 148450792
+      sha256: 92ca5f05e1b0f3cbb040d3adb95e5fc7fe80a83ccada395f24129076d64cd88c
+      checksum_from: publisher
+    - name: images_small-train-00005.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00005.parquet
+      bytes: 74758421
+      sha256: 4f1980f8655cc56a18a58364194f46e12c4e27dc95300ae5fa14eae40261986a
+      checksum_from: publisher
+    - name: images_small-train-00006.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00006.parquet
+      bytes: 149204369
+      sha256: ded1e12a4fe48a1078fdba1c53ff8e47e3a812c20468bedebfb56189f1a78cd5
+      checksum_from: publisher
+    - name: images_small-train-00007.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00007.parquet
+      bytes: 147840962
+      sha256: e145e3d525dd8c509587c4dfe78cd088a5ba9d9475fd5f30c06eb2eb7426c1df
+      checksum_from: publisher
+    - name: images_small-train-00008.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00008.parquet
+      bytes: 74728498
+      sha256: 82ca9e8084528201cda9685ebc0e86dd4df7719281b2e671dbadb8c0d5bb5851
+      checksum_from: publisher
+    - name: images_small-train-00009.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00009.parquet
+      bytes: 148547918
+      sha256: a0169f03fe5a234d4d318f72ca77cd13c07bcc38cef0216da2b9ea2c99ce04c9
+      checksum_from: publisher
+    - name: images_small-train-00010.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00010.parquet
+      bytes: 148724214
+      sha256: a6d94a28a77a644b845a693402f68e0d2a13e6fb8e806122ad745e9c4af1e7c0
+      checksum_from: publisher
+    - name: images_small-train-00011.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00011.parquet
+      bytes: 74558995
+      sha256: 1fea83fc07b06402cceba6793a90ee58110958cc5dae29d05d7fb0dca1a74843
+      checksum_from: publisher
+    - name: images_small-train-00012.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00012.parquet
+      bytes: 148433120
+      sha256: 1fe266a816131c4619614cce0b282be77c7d18e9ee5a48006cb56bb4a3e142d1
+      checksum_from: publisher
+    - name: images_small-train-00013.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00013.parquet
+      bytes: 147681159
+      sha256: 33469a07bdf1085b42f7006c8e348a2871055f572c2e4b21b970c30d49ecf964
+      checksum_from: publisher
+    - name: images_small-train-00014.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00014.parquet
+      bytes: 74016639
+      sha256: f9abe7adfeb0678ce5a3af3308ee02bd42ce8ff912e037243df516bfb47bac9a
+      checksum_from: publisher
+    - name: images_small-train-00015.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00015.parquet
+      bytes: 148733881
+      sha256: 06e332b5447854ea3f514927db09591d649ac8d6ae34677f4d7598b94fe1a447
+      checksum_from: publisher
+    - name: images_small-train-00016.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00016.parquet
+      bytes: 148555863
+      sha256: fffd55410214fc0204a983e7114c2617c92f1dbd33572ef2b68e566330b17f71
+      checksum_from: publisher
+    - name: images_small-train-00017.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00017.parquet
+      bytes: 74854168
+      sha256: b3da392b62112e002488be38c77e5deea249586702666766e6a06c60335a4c33
+      checksum_from: publisher
+    - name: images_small-train-00018.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00018.parquet
+      bytes: 150298708
+      sha256: 792259bf972094a411396ed0281b5499f1e82ab5a3eecd50e83dc60640ac3371
+      checksum_from: publisher
+    - name: images_small-train-00019.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00019.parquet
+      bytes: 148317138
+      sha256: d408902515319db7fcb76446cfbcf53edabfaf3366c7611307f1986382190527
+      checksum_from: publisher
+    - name: images_small-train-00020.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00020.parquet
+      bytes: 74681758
+      sha256: 6b126d0b9169bd43d62806ef0e4577659af7604c58d029fb79542a5f07510613
+      checksum_from: publisher
+    - name: images_small-train-00021.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00021.parquet
+      bytes: 149948968
+      sha256: b37259cd09e0c24458b5787304ff4a44a9a5e4c65c7bf3ea1ee615512ce8c4e3
+      checksum_from: publisher
+    - name: images_small-train-00022.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00022.parquet
+      bytes: 148707793
+      sha256: b8c458b504c96fc8405452671659b0a8d554cc2497766293a78ee264244565f8
+      checksum_from: publisher
+    - name: images_small-train-00023.parquet
+      url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/images_small/train-00023.parquet
+      bytes: 60534894
+      sha256: ec34c1abf0528db16c1e9d66c67062770dccdebd564aecfbb2509ddd3a0c1eba
+      checksum_from: publisher
+cord:
+  use: Bill reading
+  licence: CC-BY-4.0
+  page: https://huggingface.co/datasets/naver-clova-ix/cord-v2
+  synthetic: false
+  files:
+    - name: test.parquet
+      url: https://huggingface.co/datasets/naver-clova-ix/cord-v2/resolve/7f0115a4b758a71d6473b8d085751692da2fef98/data/test-00000-of-00001-9c204eb3f4e11791.parquet
+      bytes: 234202795
+      sha256: 51c65f1788faff392abe2a0b55b023eb23e9be551c509138eaa3a832514224e7
+      checksum_from: publisher

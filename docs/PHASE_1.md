@@ -1,6 +1,6 @@
 # Phase 1: Data
 
-Status: **proposal, waiting for the owner's approval. No dataset has been downloaded.** Licences and sizes were read from the source pages on 31 December 2026.
+Status: **the seven open datasets were approved on 31 December 2026 and are registered in `data/sources.yaml`. Svarah waits for its access terms. Kaputt is undecided.** Licences and sizes were read from the source pages that day.
 
 ## Main finding
 
@@ -43,7 +43,7 @@ No public dataset we found contains real customer claims labelled damaged, wrong
 
 | Set | Target | How |
 |---|---|---|
-| Test claims | At least 300, about half Hinglish | 15 to 20 volunteers write about 15 to 20 each from scenario cards, in their own words |
+| Claims | About 400, half Hinglish: 300 test, 100 for thresholds | About 20 volunteers write about 20 each from scenario cards, in their own words |
 | Damage photos | About 100 damaged, 100 intact | Owner and volunteers photograph items they already have |
 | Voice claims | About 60 clips | Volunteers read or speak some of their claims |
 | Bills | About 30 | Invented DemoKart bills, printed and photographed. Marked synthetic |

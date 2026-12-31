@@ -6,7 +6,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 1: Data. Status: started; dataset proposal in `docs/PHASE_1.md` waits for the owner's approval. Download nothing until then.** Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
+**Phase 1: Data. Status: approved public datasets registered in `data/sources.yaml`; claims still to be collected from volunteers and labelled.** Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
 
 Update this section when a phase starts or ends. Work on one phase at a time and stop for approval at the end of each.
 
@@ -73,6 +73,8 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 | Tests for the 15 rules only | `uv run pytest tests/rules` |
 | Measure the claim baseline | `uv run python evaluation/claim_baseline.py` |
 | Measure Llama's plans (needs Ollama) | `uv run python evaluation/planner_live.py` |
+| Download and verify datasets | `uv run --env-file .env python -m adrian.datasets.sources` |
+| Measure the datasets | `uv run --env-file .env python evaluation/data_report.py` |
 | Lint and format | `uv run ruff check .` and `uv run ruff format .` |
 
 ## Development machine
