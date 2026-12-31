@@ -1,0 +1,18 @@
+# DEMO DATA. Invented orders for the end-to-end scenarios (data/synthetic/scenarios.txt).
+orders:
+  - {order_id: mug, customer_id: C-S, product: ceramic coffee mug, amount_rupees: 499, delivered_days_ago: 2, in_stock: true}
+  - {order_id: mug_edge, customer_id: C-S, product: ceramic coffee mug, amount_rupees: 499, delivered_days_ago: 7, in_stock: true}
+  - {order_id: mug_8, customer_id: C-S, product: ceramic coffee mug, amount_rupees: 499, delivered_days_ago: 8, in_stock: true}
+  - {order_id: mug_old, customer_id: C-S, product: ceramic coffee mug, amount_rupees: 499, delivered_days_ago: 20, in_stock: true}
+  - {order_id: mug_moving, customer_id: C-S, product: ceramic coffee mug, amount_rupees: 499, delivered_days_ago: null, in_stock: true}
+  - {order_id: bottle, customer_id: C-S, product: glass water bottle, amount_rupees: 650, delivered_days_ago: 1, in_stock: true}
+  - {order_id: bottle_old, customer_id: C-S, product: glass water bottle, amount_rupees: 650, delivered_days_ago: 30, in_stock: true}
+  - {order_id: lamp, customer_id: C-S, product: table lamp, amount_rupees: 1250, delivered_days_ago: 3, in_stock: true}
+  - {order_id: lamp_gone, customer_id: C-S, product: table lamp, amount_rupees: 1250, delivered_days_ago: 4, in_stock: false}
+  - {order_id: lamp_big, customer_id: C-S, product: table lamp, amount_rupees: 2500, delivered_days_ago: 3, in_stock: true}
+  - {order_id: plate, customer_id: C-S, product: dinner plate, amount_rupees: 799, delivered_days_ago: 2, in_stock: true}
+  - {order_id: earbuds, customer_id: C-S, product: wireless earbuds charging case, amount_rupees: 1799, delivered_days_ago: 3, in_stock: true}
+  - {order_id: phone, customer_id: C-S, product: smartphone, amount_rupees: 18999, delivered_days_ago: 1, in_stock: true}
+  - {order_id: mango, customer_id: C-S, product: box of mangoes, amount_rupees: 640, delivered_days_ago: 1, in_stock: true, category: perishable}
+  - {order_id: mango_old, customer_id: C-S, product: box of mangoes, amount_rupees: 640, delivered_days_ago: 5, in_stock: true, category: perishable}
+  - {order_id: shelf, customer_id: C-S, product: wooden bookshelf, amount_rupees: 1890, delivered_days_ago: 3, in_stock: true, category: furniture}
