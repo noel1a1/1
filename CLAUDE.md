@@ -6,7 +6,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 0: Foundation and first working slice. Status: built, waiting for a real photo of a damaged item and the owner's approval.** Results and gaps: `docs/PHASE_0.md`.
+**Phase 1: Data. Status: started; dataset proposal in `docs/PHASE_1.md` waits for the owner's approval. Download nothing until then.** Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
 
 Update this section when a phase starts or ends. Work on one phase at a time and stop for approval at the end of each.
 
