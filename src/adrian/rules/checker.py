@@ -1,6 +1,7 @@
 """The code that approves or refuses a plan. No model can change what happens here.
 
 A payout must pass every check. Anything that fails becomes a question or goes to a person.
+Scores are tested as "not score >= limit", because a broken NaN score fails every comparison.
 """
 
 from datetime import date
@@ -57,7 +58,7 @@ def check(
     t = company.thresholds
     if evidence.speech_unclear:
         return _ask(Question.CONFIRM_SPEECH, evidence, company, "speech was unclear")
-    if evidence.claim_confidence < t.claim_type_confidence:
+    if not evidence.claim_confidence >= t.claim_type_confidence:
         return _ask(Question.DESCRIBE, evidence, company, "claim type is unclear")
 
     if plan.action is Action.REFUSE:
@@ -89,9 +90,9 @@ def _check_payout(
         return _ask(Question.PHOTO, evidence, company, "no photo")
     if not evidence.photo.usable:
         return _ask(Question.CLEARER_PHOTO, evidence, company, "photo is not clear enough")
-    if evidence.photo.item_match_score < t.item_match_score:
+    if not evidence.photo.item_match_score >= t.item_match_score:
         return _ask(Question.CLEARER_PHOTO, evidence, company, "photo may not show this item")
-    if evidence.photo.damage_score < t.damage_score:
+    if not evidence.photo.damage_score >= t.damage_score:
         return _ask(Question.CLEARER_PHOTO, evidence, company, "damage is not visible")
 
     if evidence.preference is None:
