@@ -17,7 +17,6 @@ dependencies = [
   "pyyaml>=6",
   "rapidocr>=3.4",
   "scikit-learn>=1.6",
-  "shap>=0.46",
   "sqlalchemy>=2.0",
   "streamlit>=1.40",
   "torch>=2.6",

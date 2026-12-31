@@ -49,6 +49,9 @@ def explain(result) -> None:
     if e.bill:
         read = rupees(e.bill.total_paise) if e.bill.total_paise else "not readable"
         st.markdown(f"**Bill total:** {read}, {'matches' if e.bill.matches_order else 'differs'}")
+    if e.risk:
+        why = f" ({', '.join(e.risk.reasons)})" if e.risk.reasons else ""
+        st.markdown(f"**Risk score:** {e.risk.score:.0%}{why}. Learned from invented claims.")
     st.markdown(f"**Proposed** by {plan.source}: {plan.action.value}. {plan.reason}")
     st.markdown(f"**Rule checker:** {ruling.action.value} ({', '.join(ruling.reasons)})")
     for policy in e.policies:

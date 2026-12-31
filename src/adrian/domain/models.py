@@ -78,6 +78,25 @@ class BillCheck(Frozen):
     matches_order: bool
 
 
+class RiskFacts(Frozen):
+    """Records and photo scores only. Mood, wording, language and voice are left out on purpose."""
+
+    earlier_claims: int = Field(ge=0)
+    claim_share: float | None = Field(default=None, ge=0, le=1)  # None for a first order
+    amount_rupees: float = Field(gt=0)
+    days_since_delivery: int | None = None
+    damage_score: float | None = None
+    item_match_score: float | None = None
+    bill_differs: bool = False
+
+
+class RiskCheck(Frozen):
+    """For reviewers only. A high score is a reason to look, never an accusation (rule 14)."""
+
+    score: float = Field(ge=0, le=1)
+    reasons: tuple[str, ...] = ()
+
+
 class Evidence(Frozen):
     """Everything the models reported about one claim."""
 
@@ -87,6 +106,7 @@ class Evidence(Frozen):
     preference: Action | None = None  # REFUND, REPLACE or not stated
     photo: PhotoCheck | None = None
     bill: BillCheck | None = None
+    risk: RiskCheck | None = None
     policies: tuple[PolicyHit, ...] = ()
     flags: frozenset[Flag] = frozenset()
     speech_unclear: bool = False

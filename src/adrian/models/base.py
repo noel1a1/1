@@ -5,7 +5,7 @@ from typing import NamedTuple, Protocol
 
 from PIL import Image
 
-from adrian.domain.models import ClaimType, Evidence, Order, PhotoCheck, Plan
+from adrian.domain.models import ClaimType, Evidence, Order, PhotoCheck, Plan, RiskCheck, RiskFacts
 
 
 class Transcript(NamedTuple):
@@ -32,6 +32,10 @@ class PhotoModel(Protocol):
 
 class BillReader(Protocol):
     def total_paise(self, bill: Image.Image) -> int | None: ...
+
+
+class RiskModel(Protocol):
+    def check(self, facts: RiskFacts) -> RiskCheck: ...
 
 
 class CopyFinder(Protocol):

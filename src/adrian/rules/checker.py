@@ -45,6 +45,8 @@ def check(
     bill = evidence.bill
     if bill and bill.total_paise is not None and not bill.matches_order:
         return _escalate("bill total differs from the order")
+    if evidence.risk and not evidence.risk.score < company.thresholds.risk_score:
+        return _escalate("claim needs a closer look")
     if already_compensated:
         return _escalate("order already compensated")
     if plan.action is Action.ESCALATE:
@@ -100,6 +102,8 @@ def _check_payout(
     if not evidence.photo.damage_score >= t.damage_score:
         return _ask(Question.CLEARER_PHOTO, evidence, company, "damage is not visible")
 
+    if evidence.risk is None:
+        return _escalate("risk was not checked")
     if evidence.preference is None:
         return _ask(Question.REFUND_OR_REPLACE, evidence, company, "no stated preference")
     if evidence.preference is not plan.action:

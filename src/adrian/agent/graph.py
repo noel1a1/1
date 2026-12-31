@@ -28,6 +28,8 @@ from adrian.domain.models import (
     Order,
     PhotoCheck,
     Plan,
+    RiskCheck,
+    RiskFacts,
     Ruling,
 )
 from adrian.integrations.base import StoreAdapter
@@ -38,12 +40,13 @@ from adrian.models.base import (
     CopyFinder,
     PhotoModel,
     Planner,
+    RiskModel,
     SentimentModel,
     SpeechModel,
 )
 from adrian.privacy.photos import BadPhoto, clean_photo
 from adrian.privacy.redact import redact
-from adrian.rules.checker import check
+from adrian.rules.checker import check, days_since_delivery
 from adrian.rules.screening import preference, screen
 from adrian.settings import Company
 from adrian.storage.store import Store, new_case_id
@@ -77,6 +80,7 @@ class Parts:
     sentiment: SentimentModel
     copies: CopyFinder
     bills: BillReader
+    risk: RiskModel
 
 
 class State(TypedDict, total=False):
@@ -204,6 +208,21 @@ class Adrian:
         total = self._try(failures, "bill reader", lambda: self.p.bills.total_paise(image), None)
         return BillCheck(total_paise=total, matches_order=total == s["order"].amount_paise)
 
+    def _risk(self, order: Order, photo: PhotoCheck | None, bill: BillCheck | None) -> RiskCheck:
+        others = len(self.p.shop.orders_for(order.customer_id)) - 1
+        claimed = self.p.store.other_claimed_orders(order.customer_id, order.order_id)
+        seen = photo if photo and photo.usable else None
+        facts = RiskFacts(
+            earlier_claims=claimed,
+            claim_share=min(claimed / others, 1) if others > 0 else None,
+            amount_rupees=order.amount_paise / 100,
+            days_since_delivery=days_since_delivery(order, self._today()),
+            damage_score=seen.damage_score if seen else None,
+            item_match_score=seen.item_match_score if seen else None,
+            bill_differs=bool(bill and bill.total_paise is not None and not bill.matches_order),
+        )
+        return self.p.risk.check(facts)
+
     def _edited_copy(self, image: Image.Image, digest: str, order: Order) -> bool:
         store, finder = self.p.store, self.p.copies
         description = finder.describe(image)
@@ -222,6 +241,7 @@ class Adrian:
         )
         photo, photo_hash, reused = self._look(s, failures)
         bill = self._read_bill(s, failures)
+        risk = self._try(failures, "risk", lambda: self._risk(s["order"], photo, bill), None)
         policies = self._try(
             failures, "policy search", lambda: self.p.policies.search(claim_type, text), ()
         )
@@ -241,6 +261,7 @@ class Adrian:
             preference=preference(s["new_text"]) or preference(text),
             photo=photo,
             bill=bill,
+            risk=risk,
             policies=policies,
             flags=frozenset(flags),
             speech_unclear=s["speech_unclear"],

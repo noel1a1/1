@@ -9,7 +9,7 @@ from PIL import Image
 
 from adrian.agent.graph import Adrian, Parts
 from adrian.agent.planner import HybridPlanner
-from adrian.domain.models import Action, ClaimInput, ClaimType, PhotoCheck, Plan
+from adrian.domain.models import Action, ClaimInput, ClaimType, PhotoCheck, Plan, RiskCheck
 from adrian.integrations.demo_store import DemoStore
 from adrian.knowledge.search import PolicySearch
 from adrian.models.base import Transcript
@@ -71,6 +71,17 @@ class FakeBills:
         return self.result
 
 
+class FakeRisk:
+    result: object = RiskCheck(score=0.01)
+    facts = None
+
+    def check(self, facts):
+        self.facts = facts
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
 class FakeLLM:
     """Stands in for Llama. By default it tries to pay out, the worst case for the checker."""
 
@@ -127,7 +138,7 @@ def world(tmp_path, company):
             self.speech, self.classifier = FakeSpeech(), FakeClassifier()
             self.vision, self.llm = FakeVision(), FakeLLM()
             self.sentiment = FakeSentiment()
-            self.bills = FakeBills()
+            self.bills, self.risk = FakeBills(), FakeRisk()
             self.copies = PhotoCopyFinder(tiny_vector, company.thresholds)
             self.shop = CountingShop(company.tenant_id, today=TODAY)
             self.store = Store(f"sqlite:///{tmp_path / 'test.db'}", company.tenant_id)
@@ -146,6 +157,7 @@ def world(tmp_path, company):
                     sentiment=self.sentiment,
                     copies=self.copies,
                     bills=self.bills,
+                    risk=self.risk,
                 )
             )
 

@@ -167,6 +167,16 @@ class Store:
             rows = db.execute(query).all()
         return sum(r.questions_asked for r in rows), any(r.status == "with_person" for r in rows)
 
+    def other_claimed_orders(self, customer_id: str, order_id: str) -> int:
+        """How many of this customer's other orders have a claim."""
+        query = sa.select(sa.func.count(sa.distinct(cases.c.order_id))).where(
+            cases.c.tenant_id == self.tenant_id,
+            cases.c.customer_id == customer_id,
+            cases.c.order_id != order_id,
+        )
+        with self.engine.connect() as db:
+            return db.execute(query).scalar_one()
+
     # Photos
     def get_photo(self, photo_hash: str, order_id: str) -> bytes | None:
         query = sa.select(photos.c.jpeg).where(

@@ -13,6 +13,7 @@ from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
 from adrian.models.bill import RapidBillReader  # noqa: E402
 from adrian.models.fine_tuned import FineTunedClassifier, FineTunedSentiment  # noqa: E402
 from adrian.models.photo_copy import PhotoCopyFinder  # noqa: E402
+from adrian.models.risk import XgbRisk  # noqa: E402
 from adrian.models.speech import WhisperSpeech  # noqa: E402
 from adrian.models.two_opinions import LlamaOpinion, NoClassifier, TwoOpinions  # noqa: E402
 from adrian.models.vision import ClipPhotoModel  # noqa: E402
@@ -71,5 +72,6 @@ def build(database_url: str | None = None) -> Adrian:
             sentiment=sentiment_model(),
             copies=PhotoCopyFinder(vision.vector, company.thresholds),
             bills=RapidBillReader(),
+            risk=XgbRisk(),
         )
     )

@@ -14,6 +14,7 @@ from adrian.domain.models import (
     PhotoCheck,
     Plan,
     PolicyHit,
+    RiskCheck,
 )
 from adrian.rules.checker import check
 from tests.conftest import TODAY
@@ -27,6 +28,7 @@ GOOD = Evidence(
     preference=Action.REFUND,
     photo=PhotoCheck(usable=True, damage_score=0.99, item_match_score=0.99),
     policies=(HIT,),
+    risk=RiskCheck(score=0.01),
 )
 ORDER = Order(
     tenant_id="demokart",
@@ -65,6 +67,8 @@ def test_every_flag_stops_a_payout(company, flag):
         {"preference": None},
         {"preference": Action.REPLACE},
         {"photo": None},
+        {"risk": None},
+        {"risk": RiskCheck(score=0.9)},
         {"bill": BillCheck(total_paise=None, matches_order=False)},
         {"bill": BillCheck(total_paise=999, matches_order=False)},
         {"photo": PhotoCheck(usable=False, damage_score=1, item_match_score=1)},
