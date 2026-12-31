@@ -17,6 +17,8 @@ thresholds:
   item_match_score: 0.60
   photo_min_side_px: 300
   photo_min_sharpness: 15.0
+  photo_copy_shortlist: 10     # earlier photos compared in detail
+  photo_copy_score: 0.90       # PROVISIONAL: needs honest phone photos, see docs/PHASE_3.md
   speech_min_logprob: -0.8
   policy_min_score: 0.05
 

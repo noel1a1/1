@@ -102,6 +102,12 @@ amazon_berkeley_objects:
   page: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects
   synthetic: false
   files:
+    # Links photos to listings. Missing from the Hugging Face copy, so it comes from Amazon.
+    - name: images.csv.gz
+      url: https://amazon-berkeley-objects.s3.amazonaws.com/images/metadata/images.csv.gz
+      bytes: 6430535
+      sha256: 915263ef354d7a5d3503e899e610082f510c0011cccd5b4dc4f4c5efa86ef539
+      checksum_from: ours
     - name: listings-train-listings_0.json.parquet
       url: https://huggingface.co/datasets/huggingface/amazon-berkeley-objects/resolve/b3eef2456b77d99ff7d6a9a3be758168f2e4ffa8/listings/train-listings_0.json.parquet
       bytes: 12278327

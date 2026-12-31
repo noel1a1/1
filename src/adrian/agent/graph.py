@@ -13,6 +13,7 @@ from datetime import UTC, date, datetime
 from typing import TypedDict
 
 from langgraph.graph import END, START, StateGraph
+from PIL import Image
 
 from adrian.agent.queue import REASONS, queue_order
 from adrian.agent.replies import write_reply
@@ -32,6 +33,7 @@ from adrian.integrations.base import StoreAdapter
 from adrian.knowledge.search import PolicySearch
 from adrian.models.base import (
     ClaimClassifier,
+    CopyFinder,
     PhotoModel,
     Planner,
     SentimentModel,
@@ -71,6 +73,7 @@ class Parts:
     policies: PolicySearch
     planner: Planner
     sentiment: SentimentModel
+    copies: CopyFinder
 
 
 class State(TypedDict, total=False):
@@ -174,7 +177,9 @@ class Adrian:
                 image, jpeg, digest = clean_photo(claim.photo)
             except BadPhoto:
                 return PhotoCheck(usable=False, damage_score=0, item_match_score=0), None, False
-            reused = self.p.store.add_photo(digest, order.order_id, jpeg)
+            reused = self.p.store.add_photo(digest, order.order_id, jpeg) or self._try(
+                failures, "photo copies", lambda: self._edited_copy(image, digest, order), False
+            )
         elif earlier and earlier["photo_hash"]:
             digest = earlier["photo_hash"]
             image, _, _ = clean_photo(self.p.store.get_photo(digest, order.order_id) or b"")
@@ -184,6 +189,17 @@ class Adrian:
             failures, "vision", lambda: self.p.vision.check(image, order.product), None
         )
         return result, digest, reused
+
+    def _edited_copy(self, image: Image.Image, digest: str, order: Order) -> bool:
+        store, finder = self.p.store, self.p.copies
+        description = finder.describe(image)
+        store.describe_photo(digest, description)
+        return finder.is_copy(
+            image,
+            description,
+            store.photos_of_other_orders(order.order_id),
+            lambda name: clean_photo(store.photo_by_hash(name))[0],
+        )
 
     def _understand(self, s: State) -> State:
         failures, text = list(s["failures"]), s["complaint"]

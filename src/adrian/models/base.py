@@ -1,5 +1,6 @@
 """Small interfaces for every model, so each one can be swapped or faked in tests."""
 
+from collections.abc import Callable, Sequence
 from typing import NamedTuple, Protocol
 
 from PIL import Image
@@ -27,6 +28,18 @@ class SentimentModel(Protocol):
 
 class PhotoModel(Protocol):
     def check(self, photo: Image.Image, product: str) -> PhotoCheck: ...
+
+
+class CopyFinder(Protocol):
+    def describe(self, photo: Image.Image) -> bytes: ...
+
+    def is_copy(
+        self,
+        photo: Image.Image,
+        description: bytes,
+        earlier: Sequence[tuple[str, bytes]],
+        fetch: Callable[[str], Image.Image],
+    ) -> bool: ...
 
 
 class Planner(Protocol):

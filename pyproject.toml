@@ -11,15 +11,19 @@ dependencies = [
   "langchain-ollama>=1.0",
   "langgraph>=1.0",
   "open-clip-torch>=3.0",
+  "opencv-python-headless>=4.10",
   "pillow>=11",
   "pydantic>=2.10",
   "pyyaml>=6",
+  "rapidocr>=3.4",
   "scikit-learn>=1.6",
+  "shap>=0.46",
   "sqlalchemy>=2.0",
   "streamlit>=1.40",
   "torch>=2.6",
   "torchvision",
   "transformers>=4.50",
+  "xgboost>=3.0",
 ]
 
 [dependency-groups]

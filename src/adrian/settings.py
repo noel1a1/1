@@ -28,6 +28,8 @@ class Thresholds(Strict):
     item_match_score: float = Field(gt=0, le=1)
     photo_min_side_px: int = Field(gt=0)
     photo_min_sharpness: float = Field(ge=0)
+    photo_copy_shortlist: int = Field(gt=0)
+    photo_copy_score: float = Field(gt=0, le=1)
     speech_min_logprob: float = Field(lt=0)
     policy_min_score: float = Field(ge=0, le=1)
 

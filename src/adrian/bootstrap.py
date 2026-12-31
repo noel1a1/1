@@ -11,6 +11,7 @@ from adrian.integrations.demo_store import DemoStore  # noqa: E402
 from adrian.knowledge.search import PolicySearch  # noqa: E402
 from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
 from adrian.models.fine_tuned import FineTunedClassifier, FineTunedSentiment  # noqa: E402
+from adrian.models.photo_copy import PhotoCopyFinder  # noqa: E402
 from adrian.models.speech import WhisperSpeech  # noqa: E402
 from adrian.models.two_opinions import LlamaOpinion, NoClassifier, TwoOpinions  # noqa: E402
 from adrian.models.vision import ClipPhotoModel  # noqa: E402
@@ -55,6 +56,7 @@ def build(database_url: str | None = None) -> Adrian:
         log.warning("Llama is not ready: %s", type(error).__name__)
     shop = DemoStore(company.tenant_id)
     products = [o.product for c in shop.customers() for o in shop.orders_for(c)]
+    vision = ClipPhotoModel(company.thresholds, products)
     return Adrian(
         Parts(
             company=company,
@@ -62,9 +64,10 @@ def build(database_url: str | None = None) -> Adrian:
             shop=shop,
             speech=WhisperSpeech(),
             classifier=claim_classifier(company),
-            vision=ClipPhotoModel(company.thresholds, products),
+            vision=vision,
             policies=PolicySearch(company.thresholds.policy_min_score),
             planner=HybridPlanner(company, llama),
             sentiment=sentiment_model(),
+            copies=PhotoCopyFinder(vision.vector, company.thresholds),
         )
     )

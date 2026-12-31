@@ -62,6 +62,12 @@ class ClipPhotoModel:
         features = self._model.encode_text(self._tokens(prompts))
         return features / features.norm(dim=-1, keepdim=True)
 
+    @torch.inference_mode()
+    def vector(self, photo: Image.Image) -> np.ndarray:
+        """The photo's place in CLIP's shared space, for finding similar photos."""
+        image = self._model.encode_image(self._prepare(photo).unsqueeze(0))[0]
+        return (image / image.norm()).numpy()
+
     def check(self, photo: Image.Image, product: str) -> PhotoCheck:
         usable = (
             min(photo.size) >= self._t.photo_min_side_px

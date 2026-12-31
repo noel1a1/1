@@ -37,6 +37,13 @@ photos = sa.Table(
     sa.Column("order_id", sa.String, primary_key=True),
     sa.Column("jpeg", sa.LargeBinary, nullable=False),
 )
+photo_descriptions = sa.Table(
+    "photo_descriptions",
+    meta,
+    sa.Column("tenant_id", sa.String, primary_key=True),
+    sa.Column("photo_hash", sa.String, primary_key=True),
+    sa.Column("description", sa.LargeBinary, nullable=False),
+)
 compensation = sa.Table(
     "compensation",
     meta,
@@ -192,6 +199,37 @@ class Store:
                     )
                 )
         return any(other != order_id for other in seen)
+
+    def describe_photo(self, photo_hash: str, description: bytes) -> None:
+        with self.engine.begin() as db:
+            db.execute(
+                sa.insert(photo_descriptions)
+                .prefix_with("OR IGNORE", dialect="sqlite")
+                .values(tenant_id=self.tenant_id, photo_hash=photo_hash, description=description)
+            )
+
+    def photos_of_other_orders(self, order_id: str) -> list[tuple[str, bytes]]:
+        """(hash, description) of every photo sent for a different order of this company."""
+        same = sa.and_(
+            photo_descriptions.c.tenant_id == photos.c.tenant_id,
+            photo_descriptions.c.photo_hash == photos.c.photo_hash,
+        )
+        query = (
+            sa.select(photos.c.photo_hash, photo_descriptions.c.description)
+            .join(photo_descriptions, same)
+            .where(photos.c.tenant_id == self.tenant_id, photos.c.order_id != order_id)
+            .distinct()
+        )
+        with self.engine.connect() as db:
+            return [(r.photo_hash, r.description) for r in db.execute(query)]
+
+    def photo_by_hash(self, photo_hash: str) -> bytes:
+        """For comparing photos inside ADRIAN only. Never show the result to a customer."""
+        query = sa.select(photos.c.jpeg).where(
+            photos.c.tenant_id == self.tenant_id, photos.c.photo_hash == photo_hash
+        )
+        with self.engine.connect() as db:
+            return db.execute(query.limit(1)).scalar_one()
 
     # Compensation
     def reserve_compensation(

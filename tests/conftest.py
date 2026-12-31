@@ -13,6 +13,7 @@ from adrian.domain.models import Action, ClaimInput, ClaimType, PhotoCheck, Plan
 from adrian.integrations.demo_store import DemoStore
 from adrian.knowledge.search import PolicySearch
 from adrian.models.base import Transcript
+from adrian.models.photo_copy import PhotoCopyFinder
 from adrian.settings import load_company
 from adrian.storage.store import Store
 
@@ -53,6 +54,12 @@ class FakeSentiment:
         if isinstance(self.result, Exception):
             raise self.result
         return self.result
+
+
+def tiny_vector(photo):
+    """Stands in for CLIP: the photo shrunk to a few numbers."""
+    small = np.asarray(photo.convert("L").resize((8, 8)), dtype=np.float32).ravel()
+    return small / (np.linalg.norm(small) or 1)
 
 
 class FakeLLM:
@@ -111,6 +118,7 @@ def world(tmp_path, company):
             self.speech, self.classifier = FakeSpeech(), FakeClassifier()
             self.vision, self.llm = FakeVision(), FakeLLM()
             self.sentiment = FakeSentiment()
+            self.copies = PhotoCopyFinder(tiny_vector, company.thresholds)
             self.shop = CountingShop(company.tenant_id, today=TODAY)
             self.store = Store(f"sqlite:///{tmp_path / 'test.db'}", company.tenant_id)
 
@@ -126,6 +134,7 @@ def world(tmp_path, company):
                     policies=PolicySearch(self.company.thresholds.policy_min_score),
                     planner=HybridPlanner(self.company, self.llm),
                     sentiment=self.sentiment,
+                    copies=self.copies,
                 )
             )
 
