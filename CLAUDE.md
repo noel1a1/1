@@ -8,7 +8,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 1: Data. Status: public datasets and synthetic test claims ready; waiting for the owner's label check, Svarah access and approval.** Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
+**Phase 2: Text and speech models. Status: started. Plan: `docs/PHASE_2.md`.** Phase 1 left two things open: the owner's label check and Svarah access. Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
 
 Update this section when a phase starts or ends. Work on one phase at a time and stop for approval at the end of each.
 
