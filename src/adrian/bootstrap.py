@@ -2,17 +2,21 @@
 
 import logging
 import os
+from datetime import date
 
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 from adrian.agent.graph import Adrian, Parts  # noqa: E402
-from adrian.agent.planner import HybridPlanner, LlamaPlanner  # noqa: E402
+from adrian.agent.planner import HybridPlanner  # noqa: E402
+from adrian.agent.tools import AgentPlanner  # noqa: E402
+from adrian.domain.models import ClaimType  # noqa: E402
 from adrian.integrations.demo_store import DemoStore  # noqa: E402
 from adrian.knowledge.meaning import Embedder  # noqa: E402
 from adrian.knowledge.search import PolicySearch  # noqa: E402
 from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
 from adrian.models.bill import RapidBillReader  # noqa: E402
 from adrian.models.fine_tuned import FineTunedClassifier, FineTunedSentiment  # noqa: E402
+from adrian.models.next_step import LearnedPlanner  # noqa: E402
 from adrian.models.photo_copy import PhotoCopyFinder  # noqa: E402
 from adrian.models.risk import XgbRisk  # noqa: E402
 from adrian.models.speech import WhisperSpeech  # noqa: E402
@@ -52,7 +56,11 @@ def sentiment_model() -> SentimentModel:
 
 def build(database_url: str | None = None) -> Adrian:
     company = load_company()
-    llama = LlamaPlanner(company)
+    embedder = Embedder()
+    policies = PolicySearch(company.thresholds.policy_min_score, embedder)
+    llama = AgentPlanner(
+        company, lambda words, order: policies.search(ClaimType.OTHER, words, order), date.today
+    )
     try:
         llama.warm_up()
     except Exception as error:  # ADRIAN still runs; messy claims go to a person
@@ -67,8 +75,8 @@ def build(database_url: str | None = None) -> Adrian:
             speech=WhisperSpeech(),
             classifier=claim_classifier(company),
             vision=vision,
-            policies=PolicySearch(company.thresholds.policy_min_score, Embedder()),
-            planner=HybridPlanner(company, llama),
+            policies=policies,
+            planner=HybridPlanner(company, llama, LearnedPlanner(company, embedder)),
             sentiment=sentiment_model(),
             copies=PhotoCopyFinder(vision.vector, company.thresholds),
             bills=RapidBillReader(),

@@ -66,6 +66,12 @@ def write_reply(
 
     if ruling.action is Action.ASK:
         body = QUESTIONS[ruling.question or Question.DESCRIBE].format(product=order.product)
+    elif ruling.action is Action.ANSWER:
+        section = next(p for p in policies if p.section_id == ruling.policy_id)
+        body = f"Our policy says: “{section.text}”"
+        if ruling.question:
+            body += "\n\nTo continue your claim: "
+            body += QUESTIONS[ruling.question].format(product=order.product)
     elif ruling.action is Action.REFUND and succeeded:
         body = f"Your refund of {rupees(ruling.amount_paise)} has been issued.{note}"
     elif ruling.action is Action.REPLACE and succeeded:

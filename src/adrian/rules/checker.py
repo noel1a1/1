@@ -74,6 +74,18 @@ def check(
     if not evidence.claim_confidence >= t.claim_type_confidence:
         return _ask(Question.DESCRIBE, evidence, company, "claim type is unclear")
 
+    if plan.action is Action.ANSWER:
+        # Harmless, but only worth sending when the section is close to what was asked.
+        hit = next(p for p in evidence.policies if p.section_id == plan.policy_id)
+        if not hit.score >= company.thresholds.policy_min_score:
+            return _escalate("no policy answers this")
+        return Ruling(
+            action=Action.ANSWER,
+            policy_id=plan.policy_id,
+            question=plan.question,
+            reasons=("quotes the policy",),
+        )
+
     if plan.action is Action.REFUSE:
         # Code must confirm the reason. A model's opinion alone never refuses a customer.
         if evidence.claim_type == "damaged" and outside_window(order, company, today):

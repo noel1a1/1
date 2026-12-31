@@ -57,6 +57,7 @@ NOT_FOUND = "I couldn't find that order or case on your account. Please check th
 STATUS = {
     Action.ASK: "waiting_for_customer",
     Action.ESCALATE: "with_person",
+    Action.ANSWER: "waiting_for_customer",
     Action.REFUSE: "closed",
     Action.REFUND: "closed",
     Action.REPLACE: "closed",
@@ -259,6 +260,7 @@ class Adrian:
             flags.add(Flag.WANTS_PERSON)
         evidence = Evidence(
             text=text,
+            latest=s["new_text"],
             claim_type=claim_type,
             claim_confidence=confidence,
             preference=preference(s["new_text"]) or preference(text),

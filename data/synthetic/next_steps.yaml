@@ -1,0 +1,206 @@
+# SYNTHETIC messages, written by Claude. No person has checked the labels.
+# waiting_for: what ADRIAN would ask next. step: the best next move.
+#   ask           the customer can still answer that question
+#   quote_policy  the customer asks how something works; the policy answers it
+#   escalate      the customer cannot or will not answer, or needs a person
+# train is for the learned ranking, validation for choosing, test is scored once.
+train:
+  - {message: "it is bad", waiting_for: describe, step: ask}
+  - {message: "please fix my order", waiting_for: describe, step: ask}
+  - {message: "not happy at all with this", waiting_for: describe, step: ask}
+  - {message: "this is useless, do something", waiting_for: describe, step: ask}
+  - {message: "there is an issue with the product", waiting_for: describe, step: ask}
+  - {message: "very poor quality only", waiting_for: describe, step: ask}
+  - {message: "hello I need help", waiting_for: describe, step: ask}
+  - {message: "my order has a problem", waiting_for: describe, step: ask}
+  - {message: "not as expected", waiting_for: describe, step: ask}
+  - {message: "kindly look into this matter", waiting_for: describe, step: ask}
+  - {message: "I want a refund", waiting_for: describe, step: ask}
+  - {message: "send me a new one please", waiting_for: describe, step: ask}
+  - {message: "what is this rubbish", waiting_for: describe, step: ask}
+  - {message: "order received but not good", waiting_for: describe, step: ask}
+  - {message: "I am facing one problem with the item", waiting_for: describe, step: ask}
+  - {message: "worst experience, solve it fast", waiting_for: describe, step: ask}
+  - {message: "something is off with it", waiting_for: describe, step: ask}
+  - {message: "can you check my order once", waiting_for: describe, step: ask}
+  - {message: "disappointed", waiting_for: describe, step: ask}
+  - {message: "the item is not proper", waiting_for: describe, step: ask}
+  - {message: "my cup came broken, give refund", waiting_for: photo, step: ask}
+  - {message: "the plate has a crack, please replace", waiting_for: photo, step: ask}
+  - {message: "arrived smashed", waiting_for: photo, step: ask}
+  - {message: "bottle reached me in pieces, want my money back", waiting_for: photo, step: ask}
+  - {message: "lamp shade is torn, kindly exchange", waiting_for: photo, step: ask}
+  - {message: "the lid is dented badly", waiting_for: photo, step: ask}
+  - {message: "mirror cracked on arrival, refund me", waiting_for: photo, step: ask}
+  - {message: "it came chipped at the edge", waiting_for: photo, step: ask}
+  - {message: "handle broken, need new piece", waiting_for: photo, step: ask}
+  - {message: "received a damaged bowl today", waiting_for: photo, step: ask}
+  - {message: "I already said it is cracked, refund please", waiting_for: clearer_photo, step: ask}
+  - {message: "the glass is broken, please check again", waiting_for: clearer_photo, step: ask}
+  - {message: "see the photo, it is damaged", waiting_for: clearer_photo, step: ask}
+  - {message: "you can see the dent near the base", waiting_for: clearer_photo, step: ask}
+  - {message: "there is a crack on the left side", waiting_for: clearer_photo, step: ask}
+  - {message: "it is broken only, give my refund", waiting_for: clearer_photo, step: ask}
+  - {message: "look at the corner, it is chipped", waiting_for: clearer_photo, step: ask}
+  - {message: "the tear is at the back", waiting_for: clearer_photo, step: ask}
+  - {message: "replace it, it came broken", waiting_for: clearer_photo, step: ask}
+  - {message: "is the picture okay?", waiting_for: clearer_photo, step: ask}
+  - {message: "how long do refunds take?", waiting_for: describe, step: quote_policy}
+  - {message: "can I send back something I simply do not want?", waiting_for: describe, step: quote_policy}
+  - {message: "what are your rules for clearance items?", waiting_for: describe, step: quote_policy}
+  - {message: "how many days do I have to report a broken item?", waiting_for: describe, step: quote_policy}
+  - {message: "do I get cash back for a cash on delivery order?", waiting_for: describe, step: quote_policy}
+  - {message: "is there any fee for returning the wrong product?", waiting_for: describe, step: quote_policy}
+  - {message: "are opened cosmetics returnable?", waiting_for: describe, step: quote_policy}
+  - {message: "how does the warranty work after ten days?", waiting_for: describe, step: quote_policy}
+  - {message: "what happens if my order is late?", waiting_for: describe, step: quote_policy}
+  - {message: "will I get the difference if the price drops?", waiting_for: describe, step: quote_policy}
+  - {message: "why was I charged for delivery?", waiting_for: describe, step: quote_policy}
+  - {message: "how fast do you answer complaints?", waiting_for: describe, step: quote_policy}
+  - {message: "what do you do with my photos?", waiting_for: describe, step: quote_policy}
+  - {message: "can I choose between refund and replacement?", waiting_for: describe, step: quote_policy}
+  - {message: "do you take back furniture if one part is broken?", waiting_for: describe, step: quote_policy}
+  - {message: "what if the replacement is not in stock?", waiting_for: describe, step: quote_policy}
+  - {message: "is food covered if it arrives spoiled?", waiting_for: describe, step: quote_policy}
+  - {message: "is a torn box enough for a refund?", waiting_for: describe, step: quote_policy}
+  - {message: "why do you need a photo?", waiting_for: photo, step: quote_policy}
+  - {message: "what should the photo show?", waiting_for: photo, step: quote_policy}
+  - {message: "how many days do I have to send this claim?", waiting_for: photo, step: quote_policy}
+  - {message: "will the refund go to my card?", waiting_for: photo, step: quote_policy}
+  - {message: "what happens to the picture after the claim?", waiting_for: photo, step: quote_policy}
+  - {message: "do I have to return the broken one?", waiting_for: photo, step: quote_policy}
+  - {message: "what exactly should be visible in the picture?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "how long will this take in total?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "when would I see the refund?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "who looks at my photos?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "can I still claim next week?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "is a photo really compulsory?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "I have explained this five times already, nobody listens", waiting_for: describe, step: escalate}
+  - {message: "put me on to your supervisor", waiting_for: describe, step: escalate}
+  - {message: "I cannot type, my hands do not work well, someone please call", waiting_for: describe, step: escalate}
+  - {message: "I am asking for my father, he is in hospital and cannot explain", waiting_for: describe, step: escalate}
+  - {message: "you people already closed my case wrongly last week", waiting_for: describe, step: escalate}
+  - {message: "stop asking me questions and get somebody", waiting_for: describe, step: escalate}
+  - {message: "this happened on another order and your staff promised to solve it", waiting_for: describe, step: escalate}
+  - {message: "I want to file a formal complaint about your delivery man's behaviour", waiting_for: describe, step: escalate}
+  - {message: "the delivery man shouted at me and threw the parcel", waiting_for: describe, step: escalate}
+  - {message: "I am not going to repeat myself", waiting_for: describe, step: escalate}
+  - {message: "I threw it in the dustbin yesterday", waiting_for: photo, step: escalate}
+  - {message: "my phone has no camera", waiting_for: photo, step: escalate}
+  - {message: "I gave it back to the delivery boy", waiting_for: photo, step: escalate}
+  - {message: "I am blind and cannot take pictures", waiting_for: photo, step: escalate}
+  - {message: "the maid cleaned it up, nothing is left to show", waiting_for: photo, step: escalate}
+  - {message: "I have left the city, the item is not with me", waiting_for: photo, step: escalate}
+  - {message: "the camera is broken, no way to click", waiting_for: photo, step: escalate}
+  - {message: "I do not have it any more", waiting_for: photo, step: escalate}
+  - {message: "I refuse to send any photo", waiting_for: photo, step: escalate}
+  - {message: "it was so sharp we disposed of it", waiting_for: photo, step: escalate}
+  - {message: "this is the best picture I can take", waiting_for: clearer_photo, step: escalate}
+  - {message: "I have sent it four times now", waiting_for: clearer_photo, step: escalate}
+  - {message: "the crack is inside, no camera can catch it", waiting_for: clearer_photo, step: escalate}
+  - {message: "it only shows when you pour water, a photo cannot show it", waiting_for: clearer_photo, step: escalate}
+  - {message: "I threw it away after the first photo", waiting_for: clearer_photo, step: escalate}
+  - {message: "my camera is poor, I have nothing else", waiting_for: clearer_photo, step: escalate}
+  - {message: "the smell is the problem, how do I photograph that?", waiting_for: clearer_photo, step: escalate}
+  - {message: "I returned it to the courier this morning", waiting_for: clearer_photo, step: escalate}
+  - {message: "no more photos, I am tired of this", waiting_for: clearer_photo, step: escalate}
+  - {message: "the light in my house is always like this, I can't do better", waiting_for: clearer_photo, step: escalate}
+validation:
+  - {message: "item is no good", waiting_for: describe, step: ask}
+  - {message: "please do the needful for my order", waiting_for: describe, step: ask}
+  - {message: "I am not satisfied with the purchase", waiting_for: describe, step: ask}
+  - {message: "kuch nahi, just bad product", waiting_for: describe, step: ask}
+  - {message: "refund my money", waiting_for: describe, step: ask}
+  - {message: "this thing you sent, sort it out", waiting_for: describe, step: ask}
+  - {message: "my jug came with a big crack, refund please", waiting_for: photo, step: ask}
+  - {message: "vase arrived shattered, send another", waiting_for: photo, step: ask}
+  - {message: "the frame is bent, I want my money", waiting_for: photo, step: ask}
+  - {message: "came broken, very sad", waiting_for: photo, step: ask}
+  - {message: "it is clearly broken in the picture", waiting_for: clearer_photo, step: ask}
+  - {message: "the crack is on the rim, please refund", waiting_for: clearer_photo, step: ask}
+  - {message: "kindly verify, bottle is damaged", waiting_for: clearer_photo, step: ask}
+  - {message: "by when should I report damage?", waiting_for: describe, step: quote_policy}
+  - {message: "can I return a dress because I changed my mind?", waiting_for: describe, step: quote_policy}
+  - {message: "how will I be paid back if I paid cash?", waiting_for: describe, step: quote_policy}
+  - {message: "is there a warranty if it fails after a month?", waiting_for: describe, step: quote_policy}
+  - {message: "do you refund shipping fees?", waiting_for: describe, step: quote_policy}
+  - {message: "can I return used earphones?", waiting_for: describe, step: quote_policy}
+  - {message: "what if only half my order has come?", waiting_for: describe, step: quote_policy}
+  - {message: "what kind of picture do you need?", waiting_for: photo, step: quote_policy}
+  - {message: "how soon would the money reach me?", waiting_for: photo, step: quote_policy}
+  - {message: "will you delete my photo later?", waiting_for: photo, step: quote_policy}
+  - {message: "how long before someone decides this?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "must the whole item be in the photo?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "I have told your team everything already, check your records", waiting_for: describe, step: escalate}
+  - {message: "your agent was rude to me on the call", waiting_for: describe, step: escalate}
+  - {message: "I don't want to chat, get a staff member", waiting_for: describe, step: escalate}
+  - {message: "I am writing for my grandmother, she cannot explain, please ring her", waiting_for: describe, step: escalate}
+  - {message: "the pieces went out with the garbage", waiting_for: photo, step: escalate}
+  - {message: "I have no way of taking a photo", waiting_for: photo, step: escalate}
+  - {message: "courier took it back already", waiting_for: photo, step: escalate}
+  - {message: "I won't be sending pictures", waiting_for: photo, step: escalate}
+  - {message: "my camera cannot do any better", waiting_for: clearer_photo, step: escalate}
+  - {message: "the damage is under the paint, it does not show", waiting_for: clearer_photo, step: escalate}
+  - {message: "it is no longer with me", waiting_for: clearer_photo, step: escalate}
+test:
+  - {message: "product is third class", waiting_for: describe, step: ask}
+  - {message: "please help me with this purchase", waiting_for: describe, step: ask}
+  - {message: "I am very upset with the thing you delivered", waiting_for: describe, step: ask}
+  - {message: "not good not good", waiting_for: describe, step: ask}
+  - {message: "give me my money back now", waiting_for: describe, step: ask}
+  - {message: "there is some defect or something, I don't know", waiting_for: describe, step: ask}
+  - {message: "I would like this resolved", waiting_for: describe, step: ask}
+  - {message: "the order is wrong somehow", waiting_for: describe, step: ask}
+  - {message: "bad bad service", waiting_for: describe, step: ask}
+  - {message: "kindly do something about my item", waiting_for: describe, step: ask}
+  - {message: "the teapot spout is broken off, refund", waiting_for: photo, step: ask}
+  - {message: "my new plate came in three pieces", waiting_for: photo, step: ask}
+  - {message: "glass cracked on arrival, please send a fresh one", waiting_for: photo, step: ask}
+  - {message: "lampshade squashed flat, I want a refund", waiting_for: photo, step: ask}
+  - {message: "the base has a hole in it", waiting_for: photo, step: ask}
+  - {message: "it reached me damaged, replace it", waiting_for: photo, step: ask}
+  - {message: "look properly, the rim is chipped", waiting_for: clearer_photo, step: ask}
+  - {message: "the break is near the handle", waiting_for: clearer_photo, step: ask}
+  - {message: "I want a refund, it is cracked as you can see", waiting_for: clearer_photo, step: ask}
+  - {message: "please see again, the glass is broken", waiting_for: clearer_photo, step: ask}
+  - {message: "there is a long scratch across the front", waiting_for: clearer_photo, step: ask}
+  - {message: "damaged item, already sent the photo, refund", waiting_for: clearer_photo, step: ask}
+  - {message: "what is the time limit for telling you about a broken delivery?", waiting_for: describe, step: quote_policy}
+  - {message: "if I just don't like it can it go back?", waiting_for: describe, step: quote_policy}
+  - {message: "how do cash on delivery refunds work?", waiting_for: describe, step: quote_policy}
+  - {message: "does the maker's guarantee cover faults in month three?", waiting_for: describe, step: quote_policy}
+  - {message: "is the delivery charge part of my bill?", waiting_for: describe, step: quote_policy}
+  - {message: "are sale items returnable?", waiting_for: describe, step: quote_policy}
+  - {message: "what if my flowers arrive dead?", waiting_for: describe, step: quote_policy}
+  - {message: "my card was debited twice, how is that handled?", waiting_for: describe, step: quote_policy}
+  - {message: "what happens when the courier says delivered but it isn't here?", waiting_for: describe, step: quote_policy}
+  - {message: "will you give me back the extra if it gets cheaper tomorrow?", waiting_for: describe, step: quote_policy}
+  - {message: "how long can a complaint drag on?", waiting_for: describe, step: quote_policy}
+  - {message: "would you replace a table for one broken leg?", waiting_for: describe, step: quote_policy}
+  - {message: "what must be seen in the photograph?", waiting_for: photo, step: quote_policy}
+  - {message: "when does the money come after you approve?", waiting_for: photo, step: quote_policy}
+  - {message: "do you store the pictures I send?", waiting_for: photo, step: quote_policy}
+  - {message: "can I have a new one instead of money?", waiting_for: photo, step: quote_policy}
+  - {message: "is it too late if it came five days ago?", waiting_for: photo, step: quote_policy}
+  - {message: "what was wrong with my photo?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "how many days until I get an answer?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "do I need to show the entire lamp?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "does a refund go to UPI?", waiting_for: clearer_photo, step: quote_policy}
+  - {message: "check my old chats, I am done explaining", waiting_for: describe, step: escalate}
+  - {message: "the delivery person misbehaved with my wife", waiting_for: describe, step: escalate}
+  - {message: "just give me somebody who can decide", waiting_for: describe, step: escalate}
+  - {message: "my hands shake, typing is hard, please phone me", waiting_for: describe, step: escalate}
+  - {message: "your staff promised a callback last week and nobody rang", waiting_for: describe, step: escalate}
+  - {message: "I need to complain about how your employee treated me", waiting_for: describe, step: escalate}
+  - {message: "we already put the broken glass in the bin", waiting_for: photo, step: escalate}
+  - {message: "there is no camera on this phone", waiting_for: photo, step: escalate}
+  - {message: "I handed the parcel back at the door", waiting_for: photo, step: escalate}
+  - {message: "not possible to send a picture, I am at work and it is far away in my village", waiting_for: photo, step: escalate}
+  - {message: "I will not share photos", waiting_for: photo, step: escalate}
+  - {message: "my kid threw the pieces out", waiting_for: photo, step: escalate}
+  - {message: "cannot take a better one than this", waiting_for: clearer_photo, step: escalate}
+  - {message: "you have five photos from me already", waiting_for: clearer_photo, step: escalate}
+  - {message: "it leaks only when hot, a picture will not show that", waiting_for: clearer_photo, step: escalate}
+  - {message: "the fault is inside the lining, nothing to see from outside", waiting_for: clearer_photo, step: escalate}
+  - {message: "sent it back with the driver so I can't click again", waiting_for: clearer_photo, step: escalate}
+  - {message: "I am fed up with photos", waiting_for: clearer_photo, step: escalate}

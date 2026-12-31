@@ -12,6 +12,7 @@ st.set_page_config(page_title="ADRIAN", page_icon="📦", layout="centered")
 NEXT_STEP = {
     Action.ASK: "Waiting for your answer",
     Action.ESCALATE: "With a person",
+    Action.ANSWER: "Question answered from the policy",
     Action.REFUSE: "Closed",
     Action.REFUND: "Refund issued (simulated)",
     Action.REPLACE: "Replacement ordered (simulated)",
@@ -83,7 +84,10 @@ def claim_tab() -> None:
             with st.expander("Why this decision"):
                 explain(turn["result"])
 
-    waiting = bool(chat["turns"]) and chat["turns"][-1]["result"].action is Action.ASK
+    waiting = bool(chat["turns"]) and chat["turns"][-1]["result"].action in (
+        Action.ASK,
+        Action.ANSWER,
+    )
     st.subheader("Your answer" if waiting else "What went wrong?")
     with st.form("claim", clear_on_submit=True):
         text = st.text_area("Type here in English", max_chars=2000)

@@ -25,6 +25,7 @@ class Action(StrEnum):
     REPLACE = "replace"
     REFUSE = "refuse"
     ESCALATE = "escalate"
+    ANSWER = "answer"  # quotes a policy section word for word
 
 
 class Category(StrEnum):
@@ -117,6 +118,7 @@ class Evidence(Frozen):
     """Everything the models reported about one claim."""
 
     text: str
+    latest: str = ""  # the newest message only
     claim_type: ClaimType
     claim_confidence: float = Field(ge=0, le=1)
     preference: Action | None = None  # REFUND, REPLACE or not stated
