@@ -24,12 +24,16 @@ def load_seed(path: Path = SEED_FILE) -> tuple[list[str], list[str]]:
     return [t for t, _ in pairs], [label for _, label in pairs]
 
 
-def load_templates(path: Path = TEMPLATE_FILE) -> tuple[list[str], list[str]]:
+def load_templates(
+    path: Path = TEMPLATE_FILE, languages: tuple[str, ...] = ("en", "hinglish", "hi")
+) -> tuple[list[str], list[str]]:
     data = yaml.safe_load(path.read_text(encoding="utf-8"))
     items, items_hi = data.pop("items"), data.pop("items_hi")
     texts, labels = [], []
-    for label, languages in data.items():
-        for language, patterns in languages.items():
+    for label, by_language in data.items():
+        for language, patterns in by_language.items():
+            if language not in languages:
+                continue
             nouns = items_hi if language == "hi" else items
             for i, pattern in enumerate(patterns):
                 # A few nouns per pattern: enough to vary the item without drowning real text.

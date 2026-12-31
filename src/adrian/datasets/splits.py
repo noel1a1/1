@@ -111,3 +111,21 @@ def agreement(records: list[ClaimRecord]) -> tuple[int, float]:
     if len({*first, *second}) == 1:
         return len(pairs), 1.0  # kappa is undefined when only one label was ever used
     return len(pairs), float(cohen_kappa_score(first, second))
+
+
+# Everyday Hindi grammar words that are not English words. "yaar" and "bhai" are left out: people
+# writing Indian English use them too.
+_HINDI = frozenset(
+    """
+    hai hain hoon tha thi mein maine mene mera meri mere mujhe hum aap aapne aapka ka ki ke
+    ko se nahi nahin nhi kya kyun kaise kab aur lekin par yeh ye woh wo kar karo karna kiya
+    karun ho hua hui gaya gayi raha rahi aaya aaye aayaa aayi aayee bhi liya liye diya bahut
+    galat toota paisa paise wapas kuch usmein iska jo
+    """.split()  # noqa: SIM905
+)
+
+
+def is_hinglish(text: str) -> bool:
+    """True when at least two different Hindi grammar words appear. One could be a typo."""
+    words = set(re.findall(r"[a-z]+", text.lower()))
+    return len(words & _HINDI) >= 2 or any("\u0900" <= letter <= "\u097f" for letter in text)

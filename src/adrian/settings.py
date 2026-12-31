@@ -68,3 +68,8 @@ def data_dir() -> Path:
     path = Path(os.environ.get("ADRIAN_DATA_DIR", ROOT / "var"))
     path.mkdir(parents=True, exist_ok=True)
     return path
+
+
+def models_dir() -> Path:
+    """Base and fine-tuned models: too large for Git."""
+    return Path(os.environ.get("ADRIAN_MODELS_DIR", ROOT / "var" / "models"))
