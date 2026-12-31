@@ -59,6 +59,10 @@ With nothing cached, the downloads (about 2 GB for Llama, 1.1 GB for the other m
 
 Retraining the four small models gave exactly the files already in use.
 
+## Checks
+
+All 455 tests pass on SQLite in a clean copy of the repository, and again on a real PostgreSQL. In the running app, every screen was tried in the browser, and again at phone width: chat, deciding a case, stopping payouts, lowering a level and the policy simulator. Two display problems were fixed. A microphone recording was not tried.
+
 ## What does not work
 
 - **No photo of real damage and no real Indian English speech has been tested.** These are the two largest gaps.
