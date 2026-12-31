@@ -2,6 +2,7 @@
 
 import csv
 import io
+import json
 import re
 import zipfile
 from pathlib import Path
@@ -70,3 +71,18 @@ def bitext(folder: Path) -> list[tuple[str, str]]:
     """(message, intent). SYNTHETIC: for training only."""
     with (folder / "bitext" / "bitext.csv").open(encoding="utf-8", newline="") as handle:
         return [(row["instruction"], row["intent"]) for row in csv.DictReader(handle)]
+
+
+def dynasent(folder: Path) -> dict[str, list[tuple[str, str]]]:
+    """split -> (sentence, sentiment). Sentences whose raters did not agree are left out."""
+    rows = {"train": [], "dev": [], "test": []}
+    with zipfile.ZipFile(folder / "dynasent" / "dynasent.zip") as archive:
+        for name in sorted(archive.namelist()):
+            match = re.fullmatch(r"dynasent-v1\.1/dynasent-v1\.1-round0\d-\w+-(\w+)\.jsonl", name)
+            if not match:
+                continue
+            for line in archive.read(name).decode("utf-8").splitlines():
+                row = json.loads(line)
+                if row["gold_label"] in ("positive", "negative", "neutral"):
+                    rows[match[1]].append((redact(row["sentence"]), row["gold_label"]))
+    return rows

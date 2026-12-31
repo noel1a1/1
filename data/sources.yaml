@@ -50,6 +50,33 @@ fleurs_hindi:
       bytes: 249331325
       sha256: 47c238b9cf7016ba596639bb3038b0c89dc6e85759f16d09c4f58c6dfa25c65f
       checksum_from: publisher
+fleurs_english:
+  use: Regular English speech error (US speakers)
+  licence: CC-BY-4.0
+  page: https://huggingface.co/datasets/google/fleurs
+  synthetic: false
+  files:
+    - name: test.tsv
+      url: https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/en_us/test.tsv
+      bytes: 367864
+      sha256: 74c046239374deeb60fa63f258f907388093a32bcaa3140965f70ef05c79f7ca
+      checksum_from: ours
+    - name: test.tar.gz
+      url: https://huggingface.co/datasets/google/fleurs/resolve/70bb2e84b976b7e960aa89f1c648e09c59f894dd/data/en_us/audio/test.tar.gz
+      bytes: 289851356
+      sha256: d9c2e37b41aacd41bc283554a0a82b5476b36887049774ecb2819dcaaa55a356
+      checksum_from: publisher
+dynasent:
+  use: Sentiment in English
+  licence: CC-BY-4.0
+  page: https://github.com/cgpotts/dynasent
+  synthetic: false
+  files:
+    - name: dynasent.zip
+      url: https://raw.githubusercontent.com/cgpotts/dynasent/707b6208978bfe7ff251a0c3263c9f0552c27b48/dynasent-v1.1.zip
+      bytes: 17051772  # also matches GitHub's own hash for this file
+      sha256: 33001cf394618aa38f9530c43ca87072b92f5ee609a02afa2d168d25560cedfd
+      checksum_from: ours
 svarah:
   use: Indian English speech error
   licence: CC-BY-4.0

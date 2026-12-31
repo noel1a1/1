@@ -9,7 +9,7 @@ from collections import Counter
 
 import pyarrow.parquet as parquet
 
-from adrian.datasets.public import bitext, sentimix
+from adrian.datasets.public import bitext, dynasent, sentimix
 from adrian.datasets.sources import datasets_dir
 from adrian.datasets.splits import _plain, has_copy_in
 
@@ -40,9 +40,19 @@ def report_bitext():
     print(f"  {len({intent for _, intent in rows})} intents")
 
 
-def report_fleurs():
+def report_dynasent():
+    data = dynasent(folder)
+    for split, rows in data.items():
+        print(f"  {split}: {len(rows)}; {shares(label for _, label in rows)}")
+    seen = {_plain(text) for text, _ in data["train"]}
     for split in ("dev", "test"):
-        with (folder / "fleurs_hindi" / f"{split}.tsv").open(encoding="utf-8") as handle:
+        print(f"  {split} sentences also in training: ", end="")
+        print(sum(_plain(text) in seen for text, _ in data[split]))
+
+
+def report_fleurs(name, splits):
+    for split in splits:
+        with (folder / name / f"{split}.tsv").open(encoding="utf-8") as handle:
             rows = list(csv.reader(handle, delimiter="\t", quoting=csv.QUOTE_NONE))
         minutes = sum(int(row[5]) for row in rows) / 16000 / 60
         sentences = len({row[0] for row in rows})
@@ -72,7 +82,9 @@ def report_bills():
 for title, report in {
     "SentiMix Hinglish (paused)": report_sentimix,
     "Bitext": report_bitext,
-    "FLEURS Hindi (paused)": report_fleurs,
+    "DynaSent": report_dynasent,
+    "FLEURS English": lambda: report_fleurs("fleurs_english", ["test"]),
+    "FLEURS Hindi (paused)": lambda: report_fleurs("fleurs_hindi", ["dev", "test"]),
     "Amazon Berkeley Objects": report_products,
     "CORD v2": report_bills,
 }.items():
