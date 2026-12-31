@@ -8,7 +8,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 1: Data. Status: approved public datasets registered in `data/sources.yaml`; claims still to be collected from volunteers and labelled.** Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
+**Phase 1: Data. Status: public datasets and synthetic test claims ready; waiting for the owner's label check, Svarah access and approval.** Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
 
 Update this section when a phase starts or ends. Work on one phase at a time and stop for approval at the end of each.
 
@@ -46,6 +46,7 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 ## Results
 
 - Show sample size and a confidence interval. Report synthetic and real data separately.
+- ADRIAN's test claims are synthetic (owner's decision, no volunteers). Always call scores on them synthetic. Never train or tune on `synthetic_test`.
 - Never invent results, users, customers or savings.
 - Choose thresholds on validation data, never on the test set.
 - Never call ADRIAN "compliant" or "certified". Say which controls exist and that a lawyer should review them.
@@ -77,6 +78,8 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 | Measure Llama's plans (needs Ollama) | `uv run python evaluation/planner_live.py` |
 | Download and verify datasets | `uv run --env-file .env python -m adrian.datasets.sources` |
 | Measure the datasets | `uv run --env-file .env python evaluation/data_report.py` |
+| Baseline on synthetic test claims | `uv run python evaluation/claims_synthetic.py` |
+| Check labels against a person | `uv run python evaluation/label_check.py` |
 | Lint and format | `uv run ruff check .` and `uv run ruff format .` |
 
 ## Development machine
