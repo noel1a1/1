@@ -1,11 +1,14 @@
 import hashlib
+import json
+import zipfile
 
 import pytest
 from pydantic import ValidationError
 
-from adrian.datasets import claims, public, sources, splits
+from adrian.datasets import claims, public, sources, splits, synthetic
 from adrian.datasets.claims import ClaimRecord, English, Origin, Split
 from adrian.domain.models import ClaimType
+from adrian.models.claim_type import load_seed, load_templates
 
 
 def claim(number, text, writer="V01", **changes):
@@ -78,9 +81,14 @@ def test_file_name_cannot_leave_the_folder():
 
 
 @pytest.mark.parametrize("split", [Split.TEST, Split.VALIDATION])
-def test_synthetic_claims_never_leave_training(split):
+def test_synthetic_claims_never_count_as_real_results(split):
     with pytest.raises(ValidationError):
         claim(1, "my cup is broken", "MODEL", origin=Origin.SYNTHETIC, split=split)
+
+
+def test_human_claims_never_enter_the_synthetic_test_set():
+    with pytest.raises(ValidationError):
+        claim(1, "my cup is broken", split=Split.SYNTHETIC_TEST)
 
 
 def test_synthetic_text_cannot_pass_as_human():
@@ -194,3 +202,35 @@ def test_tweets_are_read_whole_and_mended():
         "7": ("mera मग 😅", "negative"),
         "8": ("wah", "positive"),
     }
+
+
+def test_dynasent_skips_disagreement_and_other_files(tmp_path):
+    lines = [
+        {"sentence": "Lovely mug, mail a@b.com", "gold_label": "positive"},
+        {"sentence": "Hard to say", "gold_label": None},
+    ]
+    (tmp_path / "dynasent").mkdir()
+    with zipfile.ZipFile(tmp_path / "dynasent" / "dynasent.zip", "w") as archive:
+        text = "\n".join(json.dumps(line) for line in lines)
+        archive.writestr("dynasent-v1.1/dynasent-v1.1-round01-yelp-test.jsonl", text)
+        archive.writestr("__MACOSX/dynasent-v1.1/._x-test.jsonl", "junk")
+    rows = public.dynasent(tmp_path)
+    assert rows == {"train": [], "dev": [], "test": [("Lovely mug, mail [email]", "positive")]}
+
+
+# --- synthetic claims for testing
+
+
+def test_synthetic_claims_are_balanced_and_do_not_leak():
+    records = synthetic.load_eval()
+    splits.check_splits(records)
+    test = [r for r in records if r.split is Split.SYNTHETIC_TEST]
+    assert len(test) == 300 and len(records) == 396
+    for label in ClaimType:
+        for english in English:
+            assert sum(r.label is label and r.english is english for r in test) == 25
+
+
+def test_baseline_never_trained_on_the_synthetic_test_claims():
+    trained_on = load_seed()[0] + load_templates()[0]
+    assert not splits.has_copy_in([r.text for r in synthetic.load_eval()], trained_on).any()

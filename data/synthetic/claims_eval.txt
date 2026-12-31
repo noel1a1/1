@@ -1,0 +1,422 @@
+# SYNTHETIC. Written by an AI assistant (Claude), not by customers. Used only to choose thresholds and
+# to test, never to train. Scores on it must be reported as synthetic. Format: [label/english], then one claim per line.
+
+[damaged/indian]
+Kindly note that the mug I received today is in three pieces only. Please do the needful.
+Respected sir, the dinner plate has come with a big crack running from one side to other side.
+Delivery boy handed me the box and itself I could hear the glass rattling inside. Fully shattered.
+The pressure cooker lid is bent and it is not sitting properly, seems it was dropped somewhere in transit.
+My order of steel tiffin came yesterday, one container is totally pressed in from the side.
+Outer packing was very good but inside the photo frame glass was broken, how is this possible?
+I had ordered one table lamp for my daughter's study table, the shade has got torn from the bottom.
+Hair oil bottle leaked in the parcel and everything is sticky, half the oil is gone.
+Sir the mobile is switching on but the screen is having one long crack since I opened it.
+Bucket handle came snapped. What will I do with a bucket without handle, tell me?
+The wall clock front glass is in small small pieces, my son almost got cut.
+Please see the condition of the chair, one leg is split and I have not even sat on it.
+Received the ganesha idol today for pooja, the hand portion is chipped off. Very much disappointed.
+Suitcase corner is having a hole and wheel side is cracked, looks like somebody has thrown it.
+Carton was wet when it came and the books inside have swollen pages, not in readable condition.
+The mixer jar has a hairline crack at the base and water is dripping out from there.
+I am not at all happy, the saree has a cut mark near the border as if blade went through while packing.
+Box was opened in front of the delivery person only and the vase was already in pieces, he is witness.
+Ceramic bowls set of four, out of which two are having broken edges. Kindly arrange replacement.
+Laptop stand came with a bent arm, now laptop is sitting tilted to left side.
+The honey jar lid got crushed and honey has spread all over the packet.
+Pls check, the trolley bag I got has deep scratches all over and the zip has come out from stitching.
+My ordered mirror has reached with a crack in the middle, it is inauspicious also to keep at home.
+Sending this second time. Water bottle dented very badly at the bottom, it is not even standing straight.
+The toy car for my nephew's birthday came with one door broken off, he was crying the whole evening.
+Study table top has a big dent and laminate is peeling from that same place.
+Fridge came with a dent on the door. It is cooling fine but why should I accept a dented piece?
+Good evening team, the earbuds case hinge was broken right from unboxing, lid is hanging.
+Perfume bottle spray head was smashed and the full cupboard is smelling now, I could not use even once.
+Kindly look into this, the helmet visor has come with a crack which is a safety matter also I feel.
+The plastic drawer unit was squeezed so much in transit that two drawers are not sliding.
+Television reached today morning and there is a spider web type crack on the left corner of the panel.
+Yaar what packing is this, no bubble wrap also, naturally the teapot spout has broken.
+
+[damaged/other]
+The mug turned up smashed to bits. There wasn't even any padding in the box.
+Opened my package to find the picture frame's glass had cracked right across.
+One of the wine glasses has a chip on the rim big enough to cut your lip on.
+Hi there, the lampshade is badly crumpled and there's a rip down the seam.
+Your courier clearly drop-kicked this parcel. The speaker casing is split open.
+The shampoo exploded in transit and soaked everything else I ordered.
+Got my new skillet and the handle's snapped clean off. Unreal.
+I'm writing about the coffee table that arrived this morning with a gouge about four inches long in the top.
+The tablet powers up just fine, but there's a crack across the lower left of the screen that was there when I unboxed it.
+screen shattered. straight out the box. sort it out
+Not sure whether this is on you or the shipping company, but the plant pot is in two halves.
+The cookie tin is so dented the lid won't come off.
+We were really looking forward to using the teapot at the weekend, sadly the spout had broken off when we unwrapped it.
+Two of the six plates are fractured. The remaining four seem OK.
+The box was crushed flat on one side and the model train inside is mangled.
+Paint can lid popped during shipping, so I now own a box full of blue paint.
+There's a tear in the back of the jacket, about where you'd slit the packaging open with a knife.
+My bookshelf showed up with one panel split along the grain. I haven't started assembling it.
+The candle arrived melted and fused to its wrapping, completely misshapen.
+Honestly the lamp still lights up, it's just that the base is cracked and it wobbles.
+Every single egg cup was broken. Every one! How do you manage that?
+The keyboard has three keys that were knocked loose and the frame is bent upward.
+Water had got into the parcel and the notebook covers are warped and stained.
+I'd like to report breakage: one ceramic planter, received today in fragments.
+The guitar's neck has a visible fracture near the headstock. The case had a puncture in the same spot.
+Dog food bag was ripped open on arrival and kibble was everywhere in the carton.
+The vase must have taken a knock because there's a chunk missing from the lip.
+Hello, my daughter's snow globe leaked all over the box, and the glass dome is cracked.
+The bike helmet has a crack through the foam. Obviously I can't let my kid wear it.
+Mirror's broken. Seven years' bad luck for whoever packed it.
+The fan's front grille was bent inward so far that it touches the blades.
+Scratches all over the watch face and a bent clasp, for something sold as brand new.
+Ordered a set of ornaments for the tree and five of them were crushed under the heavier items.
+
+[wrong/indian]
+I had ordered size 8 shoes and you people have sent size 10, how will I wear this?
+Sir kindly check, I ordered blue colour kurta but maroon colour has come.
+Instead of the mixer grinder one electric kettle is there inside the box.
+The product which I got is some local brand, on the website it was shown as Prestige.
+This parcel is having my name on top but inside is someone else's cosmetics order.
+I asked for 1 litre bottle and they have delivered 500 ml one. Please exchange the same.
+Hi team, I placed order for the kids cycle 16 inch, but 12 inch has been delivered, my son is already 7 years old.
+Ordered cotton bedsheet, received polyester. Material is mentioned clearly on the tag itself.
+You have sent ladies watch, I had ordered gents watch for my father's retirement function.
+What is this? I ordered phone cover for Redmi and I got cover for Samsung, it is not fitting only.
+Please do one thing, take this back and send me the black one which I actually selected.
+Order was for Hindi medium guide book, you have dispatched English medium. Exam is next week.
+Box label says pressure cooker 5 litre but the cooker inside is 3 litre, somebody has mixed it up.
+I am in receipt of a different model than the one ordered. Bill also shows the correct model, kindly verify.
+Got left hand bat for my nephew who is a right hander, in the order it is clearly written right hand.
+In place of green tea they have packed black coffee, I don't even drink coffee.
+The curtain design is not at all what I chose, mine was plain and this is having flowers.
+Respected team, the charger received is of Type C and my order was for the iPhone one.
+Your warehouse people have done some goof up, I got a cricket ball instead of the bluetooth speaker.
+Saree in photo was with golden border and the one I got is silver border, this is not my order.
+They delivered a refurbished looking phone of another company, I had booked OnePlus.
+I ordered three plain white shirts and got three printed ones. Please send the correct thing at the earliest.
+Trouser waist is 38 on the tag whereas I selected 34 while placing the order, attaching the screenshot.
+Kindly explain why I got a steel bottle when I had ordered the copper one for my mother.
+Same product but wrong flavour, I ordered elaichi and you sent chocolate.
+Received somebody called Ramesh's order, he must be having mine. Please coordinate and exchange.
+The dosa tawa I selected was induction bottom, this one is the normal gas type.
+Laptop bag which came is 13 inch, mine was 15.6 inch, so laptop is not going inside.
+Sir I got one book of class 9 but my order was class 10 maths.
+Colour variation is okay but this is totally some other product, I ordered a wall clock and it is an alarm clock.
+You sent the old edition of the book when the listing said 2026 edition, it is of no use for me.
+Wrongly delivered item, I wanted the hand blender and a hair dryer came, even my wife is laughing.
+Ring size I gave was 14 and what has reached is 18, it is falling off the finger.
+
+[wrong/other]
+I ordered the navy sweater in medium and got a bright orange one in XL.
+You've sent me a toaster. I bought a kettle.
+This isn't the book I picked. Same author, different title.
+The package has my address on it, but the packing slip and contents belong to a lady named Carol.
+I specifically chose the wireless version and this one has a cord.
+Hi, looks like there's been a mix-up. I was expecting running shoes and found a pair of sandals.
+These are UK plugs. The listing I bought from was for the US version.
+Wanted decaf, got regular. Found out the hard way at 2am.
+The rug's pattern is nothing like the one I selected, and it's the wrong shape too.
+got a phone case for a completely different phone lol
+Please swap this: I paid for queen-size sheets and the ones in the packet are twin.
+The jeans are labelled 32 on the bag but they're a 28 inside. Not what I asked for.
+What I received is a knock-off brand I've never heard of instead of the one on your product page.
+I ordered dog treats, you delivered cat litter. My dog is unimpressed.
+It's a lovely lamp, truly, but it isn't mine. I ordered the brass floor lamp, not this small white desk one.
+Someone picked the wrong item off the shelf, I think. The barcode sticker says headphones and it's a mouse.
+Received the 64GB model rather than the 256GB I chose at checkout.
+My order was for unscented detergent and this one reeks of lavender.
+I purchased a left-handed pair of scissors for my son. These are right-handed.
+The paint is matte and I needed gloss, which is what the order confirmation says.
+You shipped the 2024 planner. It's nearly 2027.
+Not my order. I bought a drill, and I'm looking at a box of baby clothes.
+The curtains I got are 54 inches long, while I'd chosen the 84 inch ones.
+Thanks for the speedy delivery, but this is the men's fit and I'd ordered women's.
+Wrong colour again! This is the second time you've sent grey when I asked for green.
+The jigsaw is a 500-piece picture of a lighthouse. I ordered the 1000-piece map of the world.
+I requested the gluten-free mix and the one you sent has wheat listed as its first ingredient.
+Ink cartridges are for a Canon. My printer, and my order, are both HP.
+The necklace is silver. I picked gold, and the receipt agrees with me.
+Expected a hardcover, received a paperback. Could you send the right edition?
+I think two orders got swapped. I've got fishing gear and somebody out there has my yoga mat.
+Tent is a two-person. The one I bought sleeps six. We are a family of five.
+Your team replaced my out-of-stock item with something else without asking. I don't want this substitute.
+
+[defective/indian]
+Earbuds are looking brand new but left side sound is not coming at all.
+I have charged the trimmer full night, still it is not getting on.
+Mixer was working fine for two days, from today morning it is only making humming sound and not rotating.
+Sir the iron box is not heating, I tried in three different plug points.
+Smart watch battery is getting over within one hour, please suggest what to do.
+The remote control car is not responding, I put new batteries also.
+Phone is hanging every five minutes and then it is restarting on its own.
+Induction stove is showing E3 error and switching off, vessel is proper induction vessel only.
+The printer is taking paper but coming out blank, ink is full.
+Kindly help, geyser is running since one hour but water is still cold.
+Fan is moving very slowly even at number 5 speed, there is no breeze.
+Bluetooth speaker is not getting connected to any phone in my house, tried with four phones.
+Laptop charger is not charging the laptop, the light on it is also not glowing.
+New LED bulb is flickering continuously since I have fitted it, other bulbs in same holder are fine.
+Wall clock is going ten minutes slow daily, I am changing the time every morning.
+The weighing scale is showing different weight each time I stand on it.
+Water purifier motor is on but no water is coming to the tank.
+Camera of the phone is showing fully black, rest everything is working.
+Within one week only the electric kettle stopped auto cut-off, water keeps on boiling.
+I bought this power bank for my travel and it is not holding any charge.
+Keyboard spacebar and enter key are not working from day one, please check.
+Sir this is regarding hair dryer, only cold air is coming even in hot mode.
+The washing machine is filling water and then stopping, drum is not turning at all.
+Mobile touch is not working in the bottom half of screen, no crack or anything is there.
+Juicer started and stopped in two minutes, after that it is dead.
+The digital thermometer always shows Lo, whoever we check in the family.
+Pen drive is not getting detected in any computer, it asks to format and then fails.
+Vacuum cleaner is on and making noise but there is no suction in it.
+My tablet is not catching wifi, all other devices at home are working properly.
+Doorbell rings on its own at night, nobody is there. Something is wrong inside it.
+Speaker is giving kar kar noise above half volume, I got this for a function and could not use.
+Fridge light is coming but there is no cooling, milk got spoiled two times.
+Calculator is giving wrong answer sometimes, I noticed while doing accounts.
+
+[defective/other]
+The headphones won't pair with anything. I've tried two phones and a laptop.
+Toaster only heats on one side.
+Brand new blender and the motor just clicks when I press the button.
+Plugged in the monitor, power light comes on, no picture whatsoever.
+It worked for exactly three days and then died. Won't turn on, won't charge.
+The coffee maker leaks from underneath whenever it brews, though I can't see anything broken.
+My watch stops every night around midnight and I have to reset it.
+Zipper on the backpack refuses to close, the teeth just don't catch.
+The app says the bulb is connected but it never responds to anything.
+Is it supposed to smell like burning plastic after two minutes? Because my heater does, and then it shuts down.
+Flashlight cuts out if you so much as tilt it.
+The scale reads 4 pounds with nothing on it.
+Bought this router last week and it drops the connection every ten minutes or so.
+The massage gun runs for thirty seconds and then quits, even on a full battery.
+Hey, my electric toothbrush doesn't vibrate anymore. I've had it five days.
+Vacuum turns on but doesn't pick anything up. Hose is clear, bag is empty.
+There's a line of dead pixels down the middle of the TV. No impact marks, it just came up like that when I turned it on.
+The microphone picks up nothing but static.
+Pump on the air mattress works, but the mattress is flat by 3am every night. Can't find a hole.
+The kids' walkie-talkies only work in one direction: he can hear her, she can't hear him.
+Keyboard types double letters liike thhis no matter what I do.
+Dishwasher tablet drawer never opens during the cycle, so nothing gets washed.
+Printer says paper jam. There is no paper in it.
+Thermostat displays the right temperature but never actually switches the heating on.
+My new drone lifts off and immediately veers left into the nearest wall.
+The pen won't write. I've gone through all twelve in the pack and only two have ink that flows.
+Phone gets too hot to hold while charging and then stops at 40 percent.
+The umbrella won't stay open, the catch keeps slipping.
+Game controller drifts to the right even when nobody's touching the stick.
+After the second wash the smart plug... sorry, the second day, the smart plug just stopped answering.
+Fridge is freezing everything, including the lettuce, on its warmest setting.
+The lock accepts any combination. Literally any.
+I can hear the hard drive clicking and my computer can't see it at all.
+
+[missing/indian]
+In app it is showing delivered but I have not received any parcel till now.
+I ordered set of six glasses, only four are there inside.
+Remote is not there in the TV box, how to operate without remote?
+Sir I had ordered two items, only one has come and other one is not there in the box.
+Security guard also says nobody came, but status is showing handed over to customer.
+Charging cable was mentioned in what's in the box, but there was no cable when I opened.
+Kindly check, combo pack was for shampoo plus conditioner, conditioner is not given.
+The packet was so light, when I opened it was empty only. Seal was also open.
+Screws packet not received along with the study table, carpenter is waiting here.
+You people marked it as delivered yesterday at 3 pm, I was at home whole day, nobody has come.
+Lid of the cooker is there but the gasket and whistle are not there in the packing.
+Free gift was promised with this order, they have not sent it.
+My parcel had 3 kurtas in the bill and only 2 kurtas physically inside.
+The delivery person took OTP and said he will bring the second box, after that he never came.
+User manual and warranty card are not available in the box, without that service centre will not entertain.
+One shoe only! Left one is there, right one is not there. What to do with one shoe?
+Neighbour, watchman, everybody I asked. Nobody has seen the parcel which you say is delivered.
+Mixer has come with two jars, chutney jar is not there although picture shows three.
+From the 1 kg pack of almonds, inside pouch is of 500 gm only, balance is short.
+I have got the bedsheet but the two pillow covers which come along with it are not received.
+Track is showing delivered to reception, but ours is an independent house, there is no reception.
+Kindly send the adapter, it was not put in the box of the router.
+My order of ten notebooks, I counted three times, seven are there.
+Sir, parcel not received but message has come saying thank you for shopping.
+Cricket kit was having ball, bat and gloves as per listing. Gloves have not come.
+Shelf unit came without the back panel, so I am not able to complete the fitting.
+Whole order is showing complete but the second parcel never reached to my place.
+Battery for the torch was supposed to be included, I checked every corner of the box.
+Received the cover box but the phone was not inside it, there was only the charger. Please treat as urgent.
+Out of 5 packets of masala, turmeric packet is not there.
+Delivery photo is showing some other house gate, my parcel has not come to me.
+Puzzle is 500 pieces but we are short by many pieces, picture is having a gap in the centre.
+Helmet came without the inner padding which is there in the product photo.
+
+[missing/other]
+Tracking says it was left on my porch. There's nothing on my porch.
+The box had the drill but no battery, and the listing says battery included.
+I bought a four-pack and there are three in here.
+Where's the rest of it? I paid for a table and chairs and only the chairs came.
+Package never showed up, even though I got the delivered email on Tuesday.
+There were supposed to be instructions and a bag of bolts. I have neither.
+Opened the envelope and it was completely empty.
+Half my order is absent. I got the towels but not the bath mat.
+The photo the driver took isn't my front door, and I never got the parcel.
+Hi! Everything arrived except the power cord for the monitor.
+My chess set is short a bishop.
+Your system thinks I signed for this. I didn't. Nothing was delivered and I was at work.
+The gift set should have five candles, mine had an empty slot where the fifth goes.
+No lid for the saucepan. It's shown in every photo on the page.
+I've received two of the three parcels and the last one was marked delivered a week ago.
+The skincare bundle doesn't include the serum, which was the only reason I bought it.
+One earring. I ordered a pair of earrings and I got one earring.
+Bookcase kit has only three of the five shelves in it.
+Checked with my neighbours, checked the bins, checked the bushes. The parcel you say you delivered isn't here.
+The camera came without its memory card, which the description promised.
+Hey, the coffee sampler was missing the Ethiopian and the Kenyan bags.
+Doll's house arrived without the furniture pack.
+Just a box of packing peanuts. Funny, but where is my blender?
+The order says quantity 2. I have quantity 1.
+My son's lego set doesn't have bag number 4, so he's stuck on page 30.
+It says delivered to "John at reception". I live in a farmhouse. There is no John.
+The printer was meant to ship with starter ink and there isn't any in the box.
+Received the tent, no poles. It's just a large sheet at this point.
+Three weeks since it was supposedly delivered and I still don't have it.
+The remote for the ceiling fan wasn't packed.
+All the plates are here, but the bowls that belong to the set aren't.
+Someone had already opened the package, and the headphones were gone.
+The bike came without pedals. Were they meant to be sent separately?
+
+[overcharged/indian]
+On the site price was 499 but from my account 549 got deducted.
+Amount has been debited two times for the same order, kindly refund one.
+I applied the coupon and it showed successful, but the bill is for full amount.
+Delivery was written as free above 500, my order was 800 and still they have charged 60 rupees.
+Sir the MRP printed on the packet is 250 and you have billed me 310, how can you charge above MRP?
+Delivery boy asked for extra 100 rupees cash even though I had paid online already.
+In the bill GST is added two times, please check with your accounts department.
+I ordered one piece and got one piece but the bill is showing quantity two.
+Sale price was 1,299 at the time of ordering, card statement shows 1,599.
+Kindly clarify what is this handling fee of 75, nobody told me while placing the order.
+Bank offer of 10 percent was supposed to come immediately, I have been charged without any discount.
+UPI payment failed first time but money went, then I paid again. So double payment has happened.
+For cash on delivery the amount was 899, the person collected 950 saying that is what is written.
+I have been billed for gift wrapping which I never selected.
+Price dropped at checkout to 2,100 but invoice came for 2,400, please look into the difference.
+You have charged for 1 kg rate while the pack I ordered is half kg.
+EMI was told as no cost, now bank is putting interest and total is coming more than price.
+Exchange value of old phone was shown 3,000 and they reduced only 1,500 from my bill.
+Subscription I had cancelled last month, still 199 got cut from my card today.
+First order discount was not given to me, full amount is taken from my wallet.
+Please refund the balance, I paid 1,000 for order of 850 and nobody is responding.
+Two shirts were at 999 combo offer, I am charged 699 each.
+The invoice total does not match with the items, I added it up and it is 120 more.
+I was told installation is free, now 350 is included in the bill for the same.
+Hello, credit card shows three transactions from your company, I made only one order.
+Convenience fee was charged on prepaid order also, your page says only for COD.
+They have taken delivery charge separately for each item, though all came in one box.
+Festival offer was showing till midnight, I ordered at 10 pm and got billed at old rate.
+Kindly rectify, tax is calculated on the price before discount, so I am paying extra.
+Why my bill is having insurance of 49 rupees, I did not tick any such thing.
+Same item my friend bought same day same time for 700, from me you have taken 780. Offer was same.
+Refund of cancelled item was not reduced, I have paid for all three when only two were confirmed.
+Rounding off is okay but you have rounded 1,449 to 1,500, what kind of rounding is that?
+
+[overcharged/other]
+I was charged twice for one order. Same amount, same day.
+The website said $24.99 and my card says $34.99.
+My promo code was accepted at checkout but never came off the total.
+Why is there a $7 shipping fee when your banner promises free shipping?
+There's a "service charge" on my receipt that I never agreed to.
+I only bought one pair, yet the invoice bills me for two.
+You billed me at full price for an item that was half off when I put it in my basket.
+Hi, could someone look at my statement? The payment is £12 more than the order total.
+The gift card balance wasn't applied, so you've taken the full amount from my bank instead.
+i cancelled my trial and you STILL took the money
+Sales tax was added on top of a price that already included it.
+Buy one get one free, it said. I paid for both.
+I'd like the difference back please: advertised 60, billed 75.
+My card has a pending charge and a completed charge for the same purchase, and both have now gone through.
+The student discount shows in my account and doesn't show on the bill.
+Express shipping appears on my invoice. I picked standard.
+Checked the maths on your receipt and it doesn't add up. You're over by 9.50.
+I've been paying for a membership I never signed up for.
+The price-match was approved by your agent in chat, but I was still charged the higher price.
+You took payment in dollars and then again in pounds.
+Clicked pay once, the page froze, and now I see four identical payments.
+The three-for-two deal only took 10 percent off, which isn't how three-for-two works.
+A deposit was meant to be deducted from the final price. It wasn't.
+I returned nothing and changed nothing, but a "restocking fee" has been taken from my account.
+Your checkout quietly added a protection plan to my bill.
+The final amount is higher than the one in my confirmation email. Same order number.
+Oversize delivery surcharge on a paperback book? Come on.
+I was told I'd pay 15 a month and the first bill is 22.
+Clearance sticker on the page said 40, the total came through as 52 before shipping.
+Seems the currency conversion went wrong, since I've paid roughly 30 more than quoted.
+You've charged me for the item you told me was out of stock.
+Black Friday price vanished between the basket and the bill.
+My loyalty points were spent, but the total never went down.
+
+[other/indian]
+My order was supposed to come on Monday, today is Thursday. Kindly update when it will reach.
+Sir I want to change my delivery address, I am shifting to my native place this week.
+Shirt is very nice only, but I don't feel like keeping it. How to return?
+Please tell me whether this cooker will work on induction or not.
+I want to cancel my order, I found it cheaper in the local market.
+How many days warranty is there for this mixer?
+Kindly send GST invoice on my company name for tax purpose.
+I am not able to login to my account, OTP is not coming.
+Do you people have this same kurta in yellow colour also?
+Please ask the delivery person to come after 6 pm, in daytime nobody is at home.
+I have raised a request last week and no one has called me back till date.
+Good morning, I just wanted to say your delivery boy was very polite, please convey my thanks.
+Can I give the product as gift, will price be visible on the packet?
+Is it possible to pay half now and half after delivery?
+My order is stuck at Nagpur since four days, is there some strike or what?
+I mistakenly ordered two times, please cancel one of them before it is dispatched.
+Sir/Madam, one doubt is there regarding your shop.
+Need help with my order please reply fast
+What is the procedure for exchange if in case size does not fit after coming?
+When will the new stock of the steel bottle come, it is showing out of stock.
+Kindly delete my account and all my details from your website.
+I have to go out of station, please hold my parcel till 15th.
+Refund was approved ten days back, when it will reflect in my account?
+Can your technician come and show how to use the washing machine?
+The quality is okay but for this price I was expecting better, not fully satisfied.
+Please add my wife's number also for delivery coordination.
+Is cash on delivery available for Shillong pin code?
+Where to give feedback about your app, it is very confusing for senior citizens.
+Mummy did not like the colour, though it is same as shown in the photo. Can we return it?
+What is happening with my order, no update no message nothing.
+I got an SMS with a link saying my parcel is on hold, is it from you or it is fraud?
+Can the plates be used in microwave? Nothing is written on them.
+Kindly apply for bulk order, I need 50 pieces for office Diwali gifting.
+
+[other/other]
+When is my parcel supposed to get here? The tracker hasn't moved in days.
+I'd like to return this. Nothing's wrong with it, I just changed my mind.
+Can I switch my delivery to my office address?
+How do I reset my password?
+Do you ship to Ireland?
+The dress fits as described, but it doesn't suit me. What's the returns window?
+Please cancel my order, I clicked the button by accident.
+What size should I get if I'm between a medium and a large?
+hi
+I have a question about something I bought
+Just wanted to say the chair is fantastic. Best purchase I've made this year.
+Can you gift-wrap an order that's already been placed?
+Is this jacket waterproof or just water-resistant?
+Your driver blocked my driveway for twenty minutes this morning.
+Could I get a copy of my receipt from March for my expenses?
+It's running late and I leave for holiday on Friday. Will it make it?
+I sent my return back two weeks ago and haven't heard anything about the refund.
+How do I stop getting your marketing emails?
+Does the lamp come with a bulb, or do I need to buy one?
+The checkout page keeps logging me out before I can pay.
+Will the green one be back in stock before Christmas?
+Can I speak to a manager about how rude your last agent was?
+The shoes are exactly what I ordered. They're just less comfortable than I'd hoped.
+What does "awaiting dispatch" mean? It's said that since the weekend.
+I'd like to change the name on my order before it ships.
+How long is the guarantee on the kettle, and what does it cover?
+You asked for feedback, so: the website's search is terrible.
+Is it safe to leave the heater on overnight?
+My order's two days overdue, any news?
+Do I need to keep the original box in case I return it?
+Could you recommend a gift for a ten-year-old who likes space?
+I'm thinking of buying a second one. Is there a discount for repeat customers?
+Never mind, I found it. It was in the garage all along.

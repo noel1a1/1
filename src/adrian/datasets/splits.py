@@ -92,7 +92,8 @@ def check_splits(records: list[ClaimRecord]) -> None:
     for record in records:
         if record.split is None:
             raise ValueError(f"{record.claim_id} has no split")
-        writers[record.writer].add(record.split)
+        if record.origin is not Origin.SYNTHETIC:  # one model writes all synthetic claims
+            writers[record.writer].add(record.split)
     shared = [writer for writer, splits in writers.items() if len(splits) > 1]
     if shared:
         raise ValueError(f"writers in more than one split: {shared}")

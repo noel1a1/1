@@ -30,13 +30,19 @@ class Origin(StrEnum):
 class Split(StrEnum):
     TRAIN = "train"
     VALIDATION = "validation"
-    TEST = "test"
+    TEST = "test"  # human claims only
+    SYNTHETIC_VALIDATION = "synthetic_validation"
+    SYNTHETIC_TEST = "synthetic_test"
+
+
+_HUMAN_ONLY = {Split.VALIDATION, Split.TEST}
+_SYNTHETIC_ONLY = {Split.SYNTHETIC_VALIDATION, Split.SYNTHETIC_TEST}
 
 
 class ClaimRecord(Frozen):
     claim_id: str = Field(pattern=r"^[\w-]+$")
     writer: str = Field(pattern=r"^(V\d{2,}|OWNER|MODEL)$")  # a code, never a name
-    text: str = Field(min_length=3, max_length=2000)
+    text: str = Field(min_length=1, max_length=2000)
     english: English
     origin: Origin
     card: str | None = None
@@ -46,9 +52,10 @@ class ClaimRecord(Frozen):
 
     @model_validator(mode="after")
     def check(self) -> Self:
-        if self.origin is Origin.SYNTHETIC and self.split not in (None, Split.TRAIN):
-            raise ValueError("synthetic claims may only be used for training")
-        if (self.writer == "MODEL") != (self.origin is Origin.SYNTHETIC):
+        synthetic = self.origin is Origin.SYNTHETIC
+        if self.split in (_HUMAN_ONLY if synthetic else _SYNTHETIC_ONLY):
+            raise ValueError("synthetic and human claims are never tested together")
+        if (self.writer == "MODEL") != synthetic:
             raise ValueError("synthetic claims, and only those, have the writer MODEL")
         if redact(self.text) != self.text:
             raise ValueError("remove contact or payment details first")
