@@ -49,3 +49,11 @@
 | 45 | Lookups are choices in a validated reply | Ollama's own tool calling got 16 of 36 with this model, against 33 of 36 | Native tool calling |
 | 46 | Replaces part of 4: when Llama fails, ADRIAN uses the learned ranking, then a person | Neither can propose a payout, so rule 4 holds | Straight to a person |
 | 47 | Customer files are not saved with a claim's progress | They would sit on disk outside the photo rules. A claim cut short that early goes to a person | Saving them so that every claim resumes |
+| 48 | The job queue is a table in the same database | A message and its job are kept together, and there is nothing else to run | Redis or RabbitMQ, worth it at far higher load |
+| 49 | Screens are built to plain files that the Python service sends | One service to run, no Node on the server | A separate Next.js server |
+| 50 | SQLite for one computer, PostgreSQL for more | The same code and tests run on both. A stranger can start ADRIAN with no database to install | PostgreSQL only |
+| 51 | The audit log keeps no customer words | It can never be edited, and customers may ask to be erased | Full text in the log; an audit log that can be edited |
+| 52 | Shadow mode hides ADRIAN's answer until the reviewer decides | People tend to agree with an answer they have seen | Showing it, which is what level 1 does |
+| 53 | A level goes up on the worst likely wrong rate, not the average | A short lucky run should not earn autonomy | 95% right on the reviews so far |
+| 54 | Refused claims reopen when the customer replies | A person should look at a disagreement, not ADRIAN | Starting a new claim |
+| 55 | Streamlit removed | The new screens replace it | Keeping both |

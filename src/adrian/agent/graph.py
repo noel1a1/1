@@ -283,7 +283,8 @@ class Adrian:
         policies = self._try(
             failures,
             "policy search",
-            lambda: self.p.policies.search(claim_type, text, s["order"]),
+            # By the newest words, since those may ask a question of their own.
+            lambda: self.p.policies.search(claim_type, s["new_text"] or text, s["order"]),
             (),
         )
         asked, with_person = self.p.store.order_history(s["order"].order_id)
@@ -367,6 +368,7 @@ class Adrian:
             else:
                 succeeded, ruling = pay(store, self.p.shop, order, case_id, ruling)
 
+        earlier = s["earlier"]
         reply = write_reply(
             company=self.p.company,
             order=order,
@@ -377,8 +379,8 @@ class Adrian:
             policies=s["evidence"].policies,
             today=self._today(),
             simulated=self.p.shop.simulated,
+            first=not (earlier and earlier["last_reply"]),
         )
-        earlier = s["earlier"]
         complaint = s["complaint"]
         if ruling.action is Action.ANSWER and earlier and earlier["complaint"]:
             complaint = earlier["complaint"]  # a side question is not part of the complaint

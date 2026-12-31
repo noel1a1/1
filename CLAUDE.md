@@ -8,7 +8,7 @@ Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
 
 ## Current phase
 
-**Phase 5: Product. Status: started. Plan: `docs/PHASE_5.md`.** Phase 4 is finished. Report: `docs/PHASE_4.md`. Phase 3 was approved without photos of real damage, so how much real damage is missed is unmeasured. Report: `docs/PHASE_3.md`. Phase 2 was approved with real Indian English speech (Svarah) still unmeasured. Report: `docs/PHASE_2.md`. Phase 1 left two things open: the owner's label check and Svarah access. Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
+**Phase 6: Integrations and learning. Status: started. Plan: `docs/PHASE_6.md`.** Phases 4 and 5 are finished. Reports: `docs/PHASE_4.md`, `docs/PHASE_5.md`. Phase 3 was approved without photos of real damage, so how much real damage is missed is unmeasured. Report: `docs/PHASE_3.md`. Phase 2 was approved with real Indian English speech (Svarah) still unmeasured. Report: `docs/PHASE_2.md`. Phase 1 left two things open: the owner's label check and Svarah access. Plan: `docs/PHASE_1.md`. Facts: `docs/DATA_REPORT.md`. Phase 0 was approved with one gap left open: no automatic refund has been tested on a real photo of damage (`docs/PHASE_0.md`).
 
 Update this section when a phase starts or ends. Work on one phase at a time. **Owner's decision, 1 January 2027: carry on through Phases 4 to 8 without stopping for approval at each one.** Still ask before creating accounts, publishing anything online, spending money or breaking a rule below. Still report each phase in `docs/`.
 
@@ -61,7 +61,7 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 
 ## Conventions
 
-- Company rules (refund limits, return windows, confidence thresholds) live in one config file, not in code.
+- Company rules (refund limits, return windows, confidence thresholds) live in one config file per company (`config/companies/`), not in code.
 - Every model and integration sits behind a small interface with a fake for tests. Tests never need a network, GPU or API key.
 - One well-organised application, not microservices.
 - Secrets come from environment variables. Never commit `.env`.
@@ -72,7 +72,10 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 |---|---|
 | Install | `uv sync` |
 | Run the app | `uv run --env-file .env python -m adrian` |
-| All tests | `uv run pytest` |
+| Run only the web service, or only a worker | `uv run --env-file .env python -m adrian web`, `... worker` |
+| Build the screens (needs Node) | `npm ci` then `npm run build` in `web/` |
+| All tests | `uv run pytest -n 4` |
+| Storage tests on a real PostgreSQL | `ADRIAN_TEST_POSTGRES=embedded uv run pytest -n 4` |
 | Tests for the 15 rules only | `uv run pytest tests/rules` |
 | Measure the claim baseline | `uv run python evaluation/claim_baseline.py` |
 | Measure Llama's plans (needs Ollama) | `uv run python evaluation/planner_live.py` |

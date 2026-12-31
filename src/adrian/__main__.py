@@ -12,6 +12,8 @@ import subprocess
 import sys
 import threading
 
+log = logging.getLogger("adrian")
+
 
 def web() -> None:
     import uvicorn
@@ -41,14 +43,29 @@ def worker() -> None:
     ready.run_forever(stop)
 
 
-def both() -> int:
-    helper = subprocess.Popen([sys.executable, "-m", "adrian", "worker"])  # noqa: S603
+def keep_running(command: list[str], stop: threading.Event, pause: float = 5) -> None:
+    """Start the command again whenever it dies, until told to stop."""
+    while not stop.is_set():
+        helper = subprocess.Popen(command)  # noqa: S603
+        while helper.poll() is None and not stop.wait(0.5):
+            pass
+        if stop.is_set():
+            helper.terminate()
+            helper.wait(30)
+        else:
+            log.error("The worker stopped with code %s. Starting it again.", helper.returncode)
+            stop.wait(pause)
+
+
+def both() -> None:
+    stop, command = threading.Event(), [sys.executable, "-m", "adrian", "worker"]
+    keeper = threading.Thread(target=keep_running, args=(command, stop))
+    keeper.start()
     try:
         web()
     finally:
-        helper.terminate()
-        helper.wait(30)
-    return 0
+        stop.set()
+        keeper.join()
 
 
 def main() -> int:

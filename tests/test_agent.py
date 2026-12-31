@@ -127,6 +127,21 @@ def test_a_question_is_answered_even_when_the_claim_type_is_unclear(world):
     assert world.send(text, photo=None).action is Action.ANSWER
 
 
+def test_the_answer_fits_the_newest_question(world):
+    from adrian.agent.planner import next_plan
+
+    class Quotes:
+        def plan(self, evidence, order):
+            return next_plan("quote_policy", evidence, Question.PHOTO, "r", "fake")
+
+    first = world.send("My mug arrived damaged, broken, cracked, report delivery", photo=None)
+    world.classifier.result = (ClaimType.OTHER, 0.1)
+    world.llm = Quotes()
+    text = "Refunds go back to original card UPI wallet within working days"
+    result = world.send(text, photo=None, case_id=first.case_id)
+    assert result.ruling.policy_id == "REF-1"
+
+
 def test_a_side_question_does_not_change_the_complaint(world):
     first = world.send("My mug arrived broken, refund", photo=None)
     world.classifier.result = (ClaimType.OTHER, 0.1)

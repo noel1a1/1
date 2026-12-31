@@ -215,9 +215,8 @@ def connect(url: str) -> sa.Engine:
             connection.execute("PRAGMA journal_mode=WAL")
 
     with engine.begin() as db:
-        if not lite:
-            # Several programs may start at once. Only one creates the tables.
-            db.execute(sa.text("SELECT pg_advisory_xact_lock(150815)"))
+        # Several programs may start at once. Only one creates the tables.
+        db.exec_driver_sql("BEGIN IMMEDIATE" if lite else "SELECT pg_advisory_xact_lock(150815)")
         meta.create_all(db)
         for guard in _GUARDS[engine.dialect.name]:
             db.execute(sa.text(guard))

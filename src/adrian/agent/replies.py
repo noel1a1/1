@@ -56,7 +56,9 @@ def write_reply(
     policies: tuple[PolicyHit, ...],
     today: date,
     simulated: bool,
+    first: bool = True,
 ) -> str:
+    """`first` adds who is speaking and what was recorded. The chat marks every reply as AI."""
     resolve_by = today + timedelta(days=company.service.resolve_days)
     person = (
         f"A person will review this and decide. We aim to resolve it by {resolve_by:%d %B %Y}. "
@@ -85,9 +87,11 @@ def write_reply(
     else:
         body = person
 
-    parts = [INTRO.format(company=company.company_name), body]
+    parts = [INTRO.format(company=company.company_name)] if first else []
+    parts.append(body)
     cited = next((p for p in policies if p.section_id == ruling.policy_id), None)
     if cited and ruling.action is not Action.ESCALATE:
         parts.append(f"Policy {cited.section_id}, {cited.title} (version {cited.version}).")
-    parts.append(f"Case {case_id}. Your complaint as recorded: “{complaint}”")
+    if first:
+        parts.append(f"Case {case_id}. Your complaint as recorded: “{complaint}”")
     return "\n\n".join(parts)
