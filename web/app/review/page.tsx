@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { Problem, Shell, api, percent, plain, rupees, useMe, usePolling, when } from "../lib";
 
 type Row = { case_id: string; order_id: string; complaint: string; created_at: string; why?: string; decided?: string; busy?: boolean };
@@ -66,6 +66,10 @@ function Detail({ id, manager, check, changed }: { id: string; manager: boolean;
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => { api<Record_>(`review/cases/${id}`).then(setR).catch((e) => setProblem(e.message)); }, [id]);
   useEffect(load, [load]);
+  const top = useRef<HTMLElement>(null), ready = !!r;
+  useEffect(() => { // on a phone the case opens below the list, out of sight
+    if (ready && matchMedia("(max-width: 800px)").matches) top.current?.scrollIntoView();
+  }, [ready]);
   const act = async (path: string, body: unknown) => {
     setBusy(true); setProblem("");
     try { await api(`review/cases/${id}/${path}`, "POST", body); setWords(""); } catch (e) { setProblem((e as Error).message); }
@@ -87,7 +91,7 @@ function Detail({ id, manager, check, changed }: { id: string; manager: boolean;
     ...(r.decision!.failures.length ? [["Models that failed", r.decision!.failures.join(", ")] as [string, string]] : []),
   ] : [];
   return (
-    <section className="detail">
+    <section className="detail" ref={top}>
       <h1>{r.order?.product ?? r.case.order_id}</h1>
       <p>{r.case.case_id} · {r.case.order_id} · {r.order && `${rupees(r.order.amount_paise)} · ${r.order.delivered_on ? `delivered ${r.order.delivered_on}` : "not delivered"} · ${r.order.in_stock ? "in stock" : "out of stock"}`}</p>
       <blockquote>{r.case.complaint || "No words were kept."}</blockquote>

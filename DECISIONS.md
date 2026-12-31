@@ -66,3 +66,12 @@
 | 62 | Drift must exceed both a fixed limit and what chance would give | Small weeks move a lot by luck, and false alarms teach people to ignore alerts | A fixed limit alone |
 | 63 | Monitoring lives in ADRIAN's own database and console | Nothing else to run | Prometheus and Grafana, worth it with several machines |
 | 64 | No vector index yet for reused photos | It is needed beyond about 10,000 photos, and the demo has a handful | pgvector now, which SQLite lacks |
+| 65 | The end-to-end scenarios have a small `dev` part for building the runner, and `test` and `attack` parts scored once | Expected outcomes were written from the policy before any run, so the score is not tuned | One set, fixed until it passes |
+| 66 | Where a scenario needs damage, the photo check is given its answer | No photo of real damage exists. Pretending otherwise would hide the biggest gap | Edited or generated damage |
+| 67 | Nothing was changed after the scenarios were scored | Fixing the failures and scoring again would no longer be a test | Reporting a second, better score |
+| 68 | The second opinion stays, although the scenarios score slightly higher without it (102 of 108 against 96) | On the 300 test claims it cut wrong claim types from 18% to 3% of the sure ones. It prevented no wrong payout in these scenarios | Dropping it on the strength of a test score |
+| 69 | A 9 KB classifier ships with the code for new installs | Without it a stranger had to train for 25 minutes before ADRIAN could pay anything | Publishing DistilBERT, which needs an account and Llama's naming terms |
+| 70 | That classifier does not replace DistilBERT, although it scored higher on the test (0.84 against 0.78) | Switching because of a test score is choosing on the test | Swapping them |
+| 71 | MLflow records runs in one local file, in its own optional group | Tracking and a registry with nothing to host, and ADRIAN itself does not need it | A tracking server; a hosted service |
+| 72 | Models trained on Llama's claims carry "Llama" at the start of their name | Meta's licence requires it once a model is shared | Leaving the name for later |
+| 73 | Docker files are written but marked as not run | Docker does not start on this computer. CI builds the image once the code is pushed | Calling them tested |

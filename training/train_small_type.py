@@ -54,7 +54,7 @@ def main() -> None:
     np.savez(MODEL_FILE, table=fit(vectors, labels).astype(np.float32))
     print(f"trained on {len(texts)} SYNTHETIC claims, {MODEL_FILE.stat().st_size // 1000} KB")
     track(
-        "small-claim-type",
+        "Llama-small-claim-type",
         {"rows": len(texts), "alpha": 0.1, "data": "SYNTHETIC"},
         measure(embedder, Split.SYNTHETIC_VALIDATION, "validation"),
         MODEL_FILE,

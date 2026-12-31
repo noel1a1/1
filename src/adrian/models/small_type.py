@@ -2,6 +2,9 @@
 
 It stands in when the fine-tuned DistilBERT is not on this computer, so that ADRIAN works right
 after installing. It reuses the policy search's embedder. Llama must still agree with it.
+
+Most of its training claims were written by Llama 3.2, so Meta's licence requires a name that
+starts with "Llama".
 """
 
 from pathlib import Path
@@ -13,7 +16,7 @@ from adrian.knowledge.search import TextEmbedder
 from adrian.models.learned_type import TYPES, scores
 from adrian.settings import ROOT
 
-MODEL_FILE = ROOT / "models" / "small_type.npz"
+MODEL_FILE = ROOT / "models" / "Llama-small-claim-type.npz"
 
 
 class SmallClassifier:

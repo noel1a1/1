@@ -43,7 +43,7 @@ export default function Manage() {
           <p className="hint">{l.reviewed ? `${l.wrong} wrong of ${l.reviewed} reviewed. The true wrong rate is probably ${percent(l.wrong_range[0])} to ${percent(l.wrong_range[1])}.` : "No proposals reviewed since the last change."}
             {!l.can_pay && " Company rules send every payout of this type to a person, whatever the level."}
             {l.changed_at && ` Changed ${when(l.changed_at)} by ${l.changed_by}.`}</p>
-          <div className="row"><button disabled={!!l.why_not_up} onClick={() => put("level", { claim_type: l.claim_type, direction: "up" })}>Move up</button>
+          <div className="row">{l.level < 3 && <button disabled={!!l.why_not_up} onClick={() => put("level", { claim_type: l.claim_type, direction: "up" })}>Move up</button>}
             <button className="quiet" disabled={l.level === 0} onClick={() => put("level", { claim_type: l.claim_type, direction: "down" })}>Move down</button></div>
           {l.why_not_up && l.level < 3 && <small>Not yet: {l.why_not_up}.</small>}
         </article>))}</div>
