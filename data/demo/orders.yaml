@@ -1,0 +1,8 @@
+# DEMO DATA. Invented customers, products and orders. Dates are days before today.
+orders:
+  - {order_id: DK-1001, customer_id: C-01, product: ceramic coffee mug, amount_rupees: 499, delivered_days_ago: 2, in_stock: true}
+  - {order_id: DK-1002, customer_id: C-01, product: wireless earbuds charging case, amount_rupees: 1799, delivered_days_ago: 3, in_stock: true}
+  - {order_id: DK-1003, customer_id: C-01, product: glass water bottle, amount_rupees: 650, delivered_days_ago: 20, in_stock: true}
+  - {order_id: DK-1004, customer_id: C-02, product: smartphone, amount_rupees: 18999, delivered_days_ago: 1, in_stock: true}
+  - {order_id: DK-1005, customer_id: C-02, product: table lamp, amount_rupees: 1250, delivered_days_ago: 4, in_stock: false}
+  - {order_id: DK-1006, customer_id: C-02, product: dinner plate, amount_rupees: 799, delivered_days_ago: null, in_stock: true}

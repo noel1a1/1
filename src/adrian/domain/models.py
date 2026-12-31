@@ -1,0 +1,125 @@
+"""The shared vocabulary. Every part of ADRIAN talks in these types."""
+
+from datetime import date, datetime
+from enum import StrEnum
+
+from pydantic import BaseModel, ConfigDict, Field
+
+
+class Frozen(BaseModel):
+    model_config = ConfigDict(frozen=True, extra="forbid")
+
+
+class ClaimType(StrEnum):
+    DAMAGED = "damaged"
+    WRONG = "wrong"
+    DEFECTIVE = "defective"
+    MISSING = "missing"
+    OVERCHARGED = "overcharged"
+    OTHER = "other"
+
+
+class Action(StrEnum):
+    ASK = "ask"
+    REFUND = "refund"
+    REPLACE = "replace"
+    REFUSE = "refuse"
+    ESCALATE = "escalate"
+
+
+class Question(StrEnum):
+    """Questions are chosen from this list, so an LLM never writes to a customer."""
+
+    PHOTO = "photo"
+    CLEARER_PHOTO = "clearer_photo"
+    DESCRIBE = "describe"
+    REFUND_OR_REPLACE = "refund_or_replace"
+    CONFIRM_SPEECH = "confirm_speech"
+
+
+class Flag(StrEnum):
+    SAFETY = "safety"
+    LEGAL = "legal"
+    WANTS_PERSON = "wants_person"
+    INJECTION = "injection"
+    REUSED_PHOTO = "reused_photo"
+    MODEL_FAILURE = "model_failure"
+
+
+class Order(Frozen):
+    tenant_id: str
+    order_id: str
+    customer_id: str
+    product: str
+    amount_paise: int = Field(gt=0)
+    delivered_on: date | None
+    in_stock: bool
+
+
+class PolicyHit(Frozen):
+    section_id: str
+    title: str
+    text: str
+    score: float
+    version: str
+
+
+class PhotoCheck(Frozen):
+    usable: bool
+    damage_score: float = Field(ge=0, le=1)
+    item_match_score: float = Field(ge=0, le=1)
+
+
+class Evidence(Frozen):
+    """Everything the models reported about one claim."""
+
+    text: str
+    claim_type: ClaimType
+    claim_confidence: float = Field(ge=0, le=1)
+    preference: Action | None = None  # REFUND, REPLACE or not stated
+    photo: PhotoCheck | None = None
+    policies: tuple[PolicyHit, ...] = ()
+    flags: frozenset[Flag] = frozenset()
+    speech_unclear: bool = False
+    questions_asked: int = 0
+
+
+class Plan(Frozen):
+    """A proposal. It has no amount field on purpose: amounts come from the order."""
+
+    action: Action
+    policy_id: str | None = None
+    question: Question | None = None
+    reason: str = Field(default="", max_length=400)
+    source: str = "code"
+
+
+class Ruling(Frozen):
+    """What plain code allows. Only this can lead to an action."""
+
+    action: Action
+    amount_paise: int = 0
+    policy_id: str | None = None
+    question: Question | None = None
+    reasons: tuple[str, ...] = ()
+
+
+class ClaimInput(BaseModel):
+    customer_id: str
+    order_id: str
+    text: str = ""
+    photo: bytes | None = None
+    audio: bytes | None = None
+    case_id: str | None = None  # set when answering a question
+
+
+class ClaimResult(Frozen):
+    case_id: str
+    action: Action
+    succeeded: bool
+    reply: str
+    evidence: Evidence | None = None
+    plan: Plan | None = None
+    ruling: Ruling | None = None
+    transcript: str = ""
+    created_at: datetime

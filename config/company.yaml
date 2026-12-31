@@ -1,0 +1,33 @@
+# DEMO DATA. DemoKart is a fictional retailer. Change company rules here, not in code.
+tenant_id: demokart
+company_name: DemoKart (fictional demo store)
+automatic_actions: true        # false sends every payout to a person
+
+payouts:
+  auto_limit_rupees: 2000      # above this, a person decides
+  claim_types: [damaged]       # Phase 0 pays out on damaged items only
+
+windows:
+  damaged_days: 7              # days after delivery to report damage
+
+# PROVISIONAL: set by judgement, not yet tuned. Phase 2 and 3 choose these on validation data.
+thresholds:
+  claim_type_confidence: 0.60
+  damage_score: 0.80
+  item_match_score: 0.60
+  photo_min_side_px: 300
+  photo_min_sharpness: 15.0
+  speech_min_logprob: -0.8
+  policy_min_score: 0.05
+
+conversation:
+  max_questions: 2             # after this many questions, a person takes over
+
+service:                       # Consumer Protection (E-Commerce) Rules, 2020, rule 4(5)
+  acknowledge_hours: 48
+  resolve_days: 30
+
+llm:
+  model: llama3.2:3b
+  timeout_seconds: 60
+  attempts: 2

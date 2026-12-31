@@ -1,0 +1,128 @@
+# SYNTHETIC DATA. Sentences written by an AI assistant to train the Phase 0 baseline only.
+# They must never enter the test set. Phase 1 replaces them with sourced and labelled data.
+damaged:
+  - My mug arrived broken into pieces
+  - The plate was cracked when I opened the box
+  - Glass bottle came shattered, please refund
+  - The lamp has a big dent and the shade is torn
+  - Package was crushed and the item inside is smashed
+  - Screen has a crack right out of the box
+  - The case has deep scratches and a chipped corner
+  - I received a damaged product, the lid is broken
+  - The handle was snapped off when it was delivered
+  - Mera mug toota hua aaya, refund chahiye
+  - Plate tuti hui mili hai box mein
+  - Bottle ka glass toot gaya hai, damage product bheja
+  - Saman damaged aaya hai, replace kar do
+  - Box khola to cup ke tukde the
+  - Lamp pe dent hai aur cover phata hua hai
+  - Product pe crack aa gaya hai delivery mein
+  - मेरा मग टूटा हुआ आया है
+  - प्लेट टूटी हुई मिली, पैसे वापस करो
+  - सामान डैमेज आया है
+  - डिब्बा खोला तो कप टूटा हुआ था
+wrong:
+  - I ordered a blue shirt but got a red one
+  - You sent me the wrong product
+  - This is not the item I ordered
+  - Received a different size than what I selected
+  - I got someone else's order
+  - The colour is not what I chose
+  - Wrong model was delivered, I ordered the newer one
+  - Instead of a kettle I received a toaster
+  - The box has a completely different item inside
+  - Galat product bhej diya aapne
+  - Maine blue manga tha, black aaya hai
+  - Size galat hai, maine large order kiya tha
+  - Ye wo item nahi hai jo maine order kiya
+  - Kisi aur ka parcel mujhe mil gaya
+  - Dusra colour bhej diya hai
+  - Mug order kiya tha, plate aa gayi
+  - गलत सामान भेज दिया है
+  - मैंने नीला मंगाया था, काला आया है
+  - यह वह चीज नहीं है जो मैंने ऑर्डर की थी
+  - साइज गलत आया है
+defective:
+  - The earbuds do not turn on
+  - The phone stopped working after one day
+  - The lamp does not light up at all
+  - Left earbud has no sound
+  - The battery does not charge
+  - It keeps switching off by itself
+  - The touch screen is not responding
+  - The charging case is not charging the earbuds
+  - The motor makes noise and does not spin
+  - Phone on nahi ho raha hai
+  - Earbuds mein awaaz nahi aa rahi
+  - Charging nahi ho rahi, kharab product hai
+  - Ek din chala phir band ho gaya
+  - Lamp jal nahi raha hai
+  - Button kaam nahi kar raha
+  - Bluetooth connect nahi hota
+  - फोन चालू नहीं हो रहा है
+  - इयरबड्स में आवाज नहीं आ रही
+  - चार्जिंग नहीं हो रही है
+  - एक दिन चला फिर बंद हो गया
+missing:
+  - The box was empty when I opened it
+  - My order never arrived but it says delivered
+  - One item is missing from the package
+  - I only received two of the three plates
+  - The charger was not included in the box
+  - Parcel is marked delivered but I did not get it
+  - Where is my order, it has not come
+  - The earbuds were not inside, only the case
+  - Part of my order is missing
+  - Box khali tha, kuch nahi mila
+  - Parcel nahi mila par delivered dikha raha hai
+  - Do plate mangi thi ek hi aayi
+  - Order abhi tak nahi aaya
+  - Charger box mein nahi tha
+  - Ek item kam hai package mein
+  - Saman mila hi nahi mujhe
+  - डिब्बा खाली था
+  - पार्सल नहीं मिला लेकिन डिलीवर दिखा रहा है
+  - एक सामान कम है
+  - ऑर्डर अभी तक नहीं आया
+overcharged:
+  - I was charged twice for the same order
+  - The bill is higher than the price shown
+  - You took 700 rupees but the price was 500
+  - Extra delivery charge was added without telling me
+  - The discount was not applied to my payment
+  - My card was debited two times
+  - Invoice amount does not match the website price
+  - I paid more than the order total
+  - Coupon was accepted but full price was charged
+  - Mujhse zyada paise le liye
+  - Do baar paise kat gaye
+  - Bill mein extra charge laga diya
+  - 500 ka tha 700 kaat liye
+  - Discount nahi mila poora paisa kata
+  - Account se double payment ho gaya
+  - Price kam thi par bill zyada aaya
+  - मुझसे ज्यादा पैसे ले लिए
+  - दो बार पैसे कट गए
+  - बिल में ज्यादा चार्ज लगा है
+  - डिस्काउंट नहीं मिला
+other:
+  - How do I change my delivery address
+  - What are your store timings
+  - Do you sell laptops
+  - I want to update my account email
+  - Thank you for the quick delivery
+  - Can I get an invoice copy
+  - When is the next sale
+  - Hello
+  - Is this product available in green
+  - Please cancel my newsletter
+  - Address kaise change karu
+  - Sale kab aayegi
+  - Invoice kaise milega
+  - Aapka dhanyavaad
+  - Kya ye green colour mein milega
+  - Password reset kaise kare
+  - नमस्ते
+  - पता कैसे बदलें
+  - सेल कब आएगी
+  - इनवॉइस कैसे मिलेगा

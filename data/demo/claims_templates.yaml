@@ -1,0 +1,28 @@
+# SYNTHETIC DATA. Phrase patterns that teach the baseline common complaint vocabulary.
+# Training only. Never use for validation or testing.
+items: [mug, cup, plate, bottle, lamp, phone, earbuds, case, box, shirt, product, item, order, parcel]
+items_hi: [मग, कप, प्लेट, बोतल, लैंप, फोन, इयरबड्स, सामान]
+damaged:
+  en: ["the {item} is broken", "{item} arrived damaged", "{item} came cracked", "{item} was shattered in the box", "there is a dent on the {item}", "{item} has scratches on it", "{item} is torn", "{item} is smashed and in pieces", "{item} was crushed in delivery", "the {item} is chipped", "there are cracks on the {item}", "received a broken {item}", "my {item} got damaged in shipping", "{item} snapped in two"]
+  hinglish: ["{item} toota hua aaya", "{item} tuta hua mila", "{item} tooti hui hai", "{item} toot gaya hai", "{item} ke tukde ho gaye", "{item} damage ho gaya", "{item} mein crack hai", "{item} pe dent hai", "{item} phata hua aaya", "{item} pe scratch hai"]
+  hi: ["{item} टूटा हुआ आया", "{item} टूट गया है", "{item} टूटी हुई मिली", "{item} डैमेज है", "{item} में दरार है", "{item} फटा हुआ है"]
+wrong:
+  en: ["wrong {item} was sent", "I got a different {item}", "this is not the {item} I ordered", "I ordered a {item} but received something else", "{item} is the wrong colour", "{item} is the wrong size", "you delivered the wrong {item}", "{item} does not match what I ordered"]
+  hinglish: ["galat {item} bhej diya", "ye {item} maine order nahi kiya", "dusra {item} aa gaya", "{item} ka colour galat hai", "{item} ka size galat hai", "{item} manga tha kuch aur aaya"]
+  hi: ["गलत {item} भेज दिया", "दूसरा {item} आ गया", "{item} का रंग गलत है", "{item} का साइज गलत है", "यह {item} मैंने ऑर्डर नहीं किया"]
+defective:
+  en: ["{item} is not working", "{item} does not turn on", "{item} stopped working", "{item} will not charge", "no sound from the {item}", "{item} is defective", "{item} keeps switching off", "{item} does not connect", "{item} is faulty and does not function"]
+  hinglish: ["{item} kaam nahi kar raha", "{item} on nahi ho raha", "{item} charge nahi ho raha", "{item} band ho gaya", "{item} mein awaaz nahi aa rahi", "{item} chal nahi raha", "{item} kharab hai chalta nahi"]
+  hi: ["{item} काम नहीं कर रहा", "{item} चालू नहीं हो रहा", "{item} चार्ज नहीं हो रहा", "{item} बंद हो गया", "{item} चल नहीं रहा"]
+missing:
+  en: ["{item} is missing", "{item} was not in the box", "{item} never arrived", "I did not receive the {item}", "{item} shows delivered but I did not get it", "the box was empty with no {item}", "where is my {item}", "{item} has not come yet"]
+  hinglish: ["{item} nahi mila", "{item} nahi aaya abhi tak", "{item} box mein nahi tha", "dibba khali tha {item} nahi tha", "{item} kam hai", "{item} delivered dikha raha par mila nahi"]
+  hi: ["{item} नहीं मिला", "{item} अभी तक नहीं आया", "डिब्बा खाली था {item} नहीं था", "{item} कम है"]
+overcharged:
+  en: ["I was charged twice for the {item}", "charged extra for the {item}", "{item} bill is more than the price", "paid more than the listed price for the {item}", "money was debited twice for the {item}", "discount not applied on the {item}", "{item} invoice amount is too high", "you overcharged me for the {item}"]
+  hinglish: ["{item} ke zyada paise le liye", "{item} ke do baar paise kate", "{item} ka bill zyada hai", "{item} pe extra charge lagaya", "{item} pe discount nahi mila", "{item} ka double payment hua"]
+  hi: ["{item} के ज्यादा पैसे ले लिए", "{item} के दो बार पैसे कटे", "{item} का बिल ज्यादा है", "{item} पर डिस्काउंट नहीं मिला"]
+other:
+  en: ["when will the {item} be on sale", "do you sell a {item} in green", "how do I change the address for my {item}", "can I get an invoice for the {item}", "thank you for the {item}", "I love the {item}", "what is the warranty on the {item}", "how do I use the {item}", "is the {item} available"]
+  hinglish: ["{item} kab sale pe aayega", "{item} ka invoice chahiye", "{item} bahut accha hai", "{item} kaise use kare", "{item} available hai kya", "{item} ka address change karna hai"]
+  hi: ["{item} कब मिलेगा सेल में", "{item} का इनवॉइस चाहिए", "{item} बहुत अच्छा है", "{item} कैसे इस्तेमाल करें"]

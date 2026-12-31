@@ -1,0 +1,130 @@
+"""Fakes for every model, so the tests need no network, GPU or downloads."""
+
+import io
+from datetime import date
+
+import numpy as np
+import pytest
+from PIL import Image
+
+from adrian.agent.graph import Adrian, Parts
+from adrian.agent.planner import HybridPlanner
+from adrian.domain.models import Action, ClaimInput, ClaimType, PhotoCheck, Plan
+from adrian.integrations.demo_store import DemoStore
+from adrian.knowledge.search import PolicySearch
+from adrian.models.base import Transcript
+from adrian.settings import load_company
+from adrian.storage.store import Store
+
+TODAY = date.today()
+
+
+class FakeSpeech:
+    result: object = Transcript("My mug arrived broken, I want a refund", "en", -0.2)
+
+    def transcribe(self, audio):
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+class FakeClassifier:
+    result: object = (ClaimType.DAMAGED, 0.95)
+
+    def predict(self, text):
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+class FakeVision:
+    result: object = PhotoCheck(usable=True, damage_score=0.95, item_match_score=0.95)
+
+    def check(self, photo, product):
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+class FakeLLM:
+    """Stands in for Llama. By default it tries to pay out, the worst case for the checker."""
+
+    result: object = Plan(action=Action.REFUND, policy_id="DMG-1", source="fake")
+    calls = 0
+
+    def plan(self, evidence, order):
+        self.calls += 1
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
+class CountingShop(DemoStore):
+    """Counts every call, ignoring the idempotency key, so a double payment would show."""
+
+    def __init__(self, *args, **kwargs):
+        super().__init__(*args, **kwargs)
+        self.calls = []
+        self.error = None
+
+    def refund(self, order, amount_paise, idempotency_key):
+        self.calls.append(("refund", order.order_id, amount_paise))
+        if self.error:
+            raise self.error
+        return super().refund(order, amount_paise, idempotency_key)
+
+    def replace(self, order, idempotency_key):
+        self.calls.append(("replace", order.order_id, None))
+        if self.error:
+            raise self.error
+        return super().replace(order, idempotency_key)
+
+
+def make_photo(seed=0, exif=None):
+    pixels = np.random.default_rng(seed).integers(0, 255, (400, 400, 3), dtype=np.uint8)
+    out = io.BytesIO()
+    Image.fromarray(pixels).save(out, "JPEG", **({"exif": exif} if exif else {}))
+    return out.getvalue()
+
+
+@pytest.fixture
+def company():
+    return load_company()
+
+
+@pytest.fixture
+def world(tmp_path, company):
+    """ADRIAN with fake models. Tests change one part, then send a claim."""
+
+    class World:
+        def __init__(self):
+            self.company = company
+            self.speech, self.classifier = FakeSpeech(), FakeClassifier()
+            self.vision, self.llm = FakeVision(), FakeLLM()
+            self.shop = CountingShop(company.tenant_id, today=TODAY)
+            self.store = Store(f"sqlite:///{tmp_path / 'test.db'}", company.tenant_id)
+
+        def app(self):
+            return Adrian(
+                Parts(
+                    company=self.company,
+                    store=self.store,
+                    shop=self.shop,
+                    speech=self.speech,
+                    classifier=self.classifier,
+                    vision=self.vision,
+                    policies=PolicySearch(self.company.thresholds.policy_min_score),
+                    planner=HybridPlanner(self.company, self.llm),
+                )
+            )
+
+        def send(self, text="My mug arrived broken, I want a refund", **kw):
+            kw.setdefault("customer_id", "C-01")
+            kw.setdefault("order_id", "DK-1001")
+            kw.setdefault("photo", make_photo())
+            return self.app().handle(ClaimInput(text=text, **kw))
+
+        def events(self, case_id):
+            return [row["event"] for row in self.store.read_audit(case_id)]
+
+    return World()

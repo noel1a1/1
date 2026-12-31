@@ -1,0 +1,297 @@
+"""One claim, start to finish, as a LangGraph flow:
+
+    listen -> understand -> plan -> check -> act
+
+Any model failure becomes a flag, and a flag always leads to a person.
+"""
+
+import logging
+import math
+from collections.abc import Callable
+from dataclasses import dataclass
+from datetime import UTC, date, datetime
+from typing import TypedDict
+
+from langgraph.graph import END, START, StateGraph
+
+from adrian.agent.replies import write_reply
+from adrian.domain.models import (
+    Action,
+    ClaimInput,
+    ClaimResult,
+    ClaimType,
+    Evidence,
+    Flag,
+    Order,
+    PhotoCheck,
+    Plan,
+    Ruling,
+)
+from adrian.integrations.base import StoreAdapter
+from adrian.knowledge.search import PolicySearch
+from adrian.models.base import ClaimClassifier, PhotoModel, Planner, SpeechModel
+from adrian.privacy.photos import BadPhoto, clean_photo
+from adrian.privacy.redact import redact
+from adrian.rules.checker import check
+from adrian.rules.screening import preference, screen
+from adrian.settings import Company
+from adrian.storage.store import Store, new_case_id
+
+log = logging.getLogger("adrian")
+
+NOT_FOUND = "I couldn't find that order or case on your account. Please check the number."
+STATUS = {
+    Action.ASK: "waiting_for_customer",
+    Action.ESCALATE: "with_person",
+    Action.REFUSE: "closed",
+    Action.REFUND: "closed",
+    Action.REPLACE: "closed",
+}
+
+
+class OrderNotFound(LookupError):
+    """The order or case does not exist for this customer. Both look the same from outside."""
+
+
+@dataclass(frozen=True)
+class Parts:
+    company: Company
+    store: Store
+    shop: StoreAdapter
+    speech: SpeechModel
+    classifier: ClaimClassifier
+    vision: PhotoModel
+    policies: PolicySearch
+    planner: Planner
+
+
+class State(TypedDict, total=False):
+    claim: ClaimInput
+    order: Order
+    case_id: str
+    earlier: dict | None
+    new_text: str
+    complaint: str
+    speech_unclear: bool
+    failures: list[str]
+    photo_hash: str | None
+    evidence: Evidence
+    plan: Plan
+    ruling: Ruling
+    succeeded: bool
+    reply: str
+
+
+class Adrian:
+    def __init__(self, parts: Parts, today: Callable[[], date] = date.today):
+        self.p = parts
+        self._today = today
+        graph = StateGraph(State)
+        steps = [self._listen, self._understand, self._plan, self._check, self._act]
+        names = ["listen", "understand", "make_plan", "check_plan", "act"]
+        for name, step in zip(names, steps, strict=True):
+            graph.add_node(name, step)
+        for start, end in zip([START, *names], [*names, END], strict=True):
+            graph.add_edge(start, end)
+        self._graph = graph.compile()
+
+    def handle(self, claim: ClaimInput) -> ClaimResult:
+        order = self.p.shop.get_order(claim.customer_id, claim.order_id)
+        earlier = None
+        if claim.case_id:
+            earlier = self.p.store.get_case(claim.case_id, claim.customer_id)
+        if (
+            order is None
+            or order.tenant_id != self.p.company.tenant_id
+            or (claim.case_id and (earlier is None or earlier["order_id"] != order.order_id))
+        ):
+            raise OrderNotFound(NOT_FOUND)
+
+        state = self._graph.invoke(
+            {
+                "claim": claim,
+                "order": order,
+                "earlier": earlier,
+                "case_id": claim.case_id or new_case_id(),
+                "failures": [],
+            }
+        )
+        return ClaimResult(
+            case_id=state["case_id"],
+            action=state["ruling"].action,
+            succeeded=state["succeeded"],
+            reply=state["reply"],
+            evidence=state["evidence"],
+            plan=state["plan"],
+            ruling=state["ruling"],
+            transcript=state["new_text"] if claim.audio else "",
+            created_at=datetime.now(UTC),
+        )
+
+    def _try(self, failures: list[str], name: str, work: Callable, default):
+        """Run a model. If it fails, note the failure and carry on to an escalation."""
+        try:
+            return work()
+        except Exception as error:
+            log.warning("%s failed: %s", name, type(error).__name__)
+            failures.append(name)
+            return default
+
+    def _listen(self, s: State) -> State:
+        claim, failures = s["claim"], list(s["failures"])
+        spoken, unclear = "", False
+        if claim.audio:
+            heard = self._try(
+                failures, "speech", lambda: self.p.speech.transcribe(claim.audio), None
+            )
+            if heard:
+                spoken = heard.text
+                sure = heard.mean_logprob >= self.p.company.thresholds.speech_min_logprob
+                unclear = not spoken.strip() or math.isnan(heard.mean_logprob) or not sure
+        new_text = redact("\n".join(t for t in (claim.text.strip(), spoken.strip()) if t))
+        before = s["earlier"]["complaint"] if s["earlier"] else ""
+        return {
+            "new_text": new_text,
+            "complaint": "\n".join(t for t in (before, new_text) if t),
+            "speech_unclear": unclear,
+            "failures": failures,
+        }
+
+    def _look(self, s: State, failures: list[str]) -> tuple[PhotoCheck | None, str | None, bool]:
+        """Return the photo check, the photo's hash and whether it was used on another order."""
+        claim, order, earlier = s["claim"], s["order"], s["earlier"]
+        reused = False
+        if claim.photo:
+            try:
+                image, jpeg, digest = clean_photo(claim.photo)
+            except BadPhoto:
+                return PhotoCheck(usable=False, damage_score=0, item_match_score=0), None, False
+            reused = self.p.store.add_photo(digest, order.order_id, jpeg)
+        elif earlier and earlier["photo_hash"]:
+            digest = earlier["photo_hash"]
+            image, _, _ = clean_photo(self.p.store.get_photo(digest, order.order_id) or b"")
+        else:
+            return None, None, False
+        result = self._try(
+            failures, "vision", lambda: self.p.vision.check(image, order.product), None
+        )
+        return result, digest, reused
+
+    def _understand(self, s: State) -> State:
+        failures, text = list(s["failures"]), s["complaint"]
+        claim_type, confidence = self._try(
+            failures, "classifier", lambda: self.p.classifier.predict(text), (ClaimType.OTHER, 0.0)
+        )
+        photo, photo_hash, reused = self._look(s, failures)
+        policies = self._try(
+            failures, "policy search", lambda: self.p.policies.search(claim_type, text), ()
+        )
+        asked, with_person = self.p.store.order_history(s["order"].order_id)
+
+        flags = set(screen(text))
+        if reused:
+            flags.add(Flag.REUSED_PHOTO)
+        if failures:
+            flags.add(Flag.MODEL_FAILURE)
+        if with_person:
+            flags.add(Flag.WANTS_PERSON)
+        evidence = Evidence(
+            text=text,
+            claim_type=claim_type,
+            claim_confidence=confidence,
+            preference=preference(s["new_text"]) or preference(text),
+            photo=photo,
+            policies=policies,
+            flags=frozenset(flags),
+            speech_unclear=s["speech_unclear"],
+            questions_asked=asked,
+        )
+        return {"evidence": evidence, "photo_hash": photo_hash, "failures": failures}
+
+    def _plan(self, s: State) -> State:
+        failures = list(s["failures"])
+        fallback = Plan(action=Action.ESCALATE, reason="planner failed", source="fallback")
+        plan = self._try(
+            failures, "planner", lambda: self.p.planner.plan(s["evidence"], s["order"]), fallback
+        )
+        return {"plan": plan, "failures": failures}
+
+    def _check(self, s: State) -> State:
+        paid = self.p.store.compensation_for(s["order"].order_id) is not None
+        ruling = check(s["plan"], s["evidence"], s["order"], self.p.company, self._today(), paid)
+        return {"ruling": ruling}
+
+    def _act(self, s: State) -> State:
+        order, case_id, ruling = s["order"], s["case_id"], s["ruling"]
+        store = self.p.store
+        # Written first. If this fails, the exception stops the claim before any action.
+        store.write_audit(
+            case_id,
+            "decision",
+            {
+                "order_id": order.order_id,
+                "evidence": s["evidence"].model_dump(mode="json"),
+                "plan": s["plan"].model_dump(mode="json"),
+                "ruling": ruling.model_dump(mode="json"),
+                "failures": s["failures"],
+                "llm": self.p.company.llm.model,
+            },
+        )
+        succeeded = True
+        if ruling.action in (Action.REFUND, Action.REPLACE):
+            succeeded, ruling = self._compensate(order, case_id, ruling)
+
+        reply = write_reply(
+            company=self.p.company,
+            order=order,
+            case_id=case_id,
+            complaint=s["complaint"],
+            ruling=ruling,
+            succeeded=succeeded,
+            policies=s["evidence"].policies,
+            today=self._today(),
+            simulated=self.p.shop.simulated,
+        )
+        earlier = s["earlier"]
+        store.save_case(
+            case_id=case_id,
+            customer_id=order.customer_id,
+            order_id=order.order_id,
+            complaint=s["complaint"],
+            photo_hash=s["photo_hash"],
+            questions_asked=(earlier["questions_asked"] if earlier else 0)
+            + (ruling.action is Action.ASK),
+            status=STATUS[ruling.action],
+            last_reply=reply,
+            created_at=earlier["created_at"] if earlier else datetime.now(UTC).isoformat(),
+        )
+        return {"ruling": ruling, "succeeded": succeeded, "reply": reply}
+
+    def _compensate(self, order: Order, case_id: str, ruling: Ruling) -> tuple[bool, Ruling]:
+        store, shop = self.p.store, self.p.shop
+        if not store.reserve_compensation(
+            order.order_id, case_id, ruling.action.value, ruling.amount_paise
+        ):
+            store.write_audit(case_id, "blocked", {"reason": "order already compensated"})
+            return False, Ruling(action=Action.ESCALATE, reasons=("order already compensated",))
+        key = f"{order.tenant_id}:{order.order_id}"
+        try:
+            if not shop.simulated:
+                raise RuntimeError("real payments are switched off in this project")
+            if ruling.action is Action.REFUND:
+                reference = shop.refund(order, ruling.amount_paise, key)
+            else:
+                reference = shop.replace(order, key)
+        except Exception as error:
+            # It may or may not have gone through, so the slot stays taken and a person checks.
+            store.finish_compensation(order.order_id, "unknown", None)
+            store.write_audit(case_id, "action_failed", {"error": type(error).__name__})
+            return False, Ruling(action=Action.ESCALATE, reasons=("store did not confirm",))
+        store.finish_compensation(order.order_id, "done", reference)
+        store.write_audit(
+            case_id, "action_done", {"action": ruling.action.value, "reference": reference}
+        )
+        return True, ruling
+
+
+__all__ = ["Adrian", "OrderNotFound", "Parts"]

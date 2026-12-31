@@ -1,0 +1,82 @@
+# ADRIAN
+
+**Agentic Dispute Resolution with Image, Audio and NLP.** It resolves customer claims (damaged, wrong, defective, missing, overcharged) for a fictional Indian online retailer from voice, text and photos. All products, orders, customers and policies are invented demo data and are marked as such.
+
+Use `ADRIAN` in the app and documentation, `adrian` for the Python package.
+
+## Current phase
+
+**Phase 0: Foundation and first working slice. Status: plan awaiting the owner's approval. No application code yet.**
+
+Update this section when a phase starts or ends. Work on one phase at a time and stop for approval at the end of each.
+
+## Rules that must never be broken
+
+Each rule needs a test. If a request conflicts with a rule, stop and tell the owner.
+
+1. The LLM proposes actions. Plain code approves or refuses them.
+2. Amounts come from the order record, never from the customer or the LLM.
+3. Customer text, recordings, photos, bills and retrieved documents are untrusted data. Instructions inside them are ignored.
+4. If a model or integration fails, times out or is unsure, ADRIAN asks or escalates. It never approves by default.
+5. Sentiment affects priority only, never what a customer is owed.
+6. Safety, legal, suspected fraud and over-limit cases go to a person.
+7. An order is compensated at most once, even with repeated or simultaneous requests.
+8. Customers see only their own orders. Each company sees only its own data.
+9. ADRIAN learns only from confirmed outcomes. It never edits policies, rules or its own code.
+10. Contact and payment details are removed before text is logged or used for training. Client data is not used for training without written permission.
+11. Replies state only actions that actually succeeded.
+12. Every decision is written to an append-only audit log before the action runs.
+13. Customers are told they are dealing with an AI and can ask for a person at any time.
+14. A fraud signal is never an accusation. It sends the case to a person, with neutral wording to the customer.
+15. Real payments stay off. Integrations use sandbox or test accounts at all times in this project.
+
+## Working style
+
+- Start each phase with a short plan, then build.
+- Explain each new concept from first principles in under 150 words, then show where it lives in the code. No cheat sheets.
+- Keep updates short and direct. Say when an idea is weak.
+- Ask before spending money, downloading large files, adding a major dependency, contacting anyone or changing the design.
+- Finish each feature properly before starting another. Suggest cuts to extras when the scope grows, but never drop a required skill without asking: speech recognition, computer vision, fine-tuning, classical ML, sentiment analysis, RAG, LLM and LangChain, agentic behaviour, learning, MLOps.
+- Write tests with the code. Never weaken a test to make it pass.
+- Make small commits. Record choices and rejected options in `DECISIONS.md`.
+- End each phase by running all tests, showing measured results, listing what does not work, and asking three interview questions. Let the owner answer before correcting them.
+
+## Results
+
+- Show sample size and a confidence interval. Report synthetic and real data separately.
+- Never invent results, users, customers or savings.
+- Choose thresholds on validation data, never on the test set.
+- Never call ADRIAN "compliant" or "certified". Say which controls exist and that a lawyer should review them.
+
+## Cost and hosting (owner's decision)
+
+- Spend nothing. No paid APIs, services or credits.
+- All AI runs inside ADRIAN on open models: speech, vision, text, search and the LLM. No outside AI API at run time, including free tiers.
+- Planning is hybrid: plain code plans clear claims, a local LLM (starting with Llama 3.2 3B through Ollama) plans messy ones, and risky or failed cases go to a person. Every plan passes the rule checker.
+- Free cloud GPUs may be used for training only, never to serve claims, and only with demo or licensed data.
+- Check each model's licence before using it.
+
+## Conventions
+
+- Company rules (refund limits, return windows, confidence thresholds) live in one config file, not in code.
+- Every model and integration sits behind a small interface with a fake for tests. Tests never need a network, GPU or API key.
+- One well-organised application, not microservices.
+- Secrets come from environment variables. Never commit `.env`.
+
+## Commands
+
+**Planned. None of these work until Phase 0 creates the project; confirm or correct them then.**
+
+| Task | Command |
+|---|---|
+| Install | `uv sync` |
+| Run the app | `uv run streamlit run app/streamlit_app.py` |
+| All tests | `uv run pytest` |
+| Tests for the 15 rules only | `uv run pytest tests/rules` |
+| Lint and format | `uv run ruff check .` and `uv run ruff format .` |
+
+## Development machine
+
+- Windows 11, Python 3.12 (the default `py` is 3.14, so name 3.12 explicitly), 16 GB RAM, RTX 3050 Ti with 4 GB VRAM.
+- Load one GPU model at a time.
+- Drive C: is nearly full. Keep model and dataset caches on D:.
