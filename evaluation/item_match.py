@@ -98,7 +98,7 @@ def main() -> None:
         return lambda claimed: (new * old[claimed]).sum(1)
 
     methods = {
-        "words (the app)": (by_words, limits.item_match_score),
+        "words (the app)": (by_words, CHOSEN.get("words (the app)")),
         "catalogue photo": (by_photo(sent, catalogue), CHOSEN.get("catalogue photo")),
         "catalogue photo, adapted": (
             by_photo(sent @ layer, catalogue @ layer),
@@ -118,12 +118,17 @@ def main() -> None:
             low, high = binomtest(hit, len(values)).proportion_ci()
             print(f"  {claim:13} {hit:4} of {len(values)} = {hit / len(values):.1%}", end="")
             print(f" ({low:.1%} to {high:.1%})")
-        if method is by_words and part == "validation":
+        if method is by_words:
             now = [f"{(v >= limits.item_match_score).mean():.1%}" for v in scores.values()]
             print(f"  at today's {limits.item_match_score}: {', '.join(now)}")
 
 
-CHOSEN: dict[str, float] = {}  # filled in from validation, before the test run
+# From validation, before the test run.
+CHOSEN = {
+    "words (the app)": 0.9318,
+    "catalogue photo": 0.5343,
+    "catalogue photo, adapted": 0.2427,
+}
 
 if __name__ == "__main__":
     main()
