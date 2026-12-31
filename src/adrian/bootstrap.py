@@ -3,6 +3,7 @@
 import logging
 import os
 from datetime import date
+from pathlib import Path
 
 import sqlalchemy as sa
 import yaml
@@ -18,7 +19,7 @@ from adrian.integrations.base import StoreAdapter  # noqa: E402
 from adrian.integrations.demo_store import DemoStore  # noqa: E402
 from adrian.integrations.shopify import ShopifyStore  # noqa: E402
 from adrian.knowledge.meaning import Embedder  # noqa: E402
-from adrian.knowledge.search import PolicySearch  # noqa: E402
+from adrian.knowledge.search import PolicySearch, TextEmbedder  # noqa: E402
 from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
 from adrian.models.bill import RapidBillReader  # noqa: E402
 from adrian.models.fine_tuned import FineTunedClassifier, FineTunedSentiment  # noqa: E402
@@ -27,6 +28,7 @@ from adrian.models.llama import new_fuse  # noqa: E402
 from adrian.models.next_step import LearnedPlanner  # noqa: E402
 from adrian.models.photo_copy import PhotoCopyFinder  # noqa: E402
 from adrian.models.risk import XgbRisk  # noqa: E402
+from adrian.models.small_type import MODEL_FILE, SmallClassifier  # noqa: E402
 from adrian.models.speech import WhisperSpeech  # noqa: E402
 from adrian.models.two_opinions import LlamaOpinion, NoClassifier, TwoOpinions  # noqa: E402
 from adrian.models.vision import ClipPhotoModel  # noqa: E402
@@ -49,11 +51,15 @@ SENTIMENT_MODEL = "sentiment/seed-0"
 CLAIM_MODEL = "claim-type/seed-0"  # best of three seeds on validation, see docs/PHASE_2.md
 
 
-def claim_classifier() -> ClaimClassifier:
+def claim_classifier(embedder: TextEmbedder, small: Path = MODEL_FILE) -> ClaimClassifier:
     try:
         return FineTunedClassifier(models_dir() / CLAIM_MODEL)
-    except (OSError, ValueError) as error:  # ADRIAN still runs; every claim goes to a person
-        log.warning("Claim classifier is not ready, see README: %s", type(error).__name__)
+    except (OSError, ValueError):
+        log.info("The fine-tuned classifier is not here, so the small one is used. See README.")
+    try:
+        return SmallClassifier(embedder, small)
+    except (OSError, ValueError, KeyError) as error:  # every claim then goes to a person
+        log.warning("No claim classifier could be loaded: %s", type(error).__name__)
         return NoClassifier()
 
 
@@ -122,7 +128,7 @@ def build_all(offices: dict[str, Office]) -> dict[str, Adrian]:
     photos = {k: v for o in offices.values() for k, v in o.shop.catalogue_photos().items()}
     embedder, vision = Embedder(), ClipPhotoModel(first.thresholds, photos)
     speech, bills, risk = WhisperSpeech(), RapidBillReader(), XgbRisk()
-    trained, sentiment = claim_classifier(), sentiment_model()
+    trained, sentiment = claim_classifier(embedder), sentiment_model()
     fuse = new_fuse()  # there is one Ollama, so everything that uses it shares one breaker
 
     def one(office: Office) -> Adrian:

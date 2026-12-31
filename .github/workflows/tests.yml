@@ -1,0 +1,64 @@
+name: tests
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        database: [sqlite, postgresql]
+    services:
+      postgres:
+        image: postgres:16  # the same version as the runner's pg_dump, for the backup tests
+        env:
+          POSTGRES_PASSWORD: only-for-tests
+        ports: ["5432:5432"]
+        options: --health-cmd pg_isready --health-interval 5s --health-retries 20
+    env:
+      ADRIAN_TEST_POSTGRES: ${{ matrix.database == 'postgresql' && 'postgresql://postgres:only-for-tests@localhost/postgres' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+        with:
+          python-version: "3.12"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest -n 4 --cov=adrian --cov-report=term
+
+  screens:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+      - run: npm ci
+      - run: npm run build
+
+  image:
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    needs: [python, screens]
+    steps:
+      - uses: actions/checkout@v4
+      - run: docker build -t adrian .
+      - name: The web service starts and answers
+        run: |
+          docker run -d --name adrian -p 8000:8000 adrian
+          for i in $(seq 60); do curl -fs localhost:8000/ready && exit 0; sleep 2; done
+          docker logs adrian; exit 1

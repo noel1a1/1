@@ -20,6 +20,7 @@ from transformers import (
 from adrian.datasets.sources import download, load_sources
 from adrian.models.fine_tuned import MAX_TOKENS
 from adrian.settings import ROOT, models_dir
+from training.track import track
 
 RATE = 3e-5
 Rows = list[tuple[str, str]]
@@ -100,3 +101,5 @@ def fine_tune(
         "history": history,
     }
     (out / "training.json").write_text(json.dumps(card, indent=2), encoding="utf-8")
+    facts = {k: v for k, v in card.items() if k != "history"}
+    track(f"distilbert-{name}", facts, history[-1], out / "model.safetensors")

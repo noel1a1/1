@@ -13,6 +13,7 @@ from sklearn.linear_model import LogisticRegression
 
 from adrian.models.item_match import MODEL_FILE, ItemMatcher
 from evaluation.item_match import MOST_WRONG, claims_for, photos
+from training.track import track
 
 
 def adapt(first: np.ndarray, second: np.ndarray) -> np.ndarray:
@@ -56,6 +57,12 @@ def main() -> None:
     print(f"right items accepted: {(good >= limit).mean():.1%}")
     print("scores of right items, 10th to 90th percentile:", end=" ")
     print(np.quantile(good, [0.1, 0.25, 0.5, 0.9]).round(3).tolist())
+    track(
+        "item-match",
+        {"data": "REAL catalogue photos", "products": len(rows), "passes": 20},
+        {"threshold": float(limit), "right_items_accepted": float((good >= limit).mean())},
+        MODEL_FILE,
+    )
     print(f"saved {MODEL_FILE.name}, {MODEL_FILE.stat().st_size // 1000} KB")
 
 

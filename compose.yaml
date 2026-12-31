@@ -1,0 +1,70 @@
+# Starts all of ADRIAN: docker compose up --build        then open http://localhost:8000
+# Two workers: docker compose up --scale worker=2
+#
+# The first start downloads about 4 GB of models and packages. Everything stays on this computer.
+# The password below only guards a demo database that is not reachable from outside.
+name: adrian
+
+x-adrian: &adrian
+  build: .
+  image: adrian
+  environment: &settings
+    ADRIAN_DATABASE_URL: postgresql+psycopg://adrian:${ADRIAN_DB_PASSWORD:-local-demo-only}@database/adrian
+    OLLAMA_HOST: http://ollama:11434
+  volumes:
+    - models:/models
+    - data:/data
+  restart: unless-stopped
+
+services:
+  database:
+    image: postgres:17
+    environment:
+      POSTGRES_USER: adrian
+      POSTGRES_DB: adrian
+      POSTGRES_PASSWORD: ${ADRIAN_DB_PASSWORD:-local-demo-only}
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: [CMD-SHELL, pg_isready -U adrian]
+      interval: 3s
+      retries: 20
+    restart: unless-stopped
+
+  ollama:
+    image: ollama/ollama
+    volumes:
+      - ollama:/root/.ollama
+    healthcheck:
+      test: [CMD, ollama, list]
+      interval: 5s
+      retries: 20
+    restart: unless-stopped
+
+  llama:  # fetches the language model once, then stops
+    image: ollama/ollama
+    environment:
+      OLLAMA_HOST: http://ollama:11434
+    entrypoint: [ollama, pull, "llama3.2:3b"]
+    depends_on:
+      ollama: {condition: service_healthy}
+
+  web:
+    <<: *adrian
+    ports:
+      - "127.0.0.1:8000:8000"  # this computer only
+    depends_on:
+      database: {condition: service_healthy}
+
+  worker:
+    <<: *adrian
+    command: [python, -m, adrian, worker]
+    depends_on:
+      database: {condition: service_healthy}
+      llama: {condition: service_completed_successfully}
+
+volumes:
+  database:
+  ollama:
+  models:
+  data:

@@ -10,6 +10,7 @@ from sklearn.linear_model import LogisticRegression
 from adrian.knowledge.meaning import Embedder
 from adrian.models.next_step import MODEL_FILE, STEPS, features
 from adrian.settings import ROOT
+from training.track import track
 
 MESSAGES = ROOT / "data" / "synthetic" / "next_steps.yaml"
 
@@ -22,6 +23,9 @@ def main() -> None:
     model = LogisticRegression(alpha=0.1, max_iter=2000).fit(x, y)
     MODEL_FILE.parent.mkdir(exist_ok=True)
     np.savez(MODEL_FILE, weights=model.coef_, bias=model.intercept_)
+    known = float((model.predict(x) == y).mean())
+    params = {"rows": len(rows), "alpha": 0.1, "data": "SYNTHETIC"}
+    track("next-step", params, {"training_accuracy": known}, MODEL_FILE)
     print(f"trained on {len(rows)} SYNTHETIC messages, saved {MODEL_FILE.name}")
 
 

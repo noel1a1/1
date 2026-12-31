@@ -1,10 +1,13 @@
 """Rule 4 for claim types: disagreement or a failed model must never look like certainty."""
 
 import httpx
+import numpy as np
 import pytest
 
 from adrian import bootstrap
 from adrian.domain.models import Action, ClaimType
+from adrian.models.learned_type import TYPES
+from adrian.models.small_type import MODEL_FILE
 from adrian.models.two_opinions import (
     ClassifierError,
     Judgement,
@@ -13,6 +16,7 @@ from adrian.models.two_opinions import (
     TwoOpinions,
     question,
 )
+from tests.conftest import WordEmbedder
 from tests.test_llama_planner import Chat
 
 DAMAGED, WRONG = Judgement(label="damaged"), Judgement(label="wrong")
@@ -73,12 +77,27 @@ def test_long_messages_are_cut():
     assert len(question("x" * 100_000)) < 3000
 
 
-def test_missing_model_still_starts_but_decides_nothing(company, tmp_path, monkeypatch):
+def test_with_no_model_at_all_every_claim_goes_to_a_person(tmp_path, monkeypatch):
     monkeypatch.setenv("ADRIAN_MODELS_DIR", str(tmp_path))
-    classifier = bootstrap.claim_classifier()
+    classifier = bootstrap.claim_classifier(WordEmbedder(), tmp_path / "none.npz")
     assert isinstance(classifier, NoClassifier)
     with pytest.raises(ClassifierError):
         classifier.predict("broken")
+
+
+def test_the_small_model_stands_in_for_the_fine_tuned_one(tmp_path, monkeypatch):
+    monkeypatch.setenv("ADRIAN_MODELS_DIR", str(tmp_path))
+    table = np.zeros((len(TYPES), 257))
+    table[TYPES.index("missing"), -1] = 5
+    np.savez(tmp_path / "small.npz", table=table)
+    classifier = bootstrap.claim_classifier(WordEmbedder(), tmp_path / "small.npz")
+    kind, sure = classifier.predict("anything")
+    assert kind == "missing" and 0.9 < sure <= 1
+
+
+def test_the_shipped_small_model_fits_the_embedder():
+    with np.load(MODEL_FILE) as saved:
+        assert saved["table"].shape == (len(TYPES), 384 + 1)
 
 
 def test_rule_04_disagreeing_models_never_pay(world, pair):

@@ -20,6 +20,7 @@ from sklearn.preprocessing import StandardScaler
 
 from adrian.domain.models import RiskFacts
 from adrian.models.risk import FACTS, MODEL_FILE, table
+from training.track import track
 
 CLAIMS, ABUSE_RATE, MOST_HONEST = 30_000, 0.05, 0.03
 
@@ -113,6 +114,19 @@ def main() -> None:
     print(json.dumps(dict(zip(names, np.abs(pushes).mean(0).round(2).tolist(), strict=True))))
     MODEL_FILE.parent.mkdir(exist_ok=True)
     model.save_model(MODEL_FILE)
+    said = score(x_test)
+    track(
+        "claim-risk",
+        {"data": "INVENTED", "rows": CLAIMS, "max_depth": 4, "eta": 0.05, "seed": 0},
+        {
+            "threshold": float(limit),
+            "average_precision": float(average_precision_score(y_test, said)),
+            "brier": float(brier_score_loss(y_test, said)),
+            "abuse_caught": float((said[y_test == 1] >= limit).mean()),
+            "honest_flagged": float((said[y_test == 0] >= limit).mean()),
+        },
+        MODEL_FILE,
+    )
     print(f"saved {MODEL_FILE.name}, {MODEL_FILE.stat().st_size // 1000} KB")
 
 

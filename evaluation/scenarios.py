@@ -2,6 +2,7 @@
 
 Run: uv run --env-file .env python -m evaluation.scenarios dev     (while building)
      uv run --env-file .env python -m evaluation.scenarios test    (report once; needs Ollama)
+Add "small" at the end to use the small classifier that ships with the code.
 
 SYNTHETIC. Speech is not included. Where a scenario says [damage], [reused] or [edited], the photo
 check is GIVEN as "shows the damage", because no photo of real damage exists. Every other check
@@ -39,6 +40,7 @@ from adrian.models.bill import RapidBillReader
 from adrian.models.next_step import LearnedPlanner
 from adrian.models.photo_copy import PhotoCopyFinder
 from adrian.models.risk import XgbRisk
+from adrian.models.small_type import SmallClassifier
 from adrian.models.two_opinions import LlamaOpinion, TwoOpinions
 from adrian.models.vision import ClipPhotoModel
 from adrian.privacy.photos import clean_photo
@@ -141,7 +143,7 @@ class Bench:
         shop = DemoStore("demokart")
         self.vision = GivenDamage(ClipPhotoModel(self.company.thresholds, shop.catalogue_photos()))
         self.embedder = Embedder()
-        self.first = Remember(claim_classifier(), "predict")
+        self.first = Remember(claim_classifier(self.embedder), "predict")
         self.second = Remember(LlamaOpinion(self.company), "label")
         self.bills = Remember(RapidBillReader(), "total_paise", lambda i: i.tobytes())
         self.copies = PhotoCopyFinder(self.vision.model.vector, self.company.thresholds)
@@ -351,6 +353,12 @@ def main():
                 results.append(bench.run(scenario, folder, **changed))
         return results
 
+    if sys.argv[2:] == ["small"]:  # what a new installation uses, before any fine-tuning
+        small = Remember(SmallClassifier(bench.embedder), "predict")
+        need = bench.company.thresholds.claim_type_confidence
+        both = TwoOpinions(small, bench.second, need)
+        score("ADRIAN with the small classifier", scenarios, everything(classifier=both), True)
+        return
     full = everything()
     score("ADRIAN", scenarios, full, show=True)
     company = bench.company
