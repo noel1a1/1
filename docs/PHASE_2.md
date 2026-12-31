@@ -29,3 +29,37 @@ Replace the Phase 0 claim classifier, which scores macro F1 0.57 on synthetic te
 - Built-in voices are clear and noise-free. Real phone recordings will be harder.
 - Llama's licence asks that a distributed model trained on its output has a name starting with "Llama", and that we show "Built with Llama". This must be checked before any model is published.
 - Validation has 96 claims, so small differences between models there mean little.
+
+## Results so far
+
+### Speech
+
+| Test | Data | Clips | Word error rate (95%) |
+|---|---|---|---|
+| FLEURS, US English, read sentences | **Real** | 150 | 7.3% (5.9 to 8.8) |
+| Claims in Windows' Indian voices | Synthetic | 60 | 3.7% (2.2 to 5.5) |
+| Claims in Windows' UK and US voices | Synthetic | 60 | 2.5% (0.9 to 4.6) |
+
+- Spelling variants such as "splendor" count as errors.
+- Speech errors changed the claim type in 2 of 120 synthetic claims, measured with the Phase 0 classifier.
+- No real Indian English speech has been measured. Speed was 1.2 seconds of audio per second while Llama ran alongside; it needs timing alone.
+
+### Training claims
+
+Llama wrote 1,413 usable claims. Its blind second label matched on 1,141 (81%). Samples show errors in both the first and the second labels.
+
+### Claim type, on 96 synthetic validation claims
+
+| Model | Training claims | Macro F1 (95%) |
+|---|---|---|
+| Baseline, Phase 0 sentences | 495 | 0.53 (0.42 to 0.63) |
+| Baseline, Llama claims | 1,413 | 0.59 (0.49 to 0.69) |
+| Baseline, Llama claims with matching labels | 1,141 | 0.59 (0.49 to 0.68) |
+| Baseline, Llama's second labels | 1,413 | 0.54 (0.43 to 0.62) |
+| Baseline, Phase 0 + matching Llama claims | 1,636 | 0.63 (0.53 to 0.72) |
+| **Llama 3.2 3B itself, no training** | 0 | **0.81 (0.72 to 0.88)** |
+
+- Llama takes about 1.4 s a claim (timed with the tests running alongside), against milliseconds for the baseline, and gives no confidence score. ADRIAN needs one to know when to ask.
+- Claude wrote both Llama's label descriptions and the validation claims, which may flatter Llama.
+- **DistilBERT now has to beat 0.81, not just the baseline,** or be close to it and much faster.
+- Nothing here has been run on the synthetic test claims, and the app still uses the Phase 0 classifier.
