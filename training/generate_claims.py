@@ -19,15 +19,14 @@ from adrian.datasets.claims import ClaimRecord, English, Origin, Split, save
 from adrian.datasets.splits import drop_near_copies, has_copy_in
 from adrian.datasets.synthetic import load_eval
 from adrian.domain.models import ClaimType
+from adrian.models.two_opinions import MEANING as CLAIM_MEANING
+from adrian.models.two_opinions import ClassifierError, LlamaOpinion
+from adrian.settings import load_company
 
 PER_CALL = 5
 OUT = Path(__file__).parents[1] / "data" / "synthetic" / "claims_train.jsonl"
 MEANING = {
-    ClaimType.DAMAGED: "the item arrived physically harmed: broken, cracked, dented, torn, leaking",
-    ClaimType.WRONG: "a different item, size, colour, model or brand was delivered",
-    ClaimType.DEFECTIVE: "the item looks fine, with no visible harm, but does not work properly",
-    ClaimType.MISSING: "the parcel, one of the items, or a part never arrived",
-    ClaimType.OVERCHARGED: "the customer paid more money than they should have",
+    **CLAIM_MEANING,
     ClaimType.OTHER: "NOT a problem with the item or the bill. Instead they {other}",
 }
 OTHER = [
@@ -58,10 +57,6 @@ class Messages(BaseModel):
     messages: list[str] = Field(min_length=PER_CALL, max_length=PER_CALL)
 
 
-class Judgement(BaseModel):
-    label: ClaimType
-
-
 def llama(seed: int, temperature: float, limit: int, shape: type[BaseModel]):
     model = ChatOllama(
         model="llama3.2:3b",
@@ -76,15 +71,9 @@ def llama(seed: int, temperature: float, limit: int, shape: type[BaseModel]):
 
 def judge(text: str) -> ClaimType | None:
     """Labels a message again without being told what it was meant to be."""
-    kinds = "\n".join(f"- {k}: {v}" for k, v in MEANING.items() if k is not ClaimType.OTHER)
-    question = (
-        f"Which one problem does this message to an online shop describe?\n{kinds}\n"
-        "- other: none of these, such as a late order, a return, a question or thanks\n\n"
-        f"Message: {text}"
-    )
     try:
-        return llama(0, 0.0, 30, Judgement).invoke(question).label
-    except Exception:
+        return LlamaOpinion(load_company()).label(text)
+    except ClassifierError:
         return None  # counts as a disagreement
 
 

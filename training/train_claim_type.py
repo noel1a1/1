@@ -21,7 +21,7 @@ from transformers import (
 )
 
 from adrian.datasets.claims import Split, load
-from adrian.datasets.sources import load_sources, verify
+from adrian.datasets.sources import download, load_sources
 from adrian.datasets.splits import is_hinglish
 from adrian.datasets.synthetic import EVAL_FILE, load_eval
 from adrian.models.claim_type import load_templates
@@ -45,7 +45,7 @@ def main() -> None:
     set_seed(seed)
     base = models_dir() / "distilbert"
     for item in load_sources(ROOT / "data" / "models.yaml")["distilbert"].files:
-        verify(base / item.name, item)
+        download(base, item)  # 268 MB the first time; only checked after that
 
     rows = training_claims()
     held = [r for r in load_eval() if r.split is Split.SYNTHETIC_VALIDATION]

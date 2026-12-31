@@ -6,7 +6,7 @@ ADRIAN handles customer claims for an online store from text, voice and photos. 
 
 Every AI model runs on your own computer. There are no paid APIs and no API keys. The store, customers, orders and refunds are invented, and no money moves.
 
-**Status: Phase 0 of 8.** Damaged-item claims work end to end. Other claim types go to a person.
+**Status: Phase 2 of 8, in progress.** Damaged-item claims work end to end. Other claim types go to a person.
 
 ## Run it
 
@@ -16,8 +16,11 @@ You need Windows, Python 3.12, [uv](https://docs.astral.sh/uv/) and [Ollama](htt
 ollama pull llama3.2:3b
 Copy-Item .env.example .env    # then edit HF_HOME if you have no D: drive
 uv sync
+uv run --env-file .env python -m training.train_claim_type 0    # once, about 25 minutes
 uv run --env-file .env python -m adrian
 ```
+
+The training step downloads DistilBERT (268 MB) and trains the claim classifier, which is too large for Git. Without it ADRIAN still starts, but sends every claim to a person.
 
 The first start downloads about 1.1 GB of speech and photo models. Loading Llama can take a few minutes the first time after a restart.
 
@@ -26,7 +29,7 @@ The first start downloads about 1.1 GB of speech and photo models. Loading Llama
 ```mermaid
 flowchart LR
     A[Text, voice, photo] --> B[Listen<br/>Whisper]
-    B --> C[Understand<br/>claim type, photo check, policy search]
+    B --> C[Understand<br/>claim type from DistilBERT and Llama,<br/>photo check, policy search]
     C --> D[Plan<br/>code, or Llama if unclear]
     D --> E{Rule checker<br/>plain code}
     E -->|approved| F[Audit log, then refund or replacement]
@@ -42,4 +45,4 @@ Models only propose. [`checker.py`](src/adrian/rules/checker.py) decides, and th
 uv run pytest
 ```
 
-Tests use fake models, so they need no downloads, GPU or Ollama. Measured results and known limits are in [docs/PHASE_0.md](docs/PHASE_0.md). Design choices are in [DECISIONS.md](DECISIONS.md).
+Tests use fake models, so they need no downloads, GPU or Ollama. Measured results and known limits are in [docs/PHASE_0.md](docs/PHASE_0.md) and [docs/PHASE_2.md](docs/PHASE_2.md). Design choices are in [DECISIONS.md](DECISIONS.md).

@@ -37,7 +37,12 @@ def explain(result) -> None:
     if result.transcript:
         st.markdown(f"**Heard:** {result.transcript}")
     left, middle, right = st.columns(3)
-    left.metric("Claim type", e.claim_type.value, f"{e.claim_confidence:.0%} sure", "off")
+    left.metric(
+        "Claim type",
+        e.claim_type.value,
+        f"{e.claim_confidence:.0%} sure" if e.claim_confidence else "not sure",
+        "off",
+    )
     if e.photo:
         middle.metric("Damage visible", f"{e.photo.damage_score:.0%}")
         right.metric("Item matches", f"{e.photo.item_match_score:.0%}")

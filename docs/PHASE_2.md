@@ -20,7 +20,7 @@ Replace the Phase 0 claim classifier, which scores macro F1 0.57 on synthetic te
 
 ## Needs the owner
 
-- **Decide:** should ADRIAN count a claim type as sure only when DistilBERT and Llama agree? See the last table.
+- Decided on 31 December 2026: a claim type counts as sure only when DistilBERT and Llama agree.
 - **Svarah** access terms, for the only real Indian English speech.
 - Transformers and DistilBERT were approved and added on 31 December 2026.
 
@@ -42,8 +42,9 @@ Replace the Phase 0 claim classifier, which scores macro F1 0.57 on synthetic te
 | Claims in Windows' UK and US voices | Synthetic | 60 | 2.5% (0.9 to 4.6) |
 
 - Spelling variants such as "splendor" count as errors.
-- Speech errors changed the claim type in 2 of 120 synthetic claims, measured with the Phase 0 classifier.
-- No real Indian English speech has been measured. Speed was 1.2 seconds of audio per second while Llama ran alongside; it needs timing alone.
+- Speech errors changed the claim type in 7 of 120 synthetic claims with the new classifier: 5 of 60 in Indian voices (8%, 2 to 17) and 2 of 60 in UK and US voices (3%, 0 to 8). The Phase 0 classifier changed on 2.
+- What matters more is the claims ADRIAN is sure about: typed 81, of which 76 right; spoken 84, of which 77 right.
+- No real Indian English speech has been measured. Run alone, Whisper handles 1.5 seconds of audio per second (40 real clips), so a 15-second recording takes about 10 seconds. That is slow for a chat.
 
 ### Training claims
 
@@ -82,7 +83,7 @@ Macro F1 with 95% intervals.
 - Three seeds: mean 0.78, spread 0.01.
 - Fine-tuning gains 0.15 over the baseline on the same data (0.10 to 0.21).
 - DistilBERT is 0.08 **worse** than Llama (0.02 to 0.14).
-- DistilBERT takes 35 ms a claim on the CPU; Llama about 1.4 s on the GPU.
+- DistilBERT takes 35 ms a claim on the CPU; Llama 0.4 s on the GPU (median of 96, run alone; the earlier 1.4 s was measured with other work running).
 
 What happens when ADRIAN would act on the claim type (threshold 0.60, exact 95% intervals):
 
@@ -94,8 +95,8 @@ What happens when ADRIAN would act on the claim type (threshold 0.60, exact 95% 
 
 - 33 of 33 does not mean never wrong: the interval is 89% to 100%.
 - Agreement asks or escalates on 31% of claims, and calls Llama for every claim.
-- The app still uses the Phase 0 classifier until the owner decides.
+- The app now uses this rule. Its Llama gave the same answer as measured on all 96 validation claims. A disagreement leads to a question or a person; a failed Llama leads to a person.
 
 ### Still to do in Phase 2
 
-Put the chosen classifier in the app, repeat the speech test with it, time Whisper alone, the sentiment model, and Svarah.
+The sentiment model, and Svarah. A new computer has to train the classifier once (about 25 minutes), because the model is not published anywhere.
