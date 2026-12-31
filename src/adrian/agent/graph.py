@@ -19,6 +19,7 @@ from adrian.agent.queue import REASONS, queue_order
 from adrian.agent.replies import write_reply
 from adrian.domain.models import (
     Action,
+    BillCheck,
     ClaimInput,
     ClaimResult,
     ClaimType,
@@ -32,6 +33,7 @@ from adrian.domain.models import (
 from adrian.integrations.base import StoreAdapter
 from adrian.knowledge.search import PolicySearch
 from adrian.models.base import (
+    BillReader,
     ClaimClassifier,
     CopyFinder,
     PhotoModel,
@@ -74,6 +76,7 @@ class Parts:
     planner: Planner
     sentiment: SentimentModel
     copies: CopyFinder
+    bills: BillReader
 
 
 class State(TypedDict, total=False):
@@ -190,6 +193,17 @@ class Adrian:
         )
         return result, digest, reused
 
+    def _read_bill(self, s: State, failures: list[str]) -> BillCheck | None:
+        """Keeps only the total. The picture is dropped, because bills show names and addresses."""
+        if not s["claim"].bill:
+            return None
+        try:
+            image, _, _ = clean_photo(s["claim"].bill)
+        except BadPhoto:
+            return BillCheck(total_paise=None, matches_order=False)
+        total = self._try(failures, "bill reader", lambda: self.p.bills.total_paise(image), None)
+        return BillCheck(total_paise=total, matches_order=total == s["order"].amount_paise)
+
     def _edited_copy(self, image: Image.Image, digest: str, order: Order) -> bool:
         store, finder = self.p.store, self.p.copies
         description = finder.describe(image)
@@ -207,6 +221,7 @@ class Adrian:
             failures, "classifier", lambda: self.p.classifier.predict(text), (ClaimType.OTHER, 0.0)
         )
         photo, photo_hash, reused = self._look(s, failures)
+        bill = self._read_bill(s, failures)
         policies = self._try(
             failures, "policy search", lambda: self.p.policies.search(claim_type, text), ()
         )
@@ -225,6 +240,7 @@ class Adrian:
             claim_confidence=confidence,
             preference=preference(s["new_text"]) or preference(text),
             photo=photo,
+            bill=bill,
             policies=policies,
             flags=frozenset(flags),
             speech_unclear=s["speech_unclear"],

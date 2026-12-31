@@ -46,6 +46,9 @@ def explain(result) -> None:
     if e.photo:
         middle.metric("Damage visible", f"{e.photo.damage_score:.0%}")
         right.metric("Item matches", f"{e.photo.item_match_score:.0%}")
+    if e.bill:
+        read = rupees(e.bill.total_paise) if e.bill.total_paise else "not readable"
+        st.markdown(f"**Bill total:** {read}, {'matches' if e.bill.matches_order else 'differs'}")
     st.markdown(f"**Proposed** by {plan.source}: {plan.action.value}. {plan.reason}")
     st.markdown(f"**Rule checker:** {ruling.action.value} ({', '.join(ruling.reasons)})")
     for policy in e.policies:
@@ -86,11 +89,12 @@ def claim_tab() -> None:
             "Or add a recording (up to 3 minutes)", type=["wav", "mp3", "m4a", "mp4", "ogg"]
         )
         photo = st.file_uploader("Photo of the item", type=["jpg", "jpeg", "png", "webp"])
+        bill = st.file_uploader("Photo of the bill (optional)", type=["jpg", "jpeg", "png", "webp"])
         send = st.form_submit_button("Send", type="primary")
     if not send:
         return
     recording = voice or voice_file
-    if not (text.strip() or recording or photo):
+    if not (text.strip() or recording or photo or bill):
         st.warning("Type a message, record one, or add a photo first.")
         return
     try:
@@ -102,6 +106,7 @@ def claim_tab() -> None:
                     text=text,
                     audio=recording.getvalue() if recording else None,
                     photo=photo.getvalue() if photo else None,
+                    bill=bill.getvalue() if bill else None,
                     case_id=chat["case_id"] if waiting else None,
                 )
             )
@@ -112,7 +117,7 @@ def claim_tab() -> None:
         logging.getLogger("adrian").exception("claim could not be processed")
         st.error("Something went wrong and your claim was not completed. Please try again.")
         return
-    said = text.strip() or ("Voice message" if recording else "Photo")
+    said = text.strip() or ("Voice message" if recording else "Photo" if photo else "Bill")
     if photo and said != "Photo":
         said += " (with photo)"
     chat["case_id"] = result.case_id

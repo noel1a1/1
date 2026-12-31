@@ -30,6 +30,10 @@ class PhotoModel(Protocol):
     def check(self, photo: Image.Image, product: str) -> PhotoCheck: ...
 
 
+class BillReader(Protocol):
+    def total_paise(self, bill: Image.Image) -> int | None: ...
+
+
 class CopyFinder(Protocol):
     def describe(self, photo: Image.Image) -> bytes: ...
 

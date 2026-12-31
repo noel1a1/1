@@ -33,6 +33,7 @@ class Question(StrEnum):
     PHOTO = "photo"
     CLEARER_PHOTO = "clearer_photo"
     DESCRIBE = "describe"
+    CLEARER_BILL = "clearer_bill"
     REFUND_OR_REPLACE = "refund_or_replace"
     CONFIRM_SPEECH = "confirm_speech"
 
@@ -70,6 +71,13 @@ class PhotoCheck(Frozen):
     item_match_score: float = Field(ge=0, le=1)
 
 
+class BillCheck(Frozen):
+    """What a customer's bill says. It can hold a payout back but never cause or change one."""
+
+    total_paise: int | None  # None when it could not be read
+    matches_order: bool
+
+
 class Evidence(Frozen):
     """Everything the models reported about one claim."""
 
@@ -78,6 +86,7 @@ class Evidence(Frozen):
     claim_confidence: float = Field(ge=0, le=1)
     preference: Action | None = None  # REFUND, REPLACE or not stated
     photo: PhotoCheck | None = None
+    bill: BillCheck | None = None
     policies: tuple[PolicyHit, ...] = ()
     flags: frozenset[Flag] = frozenset()
     speech_unclear: bool = False
@@ -110,6 +119,7 @@ class ClaimInput(BaseModel):
     text: str = ""
     photo: bytes | None = None
     audio: bytes | None = None
+    bill: bytes | None = None
     case_id: str | None = None  # set when answering a question
 
 

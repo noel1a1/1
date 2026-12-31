@@ -13,7 +13,8 @@ from PIL import Image
 
 MIN_READ_SCORE = 0.6
 
-_NUMBER = re.compile(r"\d+(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?(?!\d)")
+# The middle part allows Indian grouping, as in 1,25,000.
+_NUMBER = re.compile(r"\d+(?:,\d{2}(?=,))*(?:[.,\s]\d{3})*(?:[.,]\d{1,2})?(?!\d)")
 _NOT_TOTAL = re.compile(
     r"sub\W*t|qty|quantity|item|disc|sav|tax|gst|vat|change|kembali|point|round", re.I
 )

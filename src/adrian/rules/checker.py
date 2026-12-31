@@ -42,6 +42,9 @@ def check(
     # These go to a person whatever the plan says.
     if evidence.flags:
         return _escalate(*sorted(f.value for f in evidence.flags))
+    bill = evidence.bill
+    if bill and bill.total_paise is not None and not bill.matches_order:
+        return _escalate("bill total differs from the order")
     if already_compensated:
         return _escalate("order already compensated")
     if plan.action is Action.ESCALATE:
@@ -86,6 +89,8 @@ def _check_payout(
     if order.amount_paise > company.payouts.auto_limit_rupees * 100:
         return _escalate("above automatic limit")
 
+    if evidence.bill and not evidence.bill.matches_order:
+        return _ask(Question.CLEARER_BILL, evidence, company, "bill could not be read")
     if evidence.photo is None:
         return _ask(Question.PHOTO, evidence, company, "no photo")
     if not evidence.photo.usable:

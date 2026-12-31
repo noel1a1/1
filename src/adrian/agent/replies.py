@@ -16,6 +16,10 @@ QUESTIONS = {
         "I couldn't confirm the damage from the photo. Please send a clear, well-lit one that "
         "shows the whole {product} and the damaged part."
     ),
+    Question.CLEARER_BILL: (
+        "I couldn't read the total on the bill. Please send a clear, well-lit photo of the "
+        "whole bill."
+    ),
     Question.DESCRIBE: "Please tell me in a sentence or two what is wrong with the {product}.",
     Question.REFUND_OR_REPLACE: "Would you like a refund or a replacement?",
     Question.CONFIRM_SPEECH: (

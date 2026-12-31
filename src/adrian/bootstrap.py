@@ -10,6 +10,7 @@ from adrian.agent.planner import HybridPlanner, LlamaPlanner  # noqa: E402
 from adrian.integrations.demo_store import DemoStore  # noqa: E402
 from adrian.knowledge.search import PolicySearch  # noqa: E402
 from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
+from adrian.models.bill import RapidBillReader  # noqa: E402
 from adrian.models.fine_tuned import FineTunedClassifier, FineTunedSentiment  # noqa: E402
 from adrian.models.photo_copy import PhotoCopyFinder  # noqa: E402
 from adrian.models.speech import WhisperSpeech  # noqa: E402
@@ -69,5 +70,6 @@ def build(database_url: str | None = None) -> Adrian:
             planner=HybridPlanner(company, llama),
             sentiment=sentiment_model(),
             copies=PhotoCopyFinder(vision.vector, company.thresholds),
+            bills=RapidBillReader(),
         )
     )

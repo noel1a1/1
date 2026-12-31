@@ -48,6 +48,8 @@ def plan_by_code(evidence: Evidence, order: Order, company: Company, today: date
     if outside_window(order, company, today):
         section = _section(evidence, "DMG-3") or _section(evidence, "DMG-1")
         return Plan(action=Action.REFUSE, policy_id=section, reason="reported after the window")
+    if evidence.bill and not evidence.bill.matches_order:
+        return Plan(action=Action.ASK, question=Question.CLEARER_BILL, reason="bill is unreadable")
     if evidence.photo is None:
         return Plan(action=Action.ASK, question=Question.PHOTO, reason="no photo yet")
     if not evidence.photo.usable:

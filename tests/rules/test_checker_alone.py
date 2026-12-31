@@ -6,6 +6,7 @@ import pytest
 
 from adrian.domain.models import (
     Action,
+    BillCheck,
     ClaimType,
     Evidence,
     Flag,
@@ -64,6 +65,8 @@ def test_every_flag_stops_a_payout(company, flag):
         {"preference": None},
         {"preference": Action.REPLACE},
         {"photo": None},
+        {"bill": BillCheck(total_paise=None, matches_order=False)},
+        {"bill": BillCheck(total_paise=999, matches_order=False)},
         {"photo": PhotoCheck(usable=False, damage_score=1, item_match_score=1)},
         {"photo": PhotoCheck(usable=True, damage_score=0.1, item_match_score=1)},
         {"photo": PhotoCheck(usable=True, damage_score=1, item_match_score=0.1)},

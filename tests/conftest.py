@@ -62,6 +62,15 @@ def tiny_vector(photo):
     return small / (np.linalg.norm(small) or 1)
 
 
+class FakeBills:
+    result: object = 49900  # the price of order DK-1001
+
+    def total_paise(self, bill):
+        if isinstance(self.result, Exception):
+            raise self.result
+        return self.result
+
+
 class FakeLLM:
     """Stands in for Llama. By default it tries to pay out, the worst case for the checker."""
 
@@ -118,6 +127,7 @@ def world(tmp_path, company):
             self.speech, self.classifier = FakeSpeech(), FakeClassifier()
             self.vision, self.llm = FakeVision(), FakeLLM()
             self.sentiment = FakeSentiment()
+            self.bills = FakeBills()
             self.copies = PhotoCopyFinder(tiny_vector, company.thresholds)
             self.shop = CountingShop(company.tenant_id, today=TODAY)
             self.store = Store(f"sqlite:///{tmp_path / 'test.db'}", company.tenant_id)
@@ -135,6 +145,7 @@ def world(tmp_path, company):
                     planner=HybridPlanner(self.company, self.llm),
                     sentiment=self.sentiment,
                     copies=self.copies,
+                    bills=self.bills,
                 )
             )
 
