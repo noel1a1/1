@@ -1,0 +1,12 @@
+# DEMO DATA. Invented people. Everyone uses the same published password, so never reuse this file
+# outside the demo. These users are created only when ADRIAN_DEMO is not 0.
+password: adrian-demo
+users:
+  - {tenant_id: demokart, name: asha, role: customer, customer_id: C-01}
+  - {tenant_id: demokart, name: ben, role: customer, customer_id: C-02}
+  - {tenant_id: demokart, name: chitra, role: customer, customer_id: C-03}
+  - {tenant_id: demokart, name: ravi, role: reviewer}
+  - {tenant_id: demokart, name: meera, role: manager}
+  - {tenant_id: nestly, name: nadia, role: customer, customer_id: N-01}
+  - {tenant_id: nestly, name: omar, role: reviewer}
+  - {tenant_id: nestly, name: priya, role: manager}

@@ -4,7 +4,7 @@
 
 Any model failure becomes a flag, and a flag always leads to a person.
 
-Progress is saved after each step, so a claim interrupted by a crash is finished later. What the
+Progress is saved after each step, so a claim interrupted by a crash can carry on. What the
 customer sent (raw text, voice, pictures) is handed to the steps but never saved with the progress.
 """
 
@@ -13,7 +13,7 @@ import math
 import uuid
 from collections.abc import Callable
 from dataclasses import dataclass
-from datetime import UTC, date, datetime, timedelta
+from datetime import UTC, date, datetime
 from typing import TypedDict
 
 from langgraph.checkpoint.base import BaseCheckpointSaver
@@ -21,7 +21,8 @@ from langgraph.graph import END, START, StateGraph
 from langgraph.runtime import Runtime
 from PIL import Image
 
-from adrian.agent.queue import REASONS, queue_order
+from adrian.agent.payouts import pay
+from adrian.agent.records import evidence_for_audit, plan_for_audit
 from adrian.agent.replies import write_reply
 from adrian.domain.models import (
     Action,
@@ -55,7 +56,8 @@ from adrian.privacy.redact import redact
 from adrian.rules.checker import check, days_since_delivery
 from adrian.rules.screening import preference, screen
 from adrian.settings import Company
-from adrian.storage.store import Store, new_case_id
+from adrian.storage.control import Control
+from adrian.storage.store import Store, new_case_id, now
 
 log = logging.getLogger("adrian")
 
@@ -88,6 +90,7 @@ class Parts:
     copies: CopyFinder
     bills: BillReader
     risk: RiskModel
+    control: Control
     progress: BaseCheckpointSaver | None = None
 
 
@@ -125,7 +128,12 @@ class Adrian:
             graph.add_edge(start, end)
         self._graph = graph.compile(checkpointer=parts.progress)
 
-    def handle(self, claim: ClaimInput) -> ClaimResult:
+    def handle(self, claim: ClaimInput, run: str = "") -> ClaimResult:
+        """Work through one message.
+
+        Give the same `run` again after a crash and the claim carries on from its last step.
+        Call `forget` once the result is safely stored.
+        """
         order = self.p.shop.get_order(claim.customer_id, claim.order_id)
         earlier = None
         if claim.case_id:
@@ -137,69 +145,28 @@ class Adrian:
         ):
             raise OrderNotFound(NOT_FOUND)
 
-        case_id = claim.case_id or new_case_id()
-        start = {
-            "order": order,
-            "earlier": earlier,
-            "case_id": case_id,
-            "spoken": bool(claim.audio),
-            "failures": [],
-        }
-        thread = f"{order.tenant_id}:{case_id}:{uuid.uuid4().hex}"
+        thread = _thread(f"{order.tenant_id}:{run or uuid.uuid4().hex}")
+        saved = self._graph.get_state(thread) if run and self.p.progress else None
+        if saved and saved.values and not saved.next:
+            return self._result(saved.values)  # finished just before a crash
+        start = None
+        if not (saved and saved.next):
+            start = {
+                "order": order,
+                "earlier": earlier,
+                "case_id": claim.case_id or new_case_id(),
+                "spoken": bool(claim.audio),
+                "failures": [],
+            }
         try:
-            state = self._graph.invoke(start, _thread(thread), context=claim)
-        except Exception:
-            self._forget(thread)  # the customer sees the error and can send it again
-            raise
-        self._forget(thread)
-        return self._result(state)
+            return self._result(self._graph.invoke(start, thread, context=claim))
+        finally:
+            if not run and self.p.progress:
+                self.p.progress.delete_thread(thread["configurable"]["thread_id"])
 
-    def _forget(self, thread: str) -> None:
+    def forget(self, run: str) -> None:
         if self.p.progress:
-            self.p.progress.delete_thread(thread)
-
-    def finish_interrupted(self, older_than: timedelta = timedelta(minutes=5)) -> list[ClaimResult]:
-        """Finish claims that a crash cut short. Run at start-up.
-
-        `older_than` leaves alone claims that another running copy may still be working on.
-        """
-        progress, tenant, done = self.p.progress, self.p.company.tenant_id, []
-        if progress is None:
-            return done
-        newest: dict[str, str] = {}
-        for saved in progress.list(None):
-            thread, at = saved.config["configurable"]["thread_id"], saved.checkpoint["ts"]
-            newest[thread] = max(at, newest.get(thread, ""))
-        for thread, at in newest.items():
-            fresh = datetime.now(UTC) - datetime.fromisoformat(at) < older_than
-            if fresh or not thread.startswith(f"{tenant}:"):
-                continue
-            snapshot = self._graph.get_state(_thread(thread))
-            if {"listen", "understand", "__start__"} & set(snapshot.next):
-                self._hand_over(snapshot.values)  # the photo or recording is gone
-            else:
-                state = self._graph.invoke(None, _thread(thread)) if snapshot.next else None
-                done += [self._result(state or snapshot.values)]
-            self._forget(thread)
-        return done
-
-    def _hand_over(self, s: State) -> None:
-        """A claim cut short before its evidence was read cannot be judged, so a person gets it."""
-        if not s:
-            return
-        store, order, earlier = self.p.store, s["order"], s["earlier"]
-        store.write_audit(s["case_id"], "interrupted", {"order_id": order.order_id})
-        store.save_case(
-            case_id=s["case_id"],
-            customer_id=order.customer_id,
-            order_id=order.order_id,
-            complaint=s.get("complaint") or (earlier["complaint"] if earlier else ""),
-            photo_hash=earlier["photo_hash"] if earlier else None,
-            questions_asked=earlier["questions_asked"] if earlier else 0,
-            status="with_person",
-            last_reply="",
-            created_at=earlier["created_at"] if earlier else datetime.now(UTC).isoformat(),
-        )
+            self.p.progress.delete_thread(f"{self.p.company.tenant_id}:{run}")
 
     def _result(self, state: State) -> ClaimResult:
         return ClaimResult(
@@ -355,7 +322,17 @@ class Adrian:
 
     def _check(self, s: State) -> State:
         paid = self.p.store.compensation_for(s["order"].order_id) is not None
-        ruling = check(s["plan"], s["evidence"], s["order"], self.p.company, self._today(), paid)
+        control = self.p.control
+        ruling = check(
+            s["plan"],
+            s["evidence"],
+            s["order"],
+            self.p.company,
+            self._today(),
+            paid,
+            control.level(s["evidence"].claim_type),
+            control.stopped(),
+        )
         return {"ruling": ruling}
 
     def _act(self, s: State) -> State:
@@ -366,9 +343,12 @@ class Adrian:
             case_id,
             "decision",
             {
-                "order_id": order.order_id,
-                "evidence": s["evidence"].model_dump(mode="json"),
-                "plan": s["plan"].model_dump(mode="json"),
+                "order": order.model_dump(mode="json"),
+                "today": self._today().isoformat(),
+                "paid_before": self.p.store.compensation_for(order.order_id) is not None,
+                "level": int(self.p.control.level(s["evidence"].claim_type)),
+                "evidence": evidence_for_audit(s["evidence"]),
+                "plan": plan_for_audit(s["plan"]),
                 "ruling": ruling.model_dump(mode="json"),
                 "failures": s["failures"],
                 "llm": self.p.company.llm.model,
@@ -376,7 +356,16 @@ class Adrian:
         )
         succeeded = True
         if ruling.action in (Action.REFUND, Action.REPLACE):
-            succeeded, ruling = self._compensate(order, case_id, ruling)
+            if self.p.control.stopped():  # it may have been stopped while this claim was read
+                succeeded = False
+                ruling = Ruling(
+                    action=Action.ESCALATE,
+                    reasons=("automatic actions are stopped",),
+                    held=ruling.action,
+                )
+                store.write_audit(case_id, "held", {"ruling": ruling.model_dump(mode="json")})
+            else:
+                succeeded, ruling = pay(store, self.p.shop, order, case_id, ruling)
 
         reply = write_reply(
             company=self.p.company,
@@ -403,7 +392,9 @@ class Adrian:
             + (ruling.action is Action.ASK),
             status=STATUS[ruling.action],
             last_reply=reply,
-            created_at=earlier["created_at"] if earlier else datetime.now(UTC).isoformat(),
+            created_at=earlier["created_at"] if earlier else now(),
+            closed_at=now() if STATUS[ruling.action] == "closed" else None,
+            note=s["plan"].reason,
         )
         return {"ruling": ruling, "succeeded": succeeded, "reply": reply}
 
@@ -429,45 +420,6 @@ class Adrian:
         if not 0 <= score <= 1:  # also catches NaN
             raise ValueError("sentiment score out of range")
         return score
-
-    def waiting(self, now: datetime | None = None) -> list[dict]:
-        """Claims that need a person, most urgent first, each with the reason for its place."""
-        company, now = self.p.company, now or datetime.now(UTC)
-        keyed = [
-            (queue_order(c, now, company.queue.overdue_hours, company.queue.upset_score), c)
-            for c in self.p.store.waiting_cases()
-        ]
-        keyed.sort(key=lambda pair: pair[0])
-        return [{**case, "why": REASONS[key[0]]} for key, case in keyed]
-
-    def _compensate(self, order: Order, case_id: str, ruling: Ruling) -> tuple[bool, Ruling]:
-        store, shop = self.p.store, self.p.shop
-        if not store.reserve_compensation(
-            order.order_id, case_id, ruling.action.value, ruling.amount_paise
-        ):
-            taken = store.compensation_for(order.order_id)
-            if taken["case_id"] == case_id and taken["status"] == "done":
-                return True, ruling  # this very claim was paid just before a crash
-            store.write_audit(case_id, "blocked", {"reason": "order already compensated"})
-            return False, Ruling(action=Action.ESCALATE, reasons=("order already compensated",))
-        key = f"{order.tenant_id}:{order.order_id}"
-        try:
-            if not shop.simulated:
-                raise RuntimeError("real payments are switched off in this project")
-            if ruling.action is Action.REFUND:
-                reference = shop.refund(order, ruling.amount_paise, key)
-            else:
-                reference = shop.replace(order, key)
-        except Exception as error:
-            # It may or may not have gone through, so the slot stays taken and a person checks.
-            store.finish_compensation(order.order_id, "unknown", None)
-            store.write_audit(case_id, "action_failed", {"error": type(error).__name__})
-            return False, Ruling(action=Action.ESCALATE, reasons=("store did not confirm",))
-        store.finish_compensation(order.order_id, "done", reference)
-        store.write_audit(
-            case_id, "action_done", {"action": ruling.action.value, "reference": reference}
-        )
-        return True, ruling
 
 
 __all__ = ["Adrian", "OrderNotFound", "Parts"]

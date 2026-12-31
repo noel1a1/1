@@ -4,7 +4,7 @@ Run: uv run --env-file .env python -m training.train_item_match
 
 REAL catalogue photos (Amazon Berkeley Objects). The layer learns from the training products only.
 Validation products then set the 0 to 1 scale and the threshold: at most 1% of photos of another
-type of product may be accepted. Copy the printed threshold into config/company.yaml.
+type of product may be accepted. Copy the printed threshold into config/companies.
 """
 
 import numpy as np

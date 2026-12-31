@@ -1,9 +1,4 @@
-"""Cases, photos, compensation and the audit log, in SQLite for now.
-
-Two promises are enforced by the database itself, not by careful calling code:
-- one compensation row per order (a unique key), so racing requests cannot both win;
-- audit rows cannot be changed or deleted (triggers).
-"""
+"""Cases, photos, compensation, messages and the audit log of one company."""
 
 import json
 import uuid
@@ -11,75 +6,23 @@ from collections.abc import Sequence
 from datetime import UTC, datetime
 
 import sqlalchemy as sa
+from sqlalchemy.dialects import postgresql, sqlite
 from sqlalchemy.exc import IntegrityError
 
-meta = sa.MetaData()
-
-cases = sa.Table(
-    "cases",
-    meta,
-    sa.Column("case_id", sa.String, primary_key=True),
-    sa.Column("tenant_id", sa.String, nullable=False),
-    sa.Column("customer_id", sa.String, nullable=False),
-    sa.Column("order_id", sa.String, nullable=False),
-    sa.Column("complaint", sa.Text, nullable=False),
-    sa.Column("photo_hash", sa.String),
-    sa.Column("questions_asked", sa.Integer, nullable=False),
-    sa.Column("status", sa.String, nullable=False),
-    sa.Column("last_reply", sa.Text, nullable=False),
-    sa.Column("created_at", sa.String, nullable=False),
-)
-photos = sa.Table(
-    "photos",
-    meta,
-    sa.Column("tenant_id", sa.String, primary_key=True),
-    sa.Column("photo_hash", sa.String, primary_key=True),
-    sa.Column("order_id", sa.String, primary_key=True),
-    sa.Column("jpeg", sa.LargeBinary, nullable=False),
-)
-photo_descriptions = sa.Table(
-    "photo_descriptions",
-    meta,
-    sa.Column("tenant_id", sa.String, primary_key=True),
-    sa.Column("photo_hash", sa.String, primary_key=True),
-    sa.Column("description", sa.LargeBinary, nullable=False),
-)
-compensation = sa.Table(
-    "compensation",
-    meta,
-    sa.Column("tenant_id", sa.String, primary_key=True),
-    sa.Column("order_id", sa.String, primary_key=True),
-    sa.Column("case_id", sa.String, nullable=False),
-    sa.Column("action", sa.String, nullable=False),
-    sa.Column("amount_paise", sa.Integer, nullable=False),
-    sa.Column("status", sa.String, nullable=False),  # reserved, done or unknown
-    sa.Column("reference", sa.String),
-)
-# Kept apart from cases, so nothing that decides a claim reads it by accident.
-queue = sa.Table(
-    "queue",
-    meta,
-    sa.Column("tenant_id", sa.String, primary_key=True),
-    sa.Column("case_id", sa.String, primary_key=True),
-    sa.Column("flags", sa.String, nullable=False),
-    sa.Column("negativity", sa.Float),  # empty when the sentiment model failed
-)
-audit = sa.Table(
-    "audit",
-    meta,
-    sa.Column("seq", sa.Integer, primary_key=True, autoincrement=True),
-    sa.Column("tenant_id", sa.String, nullable=False),
-    sa.Column("case_id", sa.String, nullable=False),
-    sa.Column("at", sa.String, nullable=False),
-    sa.Column("event", sa.String, nullable=False),
-    sa.Column("detail", sa.Text, nullable=False),
+from adrian.storage.tables import (
+    audit,
+    cases,
+    compensation,
+    connect,
+    messages,
+    photo_descriptions,
+    photos,
+    queue,
 )
 
-_TRIGGERS = [
-    f"CREATE TRIGGER IF NOT EXISTS audit_no_{verb.lower()} BEFORE {verb} ON audit "
-    "BEGIN SELECT RAISE(ABORT, 'audit log is append-only'); END"
-    for verb in ("UPDATE", "DELETE")
-]
+
+def now() -> str:
+    return datetime.now(UTC).isoformat()
 
 
 def new_case_id() -> str:
@@ -89,13 +32,14 @@ def new_case_id() -> str:
 class Store:
     """Every method takes the tenant from the instance, so one company cannot read another's."""
 
-    def __init__(self, url: str, tenant_id: str):
+    def __init__(self, database: str | sa.Engine, tenant_id: str):
         self.tenant_id = tenant_id
-        self.engine = sa.create_engine(url, connect_args={"timeout": 15})
-        with self.engine.begin() as db:
-            meta.create_all(db)
-            for trigger in _TRIGGERS:
-                db.execute(sa.text(trigger))
+        self.engine = connect(database) if isinstance(database, str) else database
+
+    def _insert_new(self, table: sa.Table):
+        """An insert that does nothing when the row is already there."""
+        kind = postgresql if self.engine.dialect.name == "postgresql" else sqlite
+        return kind.insert(table).on_conflict_do_nothing()
 
     # Cases
     def save_case(self, **row) -> None:
@@ -126,6 +70,69 @@ class Store:
         with self.engine.connect() as db:
             rows = db.execute(query.order_by(cases.c.created_at.desc())).mappings().all()
         return [dict(r) for r in rows]
+
+    def case(self, case_id: str) -> dict | None:
+        """For the company's own staff."""
+        query = sa.select(cases).where(
+            cases.c.case_id == case_id, cases.c.tenant_id == self.tenant_id
+        )
+        with self.engine.connect() as db:
+            row = db.execute(query).mappings().first()
+        return dict(row) if row else None
+
+    def cases_of(self, customer_id: str) -> Sequence[dict]:
+        return [c for c in self.list_cases() if c["customer_id"] == customer_id]
+
+    def move_case(self, case_id: str, old: str, new: str) -> bool:
+        """Change the status only if it is still `old`, so that two people cannot both decide."""
+        closed = now() if new == "closed" else None
+        with self.engine.begin() as db:
+            changed = db.execute(
+                sa.update(cases)
+                .where(
+                    cases.c.case_id == case_id,
+                    cases.c.tenant_id == self.tenant_id,
+                    cases.c.status == old,
+                )
+                .values(status=new, closed_at=closed)
+            )
+        return changed.rowcount == 1
+
+    # Messages
+    def add_message(
+        self, case_id: str, sender: str, text: str, attached: str = "", message_id: str = ""
+    ) -> None:
+        """Adding the same message_id twice keeps the first."""
+        with self.engine.begin() as db:
+            db.execute(
+                self._insert_new(messages).values(
+                    message_id=message_id or uuid.uuid4().hex,
+                    tenant_id=self.tenant_id,
+                    case_id=case_id,
+                    sender=sender,
+                    text=text,
+                    attached=attached,
+                    at=now(),
+                )
+            )
+
+    def set_message_text(self, message_id: str, text: str) -> None:
+        """Fills in what was said in a recording."""
+        with self.engine.begin() as db:
+            db.execute(
+                sa.update(messages)
+                .where(messages.c.message_id == message_id, messages.c.tenant_id == self.tenant_id)
+                .values(text=text)
+            )
+
+    def messages_of(self, case_id: str) -> list[dict]:
+        query = (
+            sa.select(messages)
+            .where(messages.c.tenant_id == self.tenant_id, messages.c.case_id == case_id)
+            .order_by(messages.c.at)
+        )
+        with self.engine.connect() as db:
+            return [dict(r) for r in db.execute(query).mappings()]
 
     # Queue for people
     def put_in_queue(self, case_id: str, flags: Sequence[str], negativity: float | None) -> None:
@@ -213,9 +220,9 @@ class Store:
     def describe_photo(self, photo_hash: str, description: bytes) -> None:
         with self.engine.begin() as db:
             db.execute(
-                sa.insert(photo_descriptions)
-                .prefix_with("OR IGNORE", dialect="sqlite")
-                .values(tenant_id=self.tenant_id, photo_hash=photo_hash, description=description)
+                self._insert_new(photo_descriptions).values(
+                    tenant_id=self.tenant_id, photo_hash=photo_hash, description=description
+                )
             )
 
     def photos_of_other_orders(self, order_id: str) -> list[tuple[str, bytes]]:
@@ -281,6 +288,50 @@ class Store:
             row = db.execute(query).mappings().first()
         return dict(row) if row else None
 
+    def release_compensation(self, order_id: str) -> None:
+        """A manager confirmed that the store never paid, so the order may be decided again."""
+        with self.engine.begin() as db:
+            db.execute(
+                sa.delete(compensation).where(
+                    compensation.c.tenant_id == self.tenant_id,
+                    compensation.c.order_id == order_id,
+                    compensation.c.status != "done",
+                )
+            )
+
+    # Privacy
+    def erase_case(self, case_id: str) -> None:
+        """Remove what the customer wrote and sent. The audit log holds no customer words.
+
+        A photo's fingerprint stays, so the same file still cannot be used for a second claim.
+        """
+        found = self.case(case_id)
+        if not found:
+            return
+        mine = sa.and_(cases.c.tenant_id == self.tenant_id, cases.c.case_id == case_id)
+        with self.engine.begin() as db:
+            db.execute(sa.update(cases).where(mine).values(complaint="", last_reply="", note=""))
+            db.execute(
+                sa.delete(messages).where(
+                    messages.c.tenant_id == self.tenant_id, messages.c.case_id == case_id
+                )
+            )
+            sent = sa.select(photos.c.photo_hash).where(
+                photos.c.tenant_id == self.tenant_id, photos.c.order_id == found["order_id"]
+            )
+            db.execute(
+                sa.delete(photo_descriptions).where(
+                    photo_descriptions.c.tenant_id == self.tenant_id,
+                    photo_descriptions.c.photo_hash.in_(sent),
+                )
+            )
+            db.execute(
+                sa.update(photos)
+                .where(photos.c.tenant_id == self.tenant_id)
+                .where(photos.c.order_id == found["order_id"])
+                .values(jpeg=b"")
+            )
+
     # Audit
     def asked(self, case_id: str) -> set[str]:
         """The questions this case has already put to the customer, from the audit log."""
@@ -297,7 +348,7 @@ class Store:
                 sa.insert(audit).values(
                     tenant_id=self.tenant_id,
                     case_id=case_id,
-                    at=datetime.now(UTC).isoformat(),
+                    at=now(),
                     event=event,
                     detail=json.dumps(detail, ensure_ascii=False, default=str),
                 )

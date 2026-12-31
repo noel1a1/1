@@ -1,7 +1,7 @@
 """The shared vocabulary. Every part of ADRIAN talks in these types."""
 
 from datetime import date, datetime
-from enum import StrEnum
+from enum import IntEnum, StrEnum
 
 from pydantic import BaseModel, ConfigDict, Field
 
@@ -35,6 +35,15 @@ class Category(StrEnum):
     PERISHABLE = "perishable"
     FURNITURE = "furniture"
     PERSONAL_CARE = "personal_care"
+
+
+class Level(IntEnum):
+    """How far ADRIAN may act alone. See rules/autonomy.py."""
+
+    SHADOW = 0
+    ASSIST = 1
+    LIMITED = 2
+    FULL = 3
 
 
 class Question(StrEnum):
@@ -150,6 +159,8 @@ class Ruling(Frozen):
     policy_id: str | None = None
     question: Question | None = None
     reasons: tuple[str, ...] = ()
+    # What the rules would have allowed, when only the level or the stop switch held it back.
+    held: Action | None = None
 
 
 class ClaimInput(BaseModel):

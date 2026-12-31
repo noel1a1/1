@@ -6,28 +6,41 @@ readme = "README.md"
 requires-python = ">=3.12,<3.13"
 dependencies = [
   "av>=14,<17",  # faster-whisper 1.2 uses an option newer PyAV removed
+  "fastapi>=0.115",
   "faster-whisper>=1.2",
   "langchain-core>=1.0",
   "langchain-ollama>=1.0",
   "langgraph>=1.0",
+  "langgraph-checkpoint-postgres>=3.0",
   "langgraph-checkpoint-sqlite>=3.2.0",
   "open-clip-torch>=3.0",
   "opencv-python-headless>=4.10",
   "pillow>=11",
+  "psycopg-pool>=3.2",
+  "psycopg[binary]>=3.2",
   "pydantic>=2.10",
+  "python-multipart>=0.0.20",
   "pyyaml>=6",
   "rapidocr>=3.4",
   "scikit-learn>=1.6",
   "sqlalchemy>=2.0",
-  "streamlit>=1.40",
   "torch>=2.6",
   "torchvision",
   "transformers>=4.50",
+  "uvicorn>=0.30",
   "xgboost>=3.0",
 ]
 
 [dependency-groups]
-dev = ["pyarrow>=16", "pytest>=8", "pytest-cov>=6", "ruff>=0.9"]
+dev = [
+    "httpx2>=2.18.4",
+    "pixeltable-pgserver>=0.7.2",
+    "pyarrow>=16",
+    "pytest>=8",
+    "pytest-cov>=6",
+    "pytest-xdist>=3.9.0",
+    "ruff>=0.9",
+]
 
 [build-system]
 requires = ["hatchling"]

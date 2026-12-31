@@ -1,5 +1,5 @@
 # DEMO DATA. Fictional policies written for ADRIAN. In use since 1 January 2027.
-# Changing a number here does not change what ADRIAN does: see config/company.yaml.
+# Changing a number here does not change what ADRIAN does: see config/companies.
 #
 # from / until   when a wording applies, judged by the day the item was delivered
 # exception_to   where two sections disagree, the exception wins over the section it names

@@ -1,12 +1,15 @@
 """Fakes for every model, so the tests need no network, GPU or downloads."""
 
 import io
+import os
 import re
+import uuid
 import zlib
 from datetime import date
 
 import numpy as np
 import pytest
+import sqlalchemy as sa
 from PIL import Image
 
 from adrian.agent.graph import Adrian, Parts
@@ -16,7 +19,10 @@ from adrian.integrations.demo_store import DemoStore
 from adrian.knowledge.search import PolicySearch
 from adrian.models.base import Transcript
 from adrian.models.photo_copy import PhotoCopyFinder
-from adrian.settings import load_company
+from adrian.service.office import Office
+from adrian.settings import ROOT, load_company
+from adrian.storage.control import Control
+from adrian.storage.jobs import Jobs
 from adrian.storage.store import Store
 
 TODAY = date.today()
@@ -148,8 +154,47 @@ def company():
     return load_company()
 
 
+@sa.event.listens_for(sa.Engine, "connect")
+def test_files_need_not_survive_a_power_cut(connection, _):
+    if type(connection).__module__.startswith("sqlite3"):
+        connection.execute("PRAGMA synchronous=OFF")
+
+
+@pytest.fixture(scope="session")
+def postgres():
+    """A real PostgreSQL, when ADRIAN_TEST_POSTGRES is "embedded" or a server's address."""
+    where = os.environ.get("ADRIAN_TEST_POSTGRES")
+    if where == "embedded":
+        import pixeltable_pgserver
+
+        server = pixeltable_pgserver.get_server(ROOT / "var" / "test-postgres")
+        where = server.get_uri()
+        with sa.create_engine(
+            where.replace("postgresql://", "postgresql+psycopg://"), isolation_level="AUTOCOMMIT"
+        ).connect() as db:  # nothing in here needs to survive a power cut
+            db.execute(sa.text("ALTER SYSTEM SET fsync = off"))
+            db.execute(sa.text("SELECT pg_reload_conf()"))
+    return where and where.replace("postgresql://", "postgresql+psycopg://")
+
+
 @pytest.fixture
-def world(tmp_path, company):
+def database(tmp_path, postgres):
+    """The address of an empty database: SQLite, or PostgreSQL when that is asked for."""
+    if not postgres:
+        yield f"sqlite:///{tmp_path / 'test.db'}"
+        return
+    admin = sa.create_engine(postgres, isolation_level="AUTOCOMMIT")
+    name = f"test_{uuid.uuid4().hex}"
+    with admin.connect() as db:
+        db.execute(sa.text(f"CREATE DATABASE {name}"))
+    yield str(sa.make_url(postgres).set(database=name).render_as_string(hide_password=False))
+    with admin.connect() as db:
+        db.execute(sa.text(f"DROP DATABASE {name} WITH (FORCE)"))
+    admin.dispose()
+
+
+@pytest.fixture
+def world(database, company):
     """ADRIAN with fake models. Tests change one part, then send a claim."""
 
     class World:
@@ -162,13 +207,23 @@ def world(tmp_path, company):
             self.copies = PhotoCopyFinder(tiny_vector, company.thresholds)
             self.progress = None
             self.shop = CountingShop(company.tenant_id, today=TODAY)
-            self.store = Store(f"sqlite:///{tmp_path / 'test.db'}", company.tenant_id)
+            self.store = Store(database, company.tenant_id)
+            self.jobs = Jobs(self.store.engine)
+
+        @property
+        def control(self):
+            return Control(self.store, self.company)
+
+        @property
+        def office(self):
+            return Office(self.company, self.store, self.shop, self.control, self.jobs)
 
         def app(self):
             return Adrian(
                 Parts(
                     company=self.company,
                     store=self.store,
+                    control=self.control,
                     shop=self.shop,
                     speech=self.speech,
                     classifier=self.classifier,

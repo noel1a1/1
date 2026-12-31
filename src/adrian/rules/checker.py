@@ -6,10 +6,17 @@ Scores are tested as "not score >= limit", because a broken NaN score fails ever
 
 from datetime import date
 
-from adrian.domain.models import Action, Category, Evidence, Order, Plan, Question, Ruling
+from adrian.domain.models import (
+    Action,
+    Category,
+    Evidence,
+    Level,
+    Order,
+    Plan,
+    Question,
+    Ruling,
+)
 from adrian.settings import Company
-
-PAYOUTS = {Action.REFUND, Action.REPLACE}
 
 
 def days_since_delivery(order: Order, today: date) -> int | None:
@@ -48,7 +55,10 @@ def check(
     company: Company,
     today: date,
     already_compensated: bool,
+    level: Level = Level.FULL,
+    stopped: bool = False,
 ) -> Ruling:
+    """`level` and `stopped` can only hold a decision back. They never allow one."""
     # These go to a person whatever the plan says.
     if evidence.flags:
         return _escalate(*sorted(f.value for f in evidence.flags))
@@ -58,11 +68,16 @@ def check(
     if already_compensated:
         return _escalate("order already compensated")
     if plan.action is Action.ESCALATE:
-        return _escalate(plan.reason or "planner asked for a person")
+        return _escalate(plan.reason if plan.source == "code" else "planner chose a person")
 
     if plan.action is Action.ASK:
         question = plan.question or Question.DESCRIBE
-        return _ask(question, evidence, company, plan.reason or "more detail needed")
+        return _ask(
+            question,
+            evidence,
+            company,
+            plan.reason if plan.source == "code" else "more detail needed",
+        )
 
     known = {p.section_id for p in evidence.policies}
     if plan.policy_id not in known:
@@ -88,12 +103,36 @@ def check(
     if plan.action is Action.REFUSE:
         # Code must confirm the reason. A model's opinion alone never refuses a customer.
         if evidence.claim_type == "damaged" and outside_window(order, company, today):
-            return Ruling(
+            ruling = Ruling(
                 action=Action.REFUSE, policy_id=plan.policy_id, reasons=("outside report window",)
             )
+            return _hold(ruling, order, company, level, stopped)
         return _escalate("refusal not confirmed by a rule")
 
-    return _check_payout(plan, evidence, order, company, today)
+    return _hold(
+        _check_payout(plan, evidence, order, company, today), order, company, level, stopped
+    )
+
+
+def _hold(ruling: Ruling, order: Order, company: Company, level: Level, stopped: bool) -> Ruling:
+    """Give a decision to a person when ADRIAN may not act alone, and remember what it was."""
+    if ruling.action not in (Action.REFUND, Action.REPLACE, Action.REFUSE):
+        return ruling
+    if stopped:
+        why = "automatic actions are stopped"
+    elif level < Level.LIMITED:
+        why = f"a person decides at level {int(level)}"
+    elif (
+        level == Level.LIMITED
+        and ruling.action is not Action.REFUSE
+        and order.amount_paise > company.autonomy.limited_rupees * 100
+    ):
+        why = "above the limit at level 2"
+    else:
+        return ruling
+    return Ruling(
+        action=Action.ESCALATE, policy_id=ruling.policy_id, reasons=(why,), held=ruling.action
+    )
 
 
 def _check_payout(
@@ -134,9 +173,6 @@ def _check_payout(
         return _escalate("plan does not match what the customer asked for")
     if plan.action is Action.REPLACE and not order.in_stock:
         return _escalate("replacement is out of stock")
-    if not company.automatic_actions:
-        return _escalate("automatic actions are switched off")
-
     return Ruling(
         action=plan.action,
         amount_paise=order.amount_paise,

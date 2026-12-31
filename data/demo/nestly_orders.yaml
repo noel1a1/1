@@ -1,0 +1,5 @@
+# DEMO DATA. Invented customers, products and orders. Dates are days before today.
+orders:
+  - {order_id: NS-2001, customer_id: N-01, product: table lamp, amount_rupees: 990, delivered_days_ago: 2, in_stock: true}
+  - {order_id: NS-2002, customer_id: N-01, product: dinner plate, amount_rupees: 450, delivered_days_ago: 5, in_stock: true}
+  - {order_id: NS-2003, customer_id: N-02, product: glass water bottle, amount_rupees: 700, delivered_days_ago: 1, in_stock: true}

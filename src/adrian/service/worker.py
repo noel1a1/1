@@ -1,0 +1,100 @@
+"""Background worker: takes queued messages one at a time and lets ADRIAN handle them.
+
+Workers keep nothing between jobs, so you can start as many as the computer can hold.
+"""
+
+import logging
+import socket
+import threading
+import time
+import uuid
+
+from adrian.agent.graph import Adrian
+from adrian.domain.models import ClaimInput
+from adrian.service.privacy import remove_old
+from adrian.storage.jobs import LEASE, Job, Jobs
+
+log = logging.getLogger("adrian.worker")
+SORRY = (
+    "Something went wrong on our side, so a person will review your claim. "
+    "You don't need to send it again."
+)
+
+
+class Worker:
+    def __init__(self, jobs: Jobs, companies: dict[str, Adrian], beat: float = LEASE / 3):
+        self.name = f"{socket.gethostname()}-{uuid.uuid4().hex[:6]}"
+        self._jobs, self._companies, self._beat = jobs, companies, beat
+
+    def run_once(self) -> bool:
+        """Handle one job if there is one."""
+        job = self._jobs.take(self.name)
+        if job is None:
+            return False
+        stop = threading.Event()
+        beat = threading.Thread(target=self._keep_lease, args=(job, stop), daemon=True)
+        beat.start()
+        started = time.perf_counter()
+        try:
+            self._handle(job)
+            log.info("done case=%s seconds=%.1f", job.case_id, time.perf_counter() - started)
+        except Exception as error:
+            log.warning("failed case=%s error=%s", job.case_id, type(error).__name__)
+            if self._jobs.failed(job, type(error).__name__):
+                self._give_to_person(job, type(error).__name__)
+        finally:
+            stop.set()
+            beat.join()
+        return True
+
+    def _keep_lease(self, job: Job, stop: threading.Event) -> None:
+        while not stop.wait(self._beat):
+            try:
+                if not self._jobs.renew(job):
+                    return
+            except Exception as error:
+                log.warning("lease not renewed: %s", type(error).__name__)
+
+    def _handle(self, job: Job) -> None:
+        adrian = self._companies[job.tenant_id]
+        claim = ClaimInput(
+            customer_id=job.customer_id,
+            order_id=job.order_id,
+            case_id=job.case_id,
+            text=job.text,
+            **job.files,
+        )
+        result = adrian.handle(claim, run=job.job_id)
+        store = adrian.p.store
+        if result.transcript:
+            store.set_message_text(job.job_id, result.transcript)
+        store.add_message(job.case_id, "adrian", result.reply, message_id=f"{job.job_id}-reply")
+        if self._jobs.done(job):
+            adrian.forget(job.job_id)
+
+    def _give_to_person(self, job: Job, error: str) -> None:
+        store = self._companies[job.tenant_id].p.store
+        store.write_audit(job.case_id, "job_failed", {"error": error, "attempts": job.attempts})
+        case = store.case(job.case_id)
+        if case["status"] != "closed":
+            if not case["complaint"]:
+                store.save_case(
+                    **{k: v for k, v in case.items() if k != "tenant_id"} | {"complaint": job.text}
+                )
+            store.move_case(job.case_id, case["status"], "with_person")
+        store.add_message(job.case_id, "adrian", SORRY, message_id=f"{job.job_id}-reply")
+        self._companies[job.tenant_id].forget(job.job_id)
+
+    def run_forever(self, stop: threading.Event, idle: float = 0.5) -> None:
+        cleaned = 0.0
+        while not stop.is_set():
+            try:
+                if time.time() - cleaned > 3600:
+                    for adrian in self._companies.values():
+                        remove_old(adrian.p.store, adrian.p.company.privacy.keep_days)
+                    cleaned = time.time()
+                if not self.run_once():
+                    stop.wait(idle)
+            except Exception:
+                log.exception("the worker could not reach the queue")
+                stop.wait(5)

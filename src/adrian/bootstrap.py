@@ -4,6 +4,10 @@ import logging
 import os
 from datetime import date
 
+import sqlalchemy as sa
+import yaml
+from fastapi import FastAPI
+
 os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 
 from adrian.agent.graph import Adrian, Parts  # noqa: E402
@@ -22,9 +26,19 @@ from adrian.models.risk import XgbRisk  # noqa: E402
 from adrian.models.speech import WhisperSpeech  # noqa: E402
 from adrian.models.two_opinions import LlamaOpinion, NoClassifier, TwoOpinions  # noqa: E402
 from adrian.models.vision import ClipPhotoModel  # noqa: E402
-from adrian.settings import Company, data_dir, load_company, models_dir  # noqa: E402
-from adrian.storage.progress import open_progress  # noqa: E402
-from adrian.storage.store import Store  # noqa: E402
+from adrian.service.api import create_api  # noqa: E402
+from adrian.service.office import Office  # noqa: E402
+from adrian.settings import (  # noqa: E402
+    ROOT,
+    Company,
+    data_dir,
+    database_url,
+    load_companies,
+    models_dir,
+)
+from adrian.storage.accounts import Accounts  # noqa: E402
+from adrian.storage.progress import open_progress, open_shared_progress  # noqa: E402
+from adrian.storage.tables import connect  # noqa: E402
 
 log = logging.getLogger("adrian")
 SENTIMENT_MODEL = "sentiment/seed-0"
@@ -55,37 +69,76 @@ def sentiment_model() -> SentimentModel:
         return NoSentiment()
 
 
-def build(database_url: str | None = None) -> Adrian:
-    company = load_company()
-    embedder = Embedder()
-    policies = PolicySearch(company.thresholds.policy_min_score, embedder)
-    llama = AgentPlanner(
-        company, lambda words, order: policies.search(ClaimType.OTHER, words, order), date.today
+def open_offices(engine: sa.Engine) -> dict[str, Office]:
+    """Every company, without loading any model."""
+    return {
+        name: Office.open(company, engine, DemoStore(name, company.shop.orders))
+        for name, company in load_companies().items()
+    }
+
+
+def add_demo_users(accounts: Accounts) -> list[dict]:
+    """The invented people of the demo. Set ADRIAN_DEMO=0 to leave them out."""
+    if os.environ.get("ADRIAN_DEMO", "1") == "0":
+        return []
+    demo = yaml.safe_load((ROOT / "data" / "demo" / "users.yaml").read_text(encoding="utf-8"))
+    for user in demo["users"]:
+        accounts.add(password=demo["password"], **user)
+    return [
+        {"company": u["tenant_id"], "name": u["name"], "role": u["role"]}
+        | {"password": demo["password"]}
+        for u in demo["users"]
+    ]
+
+
+def open_api() -> FastAPI:
+    engine = connect(database_url())
+    accounts = Accounts(engine)
+    return create_api(open_offices(engine), accounts, demo_accounts=add_demo_users(accounts))
+
+
+def build_all(offices: dict[str, Office]) -> dict[str, Adrian]:
+    """ADRIAN for each company. The heavy models are loaded once and shared."""
+    url, first = database_url(), next(iter(offices.values())).company
+    progress = (
+        open_progress(data_dir() / "progress.db")
+        if url.startswith("sqlite")
+        else open_shared_progress(url)
     )
-    try:
-        llama.warm_up()
-    except Exception as error:  # ADRIAN still runs; messy claims go to a person
-        log.warning("Llama is not ready: %s", type(error).__name__)
-    shop = DemoStore(company.tenant_id)
-    vision = ClipPhotoModel(company.thresholds, shop.catalogue_photos())
-    adrian = Adrian(
-        Parts(
-            company=company,
-            store=Store(database_url or f"sqlite:///{data_dir() / 'adrian.db'}", company.tenant_id),
-            shop=shop,
-            speech=WhisperSpeech(),
-            classifier=claim_classifier(company),
-            vision=vision,
-            policies=policies,
-            planner=HybridPlanner(company, llama, LearnedPlanner(company, embedder)),
-            sentiment=sentiment_model(),
-            copies=PhotoCopyFinder(vision.vector, company.thresholds),
-            bills=RapidBillReader(),
-            risk=XgbRisk(),
-            progress=open_progress(data_dir() / "progress.db"),
+    photos = {k: v for o in offices.values() for k, v in o.shop.catalogue_photos().items()}
+    embedder, vision = Embedder(), ClipPhotoModel(first.thresholds, photos)
+    speech, bills, risk = WhisperSpeech(), RapidBillReader(), XgbRisk()
+    classifier, sentiment = claim_classifier(first), sentiment_model()
+
+    def one(office: Office) -> Adrian:
+        company = office.company
+        policies = PolicySearch(company.thresholds.policy_min_score, embedder)
+        llama = AgentPlanner(
+            company,
+            lambda words, order: policies.search(ClaimType.OTHER, words, order),
+            date.today,
         )
-    )
-    finished = adrian.finish_interrupted()
-    if finished:
-        log.warning("Finished %d claims that a stop had cut short", len(finished))
-    return adrian
+        return Adrian(
+            Parts(
+                company=company,
+                store=office.store,
+                shop=office.shop,
+                control=office.control,
+                speech=speech,
+                classifier=classifier,
+                vision=vision,
+                policies=policies,
+                planner=HybridPlanner(company, llama, LearnedPlanner(company, embedder)),
+                sentiment=sentiment,
+                copies=PhotoCopyFinder(vision.vector, company.thresholds),
+                bills=bills,
+                risk=risk,
+                progress=progress,
+            )
+        )
+
+    try:
+        AgentPlanner(first, None, date.today).warm_up()
+    except Exception as error:  # the first messy claim will wait longer or go to a person
+        log.warning("Llama did not start, is Ollama running? %s", type(error).__name__)
+    return {name: one(office) for name, office in offices.items()}

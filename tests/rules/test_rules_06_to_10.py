@@ -7,6 +7,7 @@ from adrian.domain.models import Action, ClaimInput, Flag
 from adrian.privacy.redact import redact
 from adrian.rules.screening import screen
 from adrian.storage.store import Store
+from adrian.storage.tables import meta
 from tests.conftest import make_photo
 
 
@@ -144,11 +145,8 @@ def test_rule_10_ordinary_numbers_survive(world):
 def test_rule_10_nothing_secret_is_stored_or_sent_to_the_llm(world):
     secret = "9876543210"
     result = world.send(f"My mug arrived broken, refund, call {secret}")
-    raw = world.store.engine.raw_connection()
-    try:
-        dump = "\n".join(raw.driver_connection.iterdump())
-    finally:
-        raw.close()
+    with world.store.engine.connect() as db:
+        dump = "".join(str(db.execute(t.select()).all()) for t in meta.sorted_tables)
     assert secret not in dump and secret not in result.evidence.text
 
 

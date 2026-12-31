@@ -42,3 +42,23 @@ llm:
   model: llama3.2:3b
   timeout_seconds: 60
   attempts: 2
+
+# How far ADRIAN may act alone, by claim type: 0 shadow, 1 assist, 2 limited, 3 full.
+autonomy:
+  start: {damaged: 3}          # DEMO SETTING, not earned. Types not named start at 0
+  limited_rupees: 1000         # the automatic limit at level 2
+  min_reviewed: 30             # reviews needed before a manager may move up a level
+  max_wrong_rate: 0.10         # highest wrong rate the reviews may still allow
+  drop_wrong_rate: 0.05        # drops a level when the wrong rate is surely above this
+  window: 50                   # newest reviews counted
+  check_share: 0.10            # share of automatic decisions a person checks afterwards
+
+people:
+  reviewer_limit_rupees: 10000 # above this, only a manager may approve a payout
+
+privacy:
+  notice_version: "2027-01"
+  keep_days: 180               # closed cases are then emptied of customer words and photos
+
+shop:
+  orders: demokart_orders.yaml # in data/demo

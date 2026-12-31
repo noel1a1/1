@@ -5,7 +5,7 @@ from datetime import UTC, datetime, timedelta
 import pytest
 
 from adrian import bootstrap
-from adrian.agent.queue import queue_order
+from adrian.agent.queue import queue_order, waiting
 from adrian.storage.store import Store
 
 NOW = datetime(2027, 1, 2, tzinfo=UTC)
@@ -50,13 +50,13 @@ def test_claims_are_queued_with_a_reason(world):
     upset = world.send(f"mug broken, {ESCALATE}", order_id="DK-1002").case_id
     world.sentiment.result = 0.0
     shock = world.send("it gave me a shock", customer_id="C-02", order_id="DK-1005").case_id
-    waiting = [(c["case_id"], c["why"]) for c in world.app().waiting()]
-    assert waiting == [(shock, "safety"), (upset, "upset customer"), (calm, "in turn")]
+    seen = [(c["case_id"], c["why"]) for c in waiting(world.store, world.company)]
+    assert seen == [(shock, "safety"), (upset, "upset customer"), (calm, "in turn")]
 
 
 def test_resolved_claims_are_not_queued(world):
     world.send()
-    assert world.app().waiting() == []
+    assert waiting(world.store, world.company) == []
 
 
 @pytest.mark.parametrize("broken", ["sentiment", "queue"])
@@ -69,7 +69,7 @@ def test_a_failure_never_drops_a_claim_from_the_queue(world, monkeypatch, broken
     else:
         monkeypatch.setattr(world.store, "put_in_queue", fail)
     case_id = world.send(f"mug broken, {ESCALATE}").case_id
-    assert [c["case_id"] for c in world.app().waiting()] == [case_id]
+    assert [c["case_id"] for c in waiting(world.store, world.company)] == [case_id]
 
 
 def test_rule_08_another_company_sees_none_of_the_queue(world, tmp_path):

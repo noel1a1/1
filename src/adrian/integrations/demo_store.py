@@ -1,7 +1,6 @@
 """The fictional store. Refunds and replacements are simulated; no money moves."""
 
 from datetime import date, timedelta
-from pathlib import Path
 
 import yaml
 from PIL import Image
@@ -13,8 +12,10 @@ from adrian.settings import ROOT
 class DemoStore:
     simulated = True
 
-    def __init__(self, tenant_id: str, path: Path | None = None, today: date | None = None):
-        path = path or ROOT / "data" / "demo" / "orders.yaml"
+    def __init__(
+        self, tenant_id: str, orders: str = "demokart_orders.yaml", today: date | None = None
+    ):
+        path = ROOT / "data" / "demo" / orders
         today = today or date.today()
         self._orders: dict[str, Order] = {}
         for row in yaml.safe_load(path.read_text(encoding="utf-8"))["orders"]:

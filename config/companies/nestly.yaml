@@ -1,0 +1,64 @@
+# DEMO DATA. Nestly is a second fictional retailer, new to ADRIAN: every claim type starts in shadow.
+tenant_id: nestly
+company_name: Nestly              # fictional
+automatic_actions: true        # false sends every payout to a person
+
+payouts:
+  auto_limit_rupees: 1000      # above this, a person decides
+  claim_types: [damaged]       # every other type is prepared here, then decided by a person
+  categories: [general, personal_care]  # food, plants and furniture are decided by a person
+
+windows:
+  damaged_days: 7              # days after delivery to report damage (policy DMG-1)
+  damaged_days_perishable: 2   # policy DMG-5
+  damaged_days_earlier: 10     # the older wording of DMG-1
+  earlier_until: 2026-09-30    # which applies to deliveries up to this day
+
+# Each was set as its comment says. Those without a comment were set by judgement.
+thresholds:
+  claim_type_confidence: 0.60
+  damage_score: 0.80           # passes 0.4% of undamaged photos; never tried on real damage
+  item_match_score: 0.8216     # chosen on validation: docs/PHASE_3.md
+  photo_min_side_px: 300
+  photo_min_sharpness: 15.0
+  photo_copy_shortlist: 10     # earlier photos compared in detail
+  photo_copy_score: 0.90       # PROVISIONAL: needs honest phone photos, see docs/PHASE_3.md
+  risk_score: 0.186            # at most 3% of honest INVENTED claims: docs/PHASE_3.md
+  speech_min_logprob: -0.8
+  policy_min_score: 0.50       # by meaning; covered and uncovered questions overlap here
+
+conversation:
+  max_questions: 2             # after this many questions, a person takes over
+
+queue:                         # the order in which people see claims; never what is owed
+  overdue_hours: 24            # half of the 48 hours allowed to acknowledge
+  upset_score: 0.65            # chosen on DynaSent dev data: docs/PHASE_2.md
+
+service:                       # Consumer Protection (E-Commerce) Rules, 2020, rule 4(5)
+  acknowledge_hours: 48
+  resolve_days: 30
+
+llm:
+  model: llama3.2:3b
+  timeout_seconds: 60
+  attempts: 2
+
+# How far ADRIAN may act alone, by claim type: 0 shadow, 1 assist, 2 limited, 3 full.
+autonomy:
+  start: {}
+  limited_rupees: 500          # the automatic limit at level 2
+  min_reviewed: 30             # reviews needed before a manager may move up a level
+  max_wrong_rate: 0.10         # highest wrong rate the reviews may still allow
+  drop_wrong_rate: 0.05        # drops a level when the wrong rate is surely above this
+  window: 50                   # newest reviews counted
+  check_share: 0.10            # share of automatic decisions a person checks afterwards
+
+people:
+  reviewer_limit_rupees: 10000 # above this, only a manager may approve a payout
+
+privacy:
+  notice_version: "2027-01"
+  keep_days: 180               # closed cases are then emptied of customer words and photos
+
+shop:
+  orders: nestly_orders.yaml # in data/demo

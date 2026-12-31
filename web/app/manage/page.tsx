@@ -1,0 +1,80 @@
+"use client";
+import { useCallback, useState } from "react";
+import { Problem, Shell, api, percent, plain, rupees, useMe, usePolling, when } from "../lib";
+
+type Level = { claim_type: string; level: number; reviewed: number; wrong: number; wrong_range: [number, number]; why_not_up: string | null; changed_at: string; changed_by: string; can_pay: boolean };
+type Rules = Record<"auto_limit_rupees" | "damaged_days" | "damage_score" | "item_match_score" | "risk_score" | "max_questions", number>;
+type Overview = { stopped: boolean; levels: Level[]; cases: Record<string, number>; rules: Rules };
+type Result = { claims: number; before: Record<string, number>; after: Record<string, number>; automatic_paise: { before: number; after: number }; moved: { case_id: string; before: string; after: string; why: string }[] };
+const LEVELS = ["Shadow: decides in private", "Assist: proposes, a person approves", "Limited: small payouts alone", "Full: payouts up to the limit alone"];
+const RULE: Record<keyof Rules, [string, string]> = {
+  auto_limit_rupees: ["Automatic limit in rupees", "1"], damaged_days: ["Days to report damage", "1"], damage_score: ["Damage score needed", "0.01"],
+  item_match_score: ["Item match needed", "0.0001"], risk_score: ["Risk score that needs a person", "0.001"], max_questions: ["Questions before a person", "1"],
+};
+const STATE: Record<string, string> = { waiting_for_customer: "waiting for the customer", with_person: "waiting for a person", closed: "closed", deciding: "being decided" };
+
+export default function Manage() {
+  const { me } = useMe(["manager"]);
+  const [o, setO] = useState<Overview | null>(null);
+  const [problem, setProblem] = useState("");
+  const load = useCallback(() => { if (me) api<Overview>("manager").then(setO).catch((e) => setProblem(e.message)); }, [me]);
+  usePolling(load, 10000);
+  const put = (path: string, body: unknown) => { setProblem(""); api(`manager/${path}`, "PUT", body).catch((e) => setProblem(e.message)).finally(load); };
+  if (!me || !o) return <p className="loading">{problem || "Loading…"}</p>;
+  return (
+    <Shell me={me}>
+      <section className={`switch ${o.stopped ? "stopped" : ""}`}>
+        <div><h1>{o.stopped ? "Automatic actions are stopped" : "Automatic actions are on"}</h1>
+          <p>{o.stopped ? "Every payout goes to a person. ADRIAN still answers and collects evidence." : "Stopping sends every payout to a person at once, including claims being read now."}</p></div>
+        <button className={o.stopped ? "" : "danger"} onClick={() => put("stop", { stopped: !o.stopped })}>{o.stopped ? "Start again" : "Stop all payouts"}</button>
+      </section>
+      <Problem text={problem} />
+      <p className="counts">{Object.entries(o.cases).map(([k, n]) => <span key={k}><b>{n}</b> {STATE[k] ?? plain(k)}</span>)}{!Object.keys(o.cases).length && "No cases yet."}</p>
+
+      <h2>How far ADRIAN may act alone</h2>
+      <p className="hint">A level goes up only after enough reviewed cases with a low wrong rate, and only when you approve. It drops by itself when people disagree too often.</p>
+      <div className="cards">{o.levels.map((l) => (
+        <article key={l.claim_type}>
+          <h3>{l.claim_type}</h3>
+          <div className="steps" role="img" aria-label={`Level ${l.level} of 3`}>{[0, 1, 2, 3].map((n) => <i key={n} className={n <= l.level ? "on" : ""} />)}</div>
+          <p><b>Level {l.level}</b> {LEVELS[l.level]}</p>
+          <p className="hint">{l.reviewed ? `${l.wrong} wrong of ${l.reviewed} reviewed. The true wrong rate is probably ${percent(l.wrong_range[0])} to ${percent(l.wrong_range[1])}.` : "No proposals reviewed since the last change."}
+            {!l.can_pay && " Company rules send every payout of this type to a person, whatever the level."}
+            {l.changed_at && ` Changed ${when(l.changed_at)} by ${l.changed_by}.`}</p>
+          <div className="row"><button disabled={!!l.why_not_up} onClick={() => put("level", { claim_type: l.claim_type, direction: "up" })}>Move up</button>
+            <button className="quiet" disabled={l.level === 0} onClick={() => put("level", { claim_type: l.claim_type, direction: "down" })}>Move down</button></div>
+          {l.why_not_up && l.level < 3 && <small>Not yet: {l.why_not_up}.</small>}
+        </article>))}</div>
+      <Simulator rules={o.rules} />
+    </Shell>
+  );
+}
+
+function Simulator({ rules }: { rules: Rules }) {
+  const [trial, setTrial] = useState<Partial<Record<keyof Rules, string>>>({});
+  const [result, setResult] = useState<Result | null>(null);
+  const [problem, setProblem] = useState("");
+  const names = Object.keys(RULE) as (keyof Rules)[];
+  const run = () => {
+    const changes = Object.fromEntries(Object.entries(trial).filter(([, v]) => v !== "").map(([k, v]) => [k, Number(v)]));
+    setProblem(""); api<Result>("manager/simulate", "POST", changes).then(setResult).catch((e) => { setResult(null); setProblem(e.message); });
+  };
+  const actions = result ? [...new Set([...Object.keys(result.before), ...Object.keys(result.after)])].sort() : [];
+  return (
+    <section>
+      <h2>Try different rules on past claims</h2>
+      <p className="hint">This replays recorded claims through the real rule checker. Nothing is changed, sent or paid. It cannot know what customers would have answered to a different question.</p>
+      <form className="rules" onSubmit={(e) => { e.preventDefault(); run(); }}>
+        {names.map((n) => <label key={n}>{RULE[n][0]}<input type="number" step={RULE[n][1]} min={0} placeholder={`now ${rules[n]}`} value={trial[n] ?? ""} onChange={(e) => setTrial({ ...trial, [n]: e.target.value })} /></label>)}
+        <button>Try these rules</button>
+      </form>
+      <Problem text={problem} />
+      {result && (result.claims === 0 ? <p>There are no recorded claims to replay yet.</p> : <>
+        <div className="wide"><table><thead><tr><th>Outcome</th><th>Now</th><th>With these rules</th></tr></thead><tbody>
+          {actions.map((a) => <tr key={a}><td>{a}</td><td>{result.before[a] ?? 0}</td><td>{result.after[a] ?? 0}</td></tr>)}
+          <tr><td>paid automatically</td><td>{rupees(result.automatic_paise.before)}</td><td>{rupees(result.automatic_paise.after)}</td></tr></tbody></table></div>
+        <p>{result.moved.length} of {result.claims} claims would end differently.</p>
+        <ul>{result.moved.map((m) => <li key={m.case_id}>{m.case_id}: {m.before} becomes {m.after} ({m.why})</li>)}</ul></>)}
+    </section>
+  );
+}

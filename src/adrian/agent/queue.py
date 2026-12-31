@@ -4,9 +4,11 @@ Safety comes first, then legal, then claims that have waited too long, then upse
 Waiting time outranks sentiment so that a calm customer is not left behind.
 """
 
-from datetime import datetime, timedelta
+from datetime import UTC, datetime, timedelta
 
 from adrian.domain.models import Flag
+from adrian.settings import Company
+from adrian.storage.store import Store
 
 
 def queue_order(case: dict, now: datetime, overdue_hours: float, upset: float) -> tuple:
@@ -26,3 +28,14 @@ def queue_order(case: dict, now: datetime, overdue_hours: float, upset: float) -
 
 
 REASONS = ("safety", "legal", "waiting too long", "upset customer", "in turn")
+
+
+def waiting(store: Store, company: Company, at: datetime | None = None) -> list[dict]:
+    """Claims that need a person, most urgent first, each with the reason for its place."""
+    at, rules = at or datetime.now(UTC), company.queue
+    keyed = [
+        (queue_order(c, at, rules.overdue_hours, rules.upset_score), c)
+        for c in store.waiting_cases()
+    ]
+    keyed.sort(key=lambda pair: pair[0])
+    return [{**case, "why": REASONS[key[0]]} for key, case in keyed]

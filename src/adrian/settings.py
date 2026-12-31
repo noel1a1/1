@@ -7,7 +7,7 @@ from pathlib import Path
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
 
-from adrian.domain.models import Category
+from adrian.domain.models import Category, ClaimType, Level
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -56,6 +56,29 @@ class Service(Strict):
     resolve_days: int
 
 
+class Autonomy(Strict):
+    start: dict[ClaimType, Level]
+    limited_rupees: int = Field(ge=0)
+    min_reviewed: int = Field(gt=0)
+    max_wrong_rate: float = Field(gt=0, lt=1)
+    drop_wrong_rate: float = Field(gt=0, lt=1)
+    window: int = Field(gt=0)
+    check_share: float = Field(ge=0, le=1)
+
+
+class People(Strict):
+    reviewer_limit_rupees: int = Field(ge=0)
+
+
+class Privacy(Strict):
+    notice_version: str
+    keep_days: int = Field(gt=0)
+
+
+class Shop(Strict):
+    orders: str
+
+
 class LLM(Strict):
     model: str
     timeout_seconds: float = Field(gt=0)
@@ -73,11 +96,30 @@ class Company(Strict):
     queue: Queue
     service: Service
     llm: LLM
+    autonomy: Autonomy
+    people: People
+    privacy: Privacy
+    shop: Shop
 
 
-def load_company(path: Path | None = None) -> Company:
-    path = path or ROOT / "config" / "company.yaml"
-    return Company.model_validate(yaml.safe_load(path.read_text(encoding="utf-8")))
+COMPANIES = ROOT / "config" / "companies"
+
+
+def load_company(tenant_id: str = "demokart") -> Company:
+    text = (COMPANIES / f"{tenant_id}.yaml").read_text(encoding="utf-8")
+    company = Company.model_validate(yaml.safe_load(text))
+    if company.tenant_id != tenant_id:
+        raise ValueError(f"{tenant_id}.yaml is for {company.tenant_id}")
+    return company
+
+
+def load_companies() -> dict[str, Company]:
+    return {p.stem: load_company(p.stem) for p in sorted(COMPANIES.glob("*.yaml"))}
+
+
+def database_url() -> str:
+    """PostgreSQL when ADRIAN_DATABASE_URL is set, otherwise one file on this computer."""
+    return os.environ.get("ADRIAN_DATABASE_URL") or f"sqlite:///{data_dir() / 'adrian5.db'}"
 
 
 def data_dir() -> Path:
