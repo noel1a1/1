@@ -43,6 +43,7 @@ class ClipPhotoModel:
     def __init__(self, thresholds: Thresholds, catalogue: dict[str, Image.Image]):
         self._t = thresholds
         self._matcher = ItemMatcher()
+        self._sides: dict[str, torch.Tensor] = {}
         self._model, _, self._prepare = open_clip.create_model_and_transforms(
             "ViT-B-32", pretrained="laion2b_s34b_b79k"
         )
@@ -60,6 +61,21 @@ class ClipPhotoModel:
         image = self._model.encode_image(self._prepare(photo).unsqueeze(0))[0]
         return (image / image.norm()).numpy()
 
+    def _damage_sides(self, product: str) -> torch.Tensor:
+        """The meaning of "damaged" and "intact" for this product, worked out once."""
+        if product not in self._sides:
+            sides = [
+                self._text([p.format(product) for p in side]).mean(0) for side in (DAMAGED, INTACT)
+            ]
+            self._sides[product] = torch.stack([side / side.norm() for side in sides])
+        return self._sides[product]
+
+    @torch.inference_mode()
+    def damage(self, vector: np.ndarray, product: str) -> float:
+        """How much closer the photo is to "a broken mug" than to "an intact mug", 0 to 1."""
+        fit = torch.from_numpy(vector) @ self._damage_sides(product).T
+        return (self._model.logit_scale.exp() * fit).softmax(-1)[0].item()
+
     def check(self, photo: Image.Image, product: str) -> PhotoCheck:
         """Fails when the shop has no catalogue photo, which sends the claim to a person."""
         expected = self._catalogue[product]
@@ -67,16 +83,9 @@ class ClipPhotoModel:
             min(photo.size) >= self._t.photo_min_side_px
             and sharpness(photo) >= self._t.photo_min_sharpness
         )
-        with torch.inference_mode():
-            vector = self.vector(photo)
-            image = torch.from_numpy(vector).unsqueeze(0)
-            scale = self._model.logit_scale.exp()
-
-            groups = [
-                self._text([p.format(product) for p in side]).mean(0) for side in (DAMAGED, INTACT)
-            ]
-            sides = torch.stack([g / g.norm() for g in groups])
-            damage = (scale * image @ sides.T).softmax(-1)[0, 0].item()
-
-        match = float(self._matcher.score(vector, expected)[0])
-        return PhotoCheck(usable=usable, damage_score=damage, item_match_score=match)
+        vector = self.vector(photo)
+        return PhotoCheck(
+            usable=usable,
+            damage_score=self.damage(vector, product),
+            item_match_score=float(self._matcher.score(vector, expected)[0]),
+        )

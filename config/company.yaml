@@ -10,10 +10,10 @@ payouts:
 windows:
   damaged_days: 7              # days after delivery to report damage
 
-# PROVISIONAL: set by judgement, not yet tuned. Phase 2 and 3 choose these on validation data.
+# Each was set as its comment says. Those without a comment were set by judgement.
 thresholds:
   claim_type_confidence: 0.60
-  damage_score: 0.80
+  damage_score: 0.80           # passes 0.4% of undamaged photos; never tried on real damage
   item_match_score: 0.8216     # chosen on validation: docs/PHASE_3.md
   photo_min_side_px: 300
   photo_min_sharpness: 15.0
