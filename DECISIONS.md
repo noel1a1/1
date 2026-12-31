@@ -26,3 +26,4 @@
 | 22 | Sentiment runs after the decision and only orders the queue for people | Rule 5. It cannot reach the checker even by mistake | Adding it to the evidence and asking the checker to ignore it |
 | 23 | A long wait outranks an upset customer | Otherwise calm customers could wait forever behind angry ones | Sorting by sentiment alone |
 | 24 | Sentiment is trained on 24,000 of DynaSent's 93,553 sentences, one pass, one seed | The full set would take hours on this CPU | Full set; three seeds |
+| 25 | Perceptual hash and CLIP similarity are not used to find edited photo copies | At 1% false flags they caught 31% and 17% of copies on validation, and almost no crops | Shipping the hash as a partial fix |

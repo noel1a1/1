@@ -1,6 +1,6 @@
 # Phase 2: Text and speech models
 
-Status: **built 31 December 2026, waiting for the owner's approval.** Scope: Indian English and other English.
+Status: **approved 31 December 2026.** Scope: Indian English and other English.
 
 ## Goal
 

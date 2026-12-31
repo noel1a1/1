@@ -23,7 +23,7 @@ No public dataset we found contains real customer claims labelled damaged, wrong
 
 [Kaputt](https://huggingface.co/datasets/amazon/kaputt) is the best match for damage: over 230,000 Amazon logistics images, more than 29,000 with defects.
 
-- Terms: CC BY-NC-ND 4.0 plus extra terms, for education and computer vision research only. We have not read the full licence file, which is behind the access form.
+- Terms: CC BY-NC-ND 4.0 plus extra terms, for education and computer vision research only. The full licence was read in Phase 3 and Kaputt is not recommended: see `PHASE_3.md`.
 - The owner must read and accept the terms personally, giving name and institution.
 - Until the terms are read, assume that neither the images nor a model trained on them can be published or used in the hosted demo.
 - Start with the 526 MB sample. The full set is about 328 GB; cropped query images alone are 32 GB.
