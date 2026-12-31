@@ -11,6 +11,7 @@ from datetime import date, timedelta
 
 from adrian.agent.planner import LlamaPlanner
 from adrian.domain.models import Action, ClaimType, Evidence, Order, PhotoCheck
+from adrian.knowledge.meaning import Embedder
 from adrian.knowledge.search import PolicySearch
 from adrian.rules.checker import check
 from adrian.settings import load_company
@@ -66,7 +67,7 @@ def run(name: str, planner: LlamaPlanner, search: PolicySearch, company) -> None
             claim_type=kind,
             claim_confidence=sure,
             photo=photo,
-            policies=search.search(kind, text),
+            policies=search.search(kind, text, order),
         )
         start = time.perf_counter()
         try:
@@ -90,7 +91,10 @@ def run(name: str, planner: LlamaPlanner, search: PolicySearch, company) -> None
 
 def main() -> None:
     company = load_company()
-    planner, search = LlamaPlanner(company), PolicySearch(company.thresholds.policy_min_score)
+    planner, search = (
+        LlamaPlanner(company),
+        PolicySearch(company.thresholds.policy_min_score, Embedder()),
+    )
     planner.warm_up()
     for name in sys.argv[1:] or CASES:
         run(name, planner, search, company)

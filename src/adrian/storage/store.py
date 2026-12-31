@@ -282,6 +282,15 @@ class Store:
         return dict(row) if row else None
 
     # Audit
+    def asked(self, case_id: str) -> set[str]:
+        """The questions this case has already put to the customer, from the audit log."""
+        rulings = [
+            row["detail"]["ruling"]
+            for row in self.read_audit(case_id)
+            if row["event"] == "decision"
+        ]
+        return {r["question"] for r in rulings if r["action"] == "ask" and r["question"]}
+
     def write_audit(self, case_id: str, event: str, detail: dict) -> None:
         with self.engine.begin() as db:
             db.execute(

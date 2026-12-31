@@ -27,6 +27,15 @@ class Action(StrEnum):
     ESCALATE = "escalate"
 
 
+class Category(StrEnum):
+    """Goods with their own rules. See the exceptions in config/policies."""
+
+    GENERAL = "general"
+    PERISHABLE = "perishable"
+    FURNITURE = "furniture"
+    PERSONAL_CARE = "personal_care"
+
+
 class Question(StrEnum):
     """Questions are chosen from this list, so an LLM never writes to a customer."""
 
@@ -36,6 +45,10 @@ class Question(StrEnum):
     CLEARER_BILL = "clearer_bill"
     REFUND_OR_REPLACE = "refund_or_replace"
     CONFIRM_SPEECH = "confirm_speech"
+    PHOTO_RECEIVED = "photo_received"
+    SIMPLE_CHECKS = "simple_checks"
+    WHAT_IS_MISSING = "what_is_missing"
+    BILL = "bill"
 
 
 class Flag(StrEnum):
@@ -45,6 +58,8 @@ class Flag(StrEnum):
     INJECTION = "injection"
     REUSED_PHOTO = "reused_photo"
     MODEL_FAILURE = "model_failure"
+    OWN_ACCIDENT = "own_accident"
+    PACKAGING_ONLY = "packaging_only"
 
 
 class Order(Frozen):
@@ -55,6 +70,7 @@ class Order(Frozen):
     amount_paise: int = Field(gt=0)
     delivered_on: date | None
     in_stock: bool
+    category: Category = Category.GENERAL
 
 
 class PolicyHit(Frozen):
@@ -110,7 +126,8 @@ class Evidence(Frozen):
     policies: tuple[PolicyHit, ...] = ()
     flags: frozenset[Flag] = frozenset()
     speech_unclear: bool = False
-    questions_asked: int = 0
+    questions_asked: int = 0  # on this order, across all of its cases
+    asked: frozenset[Question] = frozenset()  # in this case
 
 
 class Plan(Frozen):

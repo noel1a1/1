@@ -5,10 +5,14 @@ automatic_actions: true        # false sends every payout to a person
 
 payouts:
   auto_limit_rupees: 2000      # above this, a person decides
-  claim_types: [damaged]       # Phase 0 pays out on damaged items only
+  claim_types: [damaged]       # every other type is prepared here, then decided by a person
+  categories: [general, personal_care]  # food, plants and furniture are decided by a person
 
 windows:
-  damaged_days: 7              # days after delivery to report damage
+  damaged_days: 7              # days after delivery to report damage (policy DMG-1)
+  damaged_days_perishable: 2   # policy DMG-5
+  damaged_days_earlier: 10     # the older wording of DMG-1
+  earlier_until: 2026-09-30    # which applies to deliveries up to this day
 
 # Each was set as its comment says. Those without a comment were set by judgement.
 thresholds:
@@ -21,7 +25,7 @@ thresholds:
   photo_copy_score: 0.90       # PROVISIONAL: needs honest phone photos, see docs/PHASE_3.md
   risk_score: 0.186            # at most 3% of honest INVENTED claims: docs/PHASE_3.md
   speech_min_logprob: -0.8
-  policy_min_score: 0.05
+  policy_min_score: 0.50       # by meaning; covered and uncovered questions overlap here
 
 conversation:
   max_questions: 2             # after this many questions, a person takes over

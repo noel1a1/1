@@ -30,7 +30,8 @@ def test_products_that_can_be_paid_automatically_have_a_catalogue_photo(company)
     shop = DemoStore(company.tenant_id)
     orders = [o for c in shop.customers() for o in shop.orders_for(c)]
     limit = company.payouts.auto_limit_rupees * 100
-    needed = {o.product for o in orders if o.amount_paise <= limit}
+    payable = company.payouts.categories
+    needed = {o.product for o in orders if o.amount_paise <= limit and o.category in payable}
     assert needed <= shop.catalogue_photos().keys()
 
 

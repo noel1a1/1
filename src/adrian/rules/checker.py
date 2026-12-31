@@ -6,7 +6,7 @@ Scores are tested as "not score >= limit", because a broken NaN score fails ever
 
 from datetime import date
 
-from adrian.domain.models import Action, Evidence, Order, Plan, Question, Ruling
+from adrian.domain.models import Action, Category, Evidence, Order, Plan, Question, Ruling
 from adrian.settings import Company
 
 PAYOUTS = {Action.REFUND, Action.REPLACE}
@@ -16,9 +16,19 @@ def days_since_delivery(order: Order, today: date) -> int | None:
     return None if order.delivered_on is None else (today - order.delivered_on).days
 
 
+def window_days(order: Order, company: Company) -> int:
+    """Days allowed to report damage. The exception wins, then the wording of that time."""
+    w = company.windows
+    if order.category is Category.PERISHABLE:
+        return w.damaged_days_perishable
+    if order.delivered_on and order.delivered_on <= w.earlier_until:
+        return w.damaged_days_earlier
+    return w.damaged_days
+
+
 def outside_window(order: Order, company: Company, today: date) -> bool:
     days = days_since_delivery(order, today)
-    return days is not None and days > company.windows.damaged_days
+    return days is not None and days > window_days(order, company)
 
 
 def _escalate(*reasons: str) -> Ruling:
@@ -81,6 +91,8 @@ def _check_payout(
     t = company.thresholds
     if evidence.claim_type.value not in company.payouts.claim_types:
         return _escalate(f"no automatic payout for {evidence.claim_type.value} claims")
+    if order.category not in company.payouts.categories:
+        return _escalate(f"no automatic payout for {order.category.value} goods")
     days = days_since_delivery(order, today)
     if days is None or days < 0:
         return _escalate("order is not marked delivered")

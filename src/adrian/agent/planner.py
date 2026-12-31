@@ -13,7 +13,7 @@ from langchain_core.messages import AIMessage, BaseMessage, HumanMessage, System
 from langchain_ollama import ChatOllama
 from pydantic import BaseModel, Field
 
-from adrian.domain.models import Action, ClaimType, Evidence, Order, Plan, Question
+from adrian.domain.models import Action, Category, ClaimType, Evidence, Order, Plan, Question
 from adrian.models.base import Planner
 from adrian.rules.checker import outside_window
 from adrian.settings import Company
@@ -29,6 +29,20 @@ def _section(evidence: Evidence, section_id: str) -> str | None:
     return section_id if any(p.section_id == section_id for p in evidence.policies) else None
 
 
+def evidence_needed(evidence: Evidence, order: Order) -> Question | None:
+    """The one thing a person will need to decide this claim, if we have not asked for it yet."""
+    question = None
+    if evidence.claim_type is ClaimType.WRONG and evidence.photo is None:
+        question = Question.PHOTO_RECEIVED
+    elif evidence.claim_type is ClaimType.DEFECTIVE:
+        question = Question.SIMPLE_CHECKS
+    elif evidence.claim_type is ClaimType.MISSING and order.delivered_on:
+        question = Question.WHAT_IS_MISSING
+    elif evidence.claim_type is ClaimType.OVERCHARGED and evidence.bill is None:
+        question = Question.BILL
+    return None if question in evidence.asked else question
+
+
 def plan_by_code(evidence: Evidence, order: Order, company: Company, today: date) -> Plan | None:
     """Return a plan when the next step is obvious, or None when the claim needs judgement."""
     t = company.thresholds
@@ -42,11 +56,15 @@ def plan_by_code(evidence: Evidence, order: Order, company: Company, today: date
     if evidence.claim_confidence < t.claim_type_confidence:
         return None
     if evidence.claim_type is not ClaimType.DAMAGED:
+        question = evidence_needed(evidence, order)
+        if question:
+            return Plan(action=Action.ASK, question=question, reason="gathering evidence")
         return Plan(
             action=Action.ESCALATE, reason=f"{evidence.claim_type.value} claims go to a person"
         )
     if outside_window(order, company, today):
-        section = _section(evidence, "DMG-3") or _section(evidence, "DMG-1")
+        main = "DMG-5" if order.category is Category.PERISHABLE else "DMG-1"
+        section = _section(evidence, main) or _section(evidence, "DMG-3")
         return Plan(action=Action.REFUSE, policy_id=section, reason="reported after the window")
     if evidence.bill and not evidence.bill.matches_order:
         return Plan(action=Action.ASK, question=Question.CLEARER_BILL, reason="bill is unreadable")

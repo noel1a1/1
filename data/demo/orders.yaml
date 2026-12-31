@@ -6,3 +6,5 @@ orders:
   - {order_id: DK-1004, customer_id: C-02, product: smartphone, amount_rupees: 18999, delivered_days_ago: 1, in_stock: true}
   - {order_id: DK-1005, customer_id: C-02, product: table lamp, amount_rupees: 1250, delivered_days_ago: 4, in_stock: false}
   - {order_id: DK-1006, customer_id: C-02, product: dinner plate, amount_rupees: 799, delivered_days_ago: null, in_stock: true}
+  - {order_id: DK-1007, customer_id: C-03, product: box of mangoes, amount_rupees: 640, delivered_days_ago: 1, in_stock: true, category: perishable}
+  - {order_id: DK-1008, customer_id: C-03, product: wooden bookshelf, amount_rupees: 1890, delivered_days_ago: 3, in_stock: true, category: furniture}

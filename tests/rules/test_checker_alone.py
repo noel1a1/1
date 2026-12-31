@@ -7,6 +7,7 @@ import pytest
 from adrian.domain.models import (
     Action,
     BillCheck,
+    Category,
     ClaimType,
     Evidence,
     Flag,
@@ -87,6 +88,8 @@ def test_each_gap_in_the_evidence_stops_a_payout(company, evidence):
         {"delivered_on": TODAY + timedelta(days=1)},
         {"delivered_on": TODAY - timedelta(days=8)},
         {"amount_paise": 200_001},
+        {"category": Category.PERISHABLE},
+        {"category": Category.FURNITURE},
     ],
 )
 def test_each_order_problem_stops_a_payout(company, order):

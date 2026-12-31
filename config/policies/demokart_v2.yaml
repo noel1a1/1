@@ -1,5 +1,5 @@
-# DEMO DATA. Fictional policies written for ADRIAN. DRAFT: the app still uses demokart_v1.yaml,
-# because the rule checker does not enforce the exceptions below yet (docs/PHASE_4.md).
+# DEMO DATA. Fictional policies written for ADRIAN. In use since 1 January 2027.
+# Changing a number here does not change what ADRIAN does: see config/company.yaml.
 #
 # from / until   when a wording applies, judged by the day the item was delivered
 # exception_to   where two sections disagree, the exception wins over the section it names

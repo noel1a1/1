@@ -1,6 +1,8 @@
 """Fakes for every model, so the tests need no network, GPU or downloads."""
 
 import io
+import re
+import zlib
 from datetime import date
 
 import numpy as np
@@ -54,6 +56,24 @@ class FakeSentiment:
         if isinstance(self.result, Exception):
             raise self.result
         return self.result
+
+
+class WordEmbedder:
+    """Stands in for the meaning model: texts that share words get similar numbers."""
+
+    error: Exception | None = None
+
+    def policies(self, texts):
+        table = np.zeros((len(texts), 256), dtype=np.float32)
+        for row, text in zip(table, texts, strict=True):
+            for word in re.findall(r"[a-z]{4,}", text.lower()):
+                row[zlib.crc32(word.encode()) % 256] += 1
+        return table / np.maximum(np.linalg.norm(table, axis=1, keepdims=True), 1)
+
+    def question(self, text):
+        if self.error:
+            raise self.error
+        return self.policies([text])[0]
 
 
 def tiny_vector(photo):
@@ -137,7 +157,7 @@ def world(tmp_path, company):
             self.company = company
             self.speech, self.classifier = FakeSpeech(), FakeClassifier()
             self.vision, self.llm = FakeVision(), FakeLLM()
-            self.sentiment = FakeSentiment()
+            self.sentiment, self.words = FakeSentiment(), WordEmbedder()
             self.bills, self.risk = FakeBills(), FakeRisk()
             self.copies = PhotoCopyFinder(tiny_vector, company.thresholds)
             self.shop = CountingShop(company.tenant_id, today=TODAY)
@@ -152,7 +172,7 @@ def world(tmp_path, company):
                     speech=self.speech,
                     classifier=self.classifier,
                     vision=self.vision,
-                    policies=PolicySearch(self.company.thresholds.policy_min_score),
+                    policies=PolicySearch(self.company.thresholds.policy_min_score, self.words),
                     planner=HybridPlanner(self.company, self.llm),
                     sentiment=self.sentiment,
                     copies=self.copies,

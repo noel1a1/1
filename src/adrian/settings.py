@@ -1,10 +1,13 @@
 """Loads and validates the company rules. A typo in the file stops the app at startup."""
 
 import os
+from datetime import date
 from pathlib import Path
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
+
+from adrian.domain.models import Category
 
 ROOT = Path(__file__).resolve().parents[2]
 
@@ -16,10 +19,14 @@ class Strict(BaseModel):
 class Payouts(Strict):
     auto_limit_rupees: int = Field(ge=0)
     claim_types: tuple[str, ...]
+    categories: tuple[Category, ...]
 
 
 class Windows(Strict):
     damaged_days: int = Field(gt=0)
+    damaged_days_perishable: int = Field(gt=0)
+    damaged_days_earlier: int = Field(gt=0)
+    earlier_until: date  # the last delivery day the earlier window applied to
 
 
 class Thresholds(Strict):

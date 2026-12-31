@@ -3,6 +3,7 @@
 from datetime import date, timedelta
 
 from adrian.domain.models import Action, Order, PolicyHit, Question, Ruling
+from adrian.rules.checker import window_days
 from adrian.settings import Company
 
 INTRO = (
@@ -20,6 +21,18 @@ QUESTIONS = {
         "I couldn't read the total on the bill. Please send a clear, well-lit photo of the "
         "whole bill."
     ),
+    Question.PHOTO_RECEIVED: (
+        "Please add a clear photo of the item you received, with its label if you still have it."
+    ),
+    Question.SIMPLE_CHECKS: (
+        "Please charge the {product} fully if it has a battery, restart it, and try another cable "
+        "or socket. Don't open it. Then tell me what happens."
+    ),
+    Question.WHAT_IS_MISSING: (
+        "Did the parcel not arrive at all, or did it arrive with something missing? If something "
+        "is missing, tell me what, and add a photo of the open box and its label if you can."
+    ),
+    Question.BILL: "Please add a photo of the bill or payment message showing what you paid.",
     Question.DESCRIBE: "Please tell me in a sentence or two what is wrong with the {product}.",
     Question.REFUND_OR_REPLACE: "Would you like a refund or a replacement?",
     Question.CONFIRM_SPEECH: (
@@ -59,7 +72,7 @@ def write_reply(
         body = f"Your replacement {order.product} has been ordered.{note}"
     elif ruling.action is Action.REFUSE:
         body = (
-            f"This was reported more than {company.windows.damaged_days} days after delivery, "
+            f"This was reported more than {window_days(order, company)} days after delivery, "
             "so I can't offer an automatic refund or replacement. "
             "If you'd like a person to review it, type “talk to a person”."
         )

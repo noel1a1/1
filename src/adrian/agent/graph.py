@@ -243,7 +243,10 @@ class Adrian:
         bill = self._read_bill(s, failures)
         risk = self._try(failures, "risk", lambda: self._risk(s["order"], photo, bill), None)
         policies = self._try(
-            failures, "policy search", lambda: self.p.policies.search(claim_type, text), ()
+            failures,
+            "policy search",
+            lambda: self.p.policies.search(claim_type, text, s["order"]),
+            (),
         )
         asked, with_person = self.p.store.order_history(s["order"].order_id)
 
@@ -266,6 +269,7 @@ class Adrian:
             flags=frozenset(flags),
             speech_unclear=s["speech_unclear"],
             questions_asked=asked,
+            asked=frozenset(self.p.store.asked(s["case_id"])),
         )
         return {"evidence": evidence, "photo_hash": photo_hash, "failures": failures}
 

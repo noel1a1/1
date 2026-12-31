@@ -28,8 +28,43 @@ def test_undelivered_order_goes_to_a_person(world):
 
 
 def test_other_claim_types_go_to_a_person(world):
-    world.classifier.result = (ClaimType.DEFECTIVE, 0.9)
+    world.classifier.result = (ClaimType.OTHER, 0.9)
     assert world.send().action is Action.ESCALATE
+
+
+@pytest.mark.parametrize(
+    ("kind", "question", "answer"),
+    [
+        (ClaimType.WRONG, Question.PHOTO_RECEIVED, {"text": "", "photo": make_photo(3)}),
+        (ClaimType.DEFECTIVE, Question.SIMPLE_CHECKS, {"text": "I tried all that, still dead"}),
+        (ClaimType.MISSING, Question.WHAT_IS_MISSING, {"text": "The parcel never arrived"}),
+        (ClaimType.OVERCHARGED, Question.BILL, {"text": "", "bill": make_photo(4)}),
+    ],
+)
+def test_other_types_get_one_question_then_a_person(world, kind, question, answer):
+    world.classifier.result = (kind, 0.9)
+    first = world.send("Something is not right with it", photo=None)
+    assert first.ruling.question is question
+    second = world.send(case_id=first.case_id, **{"photo": None} | answer)
+    assert second.action is Action.ESCALATE and world.shop.calls == []
+
+
+def test_the_same_question_is_not_repeated(world):
+    world.classifier.result = (ClaimType.WRONG, 0.9)
+    first = world.send("This is not what I ordered", photo=None)
+    second = world.send("I have no camera", photo=None, case_id=first.case_id)
+    assert second.action is Action.ESCALATE
+
+
+def test_evidence_already_given_is_not_asked_for(world):
+    world.classifier.result = (ClaimType.WRONG, 0.9)
+    assert world.send("This is not what I ordered").action is Action.ESCALATE
+
+
+def test_an_order_still_on_its_way_goes_to_a_person(world):
+    world.classifier.result = (ClaimType.MISSING, 0.9)
+    result = world.send("Not here yet", photo=None, customer_id="C-02", order_id="DK-1006")
+    assert result.action is Action.ESCALATE
 
 
 def test_wrong_item_in_photo_is_questioned(world):

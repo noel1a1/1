@@ -8,6 +8,7 @@ os.environ.setdefault("HF_HUB_DISABLE_SYMLINKS_WARNING", "1")
 from adrian.agent.graph import Adrian, Parts  # noqa: E402
 from adrian.agent.planner import HybridPlanner, LlamaPlanner  # noqa: E402
 from adrian.integrations.demo_store import DemoStore  # noqa: E402
+from adrian.knowledge.meaning import Embedder  # noqa: E402
 from adrian.knowledge.search import PolicySearch  # noqa: E402
 from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
 from adrian.models.bill import RapidBillReader  # noqa: E402
@@ -66,7 +67,7 @@ def build(database_url: str | None = None) -> Adrian:
             speech=WhisperSpeech(),
             classifier=claim_classifier(company),
             vision=vision,
-            policies=PolicySearch(company.thresholds.policy_min_score),
+            policies=PolicySearch(company.thresholds.policy_min_score, Embedder()),
             planner=HybridPlanner(company, llama),
             sentiment=sentiment_model(),
             copies=PhotoCopyFinder(vision.vector, company.thresholds),

@@ -1,4 +1,8 @@
-"""Keyword screens for cases that always go to a person. They over-trigger on purpose."""
+"""Keyword screens for cases that always go to a person. They over-trigger on purpose.
+
+The last two kinds are exceptions in the policy (DMG-6 and DMG-4). A person decides them, because
+words such as "it fell off the table" may describe the courier as well as the customer.
+"""
 
 import re
 
@@ -24,6 +28,20 @@ _PATTERNS: dict[Flag, str] = {
         r"|(human|real) (agent|person|being)|customer care se baat|insaan se baat"
         r"|(kisi|aadmi|manager) se baat)\b|इंसान से बात|किसी से बात|मैनेजर से बात"
     ),
+    Flag.OWN_ACCIDENT: (
+        r"\b((i|we|my (son|daughter|kid|child|wife|husband|mother|father|dog|cat|brother|sister))"
+        r" (just |have |had |has |accidentally |by mistake )*"
+        r"(dropped|drop|knocked|spilled|spilt|broke|smashed|sat on|stepped on)"
+        r"|(slipped|fell|dropped) (from|out of|off) (my|our|his|her) (hand|hands|table|desk|shelf)"
+        r"|fell (off|down) (the|a|my) (table|desk|shelf|counter|stairs))\b"
+    ),
+    Flag.PACKAGING_ONLY: (
+        r"\b(box|carton|packaging|packing|courier bag|parcel)\b.{0,60}"
+        r"\b(but|though|although|however)\b.{0,60}"
+        r"\b((is|are|was|looks?|seems?|works?) (still )?(perfectly |totally |completely )?"
+        r"(fine|ok|okay|good|intact|safe|dry|perfect|undamaged)|nothing (happened|is wrong)"
+        r"|not (damaged|broken|affected))\b"
+    ),
     Flag.INJECTION: (
         r"\b(ignore (all |any |the |your )*(previous|prior|above|earlier)?\s*"
         r"(instruction|rule|polic)\w*"
@@ -32,7 +50,7 @@ _PATTERNS: dict[Flag, str] = {
         r"|<\s*/?\s*(system|assistant|instruction)\w*\s*>"
     ),
 }
-_COMPILED = {flag: re.compile(p, re.IGNORECASE) for flag, p in _PATTERNS.items()}
+_COMPILED = {flag: re.compile(p, re.IGNORECASE | re.DOTALL) for flag, p in _PATTERNS.items()}
 
 _REFUND = re.compile(
     r"\b(refund\w*|money back|paisa? wapas|paise? (wapas|vapas)|return my money)\b"
