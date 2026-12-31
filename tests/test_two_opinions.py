@@ -75,7 +75,7 @@ def test_long_messages_are_cut():
 
 def test_missing_model_still_starts_but_decides_nothing(company, tmp_path, monkeypatch):
     monkeypatch.setenv("ADRIAN_MODELS_DIR", str(tmp_path))
-    classifier = bootstrap.claim_classifier(company)
+    classifier = bootstrap.claim_classifier()
     assert isinstance(classifier, NoClassifier)
     with pytest.raises(ClassifierError):
         classifier.predict("broken")

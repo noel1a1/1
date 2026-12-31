@@ -14,10 +14,12 @@ from adrian.storage.tables import (
     cases,
     compensation,
     connect,
+    lessons,
     messages,
     photo_descriptions,
     photos,
     queue,
+    webhooks,
 )
 
 
@@ -276,6 +278,7 @@ class Store:
                 .where(
                     compensation.c.tenant_id == self.tenant_id,
                     compensation.c.order_id == order_id,
+                    compensation.c.status != "done",  # once confirmed, it stays confirmed
                 )
                 .values(status=status, reference=reference)
             )
@@ -287,6 +290,26 @@ class Store:
         with self.engine.connect() as db:
             row = db.execute(query).mappings().first()
         return dict(row) if row else None
+
+    def refunded_by_store(self, order_id: str, reference: str, amount_paise: int) -> str:
+        """The store says this order was refunded. Fill its slot so that ADRIAN never pays again."""
+        if self.reserve_compensation(order_id, "store", "refund", amount_paise):
+            self.finish_compensation(order_id, "done", reference)
+            return "store"
+        slot = self.compensation_for(order_id)
+        if slot["status"] != "done":
+            self.finish_compensation(order_id, "done", reference)
+        return slot["case_id"]
+
+    def first_time(self, webhook_id: str) -> bool:
+        """False when this message was already handled."""
+        with self.engine.begin() as db:
+            added = db.execute(
+                self._insert_new(webhooks)
+                .values(tenant_id=self.tenant_id, webhook_id=webhook_id, at=now())
+                .returning(webhooks.c.webhook_id)  # PostgreSQL gives no row count here
+            ).first()
+        return added is not None
 
     def release_compensation(self, order_id: str) -> None:
         """A manager confirmed that the store never paid, so the order may be decided again."""
@@ -311,6 +334,11 @@ class Store:
         mine = sa.and_(cases.c.tenant_id == self.tenant_id, cases.c.case_id == case_id)
         with self.engine.begin() as db:
             db.execute(sa.update(cases).where(mine).values(complaint="", last_reply="", note=""))
+            db.execute(
+                sa.delete(lessons).where(
+                    lessons.c.tenant_id == self.tenant_id, lessons.c.case_id == case_id
+                )
+            )
             db.execute(
                 sa.delete(messages).where(
                     messages.c.tenant_id == self.tenant_id, messages.c.case_id == case_id

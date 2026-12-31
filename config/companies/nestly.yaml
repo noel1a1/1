@@ -62,3 +62,12 @@ privacy:
 
 shop:
   orders: nestly_orders.yaml # in data/demo
+
+learning:                      # from claim types that people confirmed: docs/PHASE_6.md
+  allowed: true                # invented data. A real company must agree in writing first
+  min_lessons: 60
+  min_per_type: 5
+  max_share_per_person: 0.70   # no single reviewer may dominate what is learned
+  min_exam_score: 0.60         # a new version must score this on the fixed exam
+  max_exam_drop: 0.03          # and may not fall further than this below the one in use
+  tie_break_score: 0.60        # chosen on validation: adds claims without adding mistakes

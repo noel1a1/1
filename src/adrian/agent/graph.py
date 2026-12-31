@@ -51,6 +51,7 @@ from adrian.models.base import (
     SentimentModel,
     SpeechModel,
 )
+from adrian.models.learned_type import Teacher
 from adrian.privacy.photos import BadPhoto, clean_photo
 from adrian.privacy.redact import redact
 from adrian.rules.checker import check, days_since_delivery
@@ -92,6 +93,7 @@ class Parts:
     risk: RiskModel
     control: Control
     progress: BaseCheckpointSaver | None = None
+    teacher: Teacher | None = None
 
 
 class State(TypedDict, total=False):

@@ -28,6 +28,8 @@ def pay(
     except Exception as error:
         # It may or may not have gone through, so the slot stays taken and a person checks.
         store.finish_compensation(order.order_id, "unknown", None)
+        if store.compensation_for(order.order_id)["status"] == "done":
+            return True, ruling  # the store's own message confirmed it in the meantime
         store.write_audit(case_id, "action_failed", {"error": type(error).__name__})
         return False, Ruling(action=Action.ESCALATE, reasons=("store did not confirm",))
     store.finish_compensation(order.order_id, "done", reference)

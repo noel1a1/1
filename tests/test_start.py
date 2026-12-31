@@ -1,5 +1,6 @@
 """Starting up: several programs at once, and a worker that dies."""
 
+import sqlite3
 import sys
 import threading
 import time
@@ -20,6 +21,16 @@ def test_programs_may_start_together_on_a_new_database(database):
     with ProcessPoolExecutor(4) as pool:
         counts = list(pool.map(open_and_count, [database] * 8))
     assert counts == [len(meta.tables)] * 8
+
+
+def test_starting_waits_for_a_locked_file(tmp_path):
+    path = tmp_path / "new.db"
+    busy = sqlite3.connect(path, isolation_level=None, check_same_thread=False)
+    busy.execute("CREATE TABLE x (y)")
+    busy.execute("BEGIN EXCLUSIVE")
+    threading.Timer(0.5, lambda: busy.execute("COMMIT")).start()
+    assert open_and_count(f"sqlite:///{path}") > len(meta.tables)
+    busy.close()
 
 
 def test_a_database_from_an_older_version_is_refused(database):

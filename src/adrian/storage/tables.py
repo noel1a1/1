@@ -6,6 +6,9 @@
 Runs on PostgreSQL, and on SQLite for tests and for a single computer.
 """
 
+import sqlite3
+import time
+
 import sqlalchemy as sa
 
 meta = sa.MetaData()
@@ -179,7 +182,39 @@ reviews = sa.Table(
     sa.Column("proposed", sa.String),  # empty when ADRIAN proposed nothing
     sa.Column("decided", sa.String, nullable=False),
     sa.Column("agreed", sa.Boolean),
+    sa.Column("confirmed_type", sa.String),  # the claim type a person confirmed
     sa.Column("by", sa.String, nullable=False),
+    sa.Column("at", sa.String, nullable=False),
+)
+
+# Learning from confirmed outcomes. A lesson is the message as numbers, never as words.
+lessons = sa.Table(
+    "lessons",
+    meta,
+    sa.Column("tenant_id", sa.String, primary_key=True),
+    sa.Column("case_id", sa.String, primary_key=True),
+    sa.Column("vector", sa.LargeBinary, nullable=False),
+    sa.Column("claim_type", sa.String, nullable=False),
+    sa.Column("by", sa.String, nullable=False),
+    sa.Column("at", sa.String, nullable=False),
+)
+learned = sa.Table(
+    "learned",
+    meta,
+    sa.Column("tenant_id", sa.String, primary_key=True),
+    sa.Column("version", sa.Integer, primary_key=True),
+    sa.Column("weights", sa.LargeBinary, nullable=False),
+    sa.Column("lessons", sa.Integer, nullable=False),
+    sa.Column("exam_score", sa.Float, nullable=False),
+    sa.Column("active", sa.Boolean, nullable=False),
+    sa.Column("at", sa.String, nullable=False),
+)
+# Messages from store platforms that were already handled.
+webhooks = sa.Table(
+    "webhooks",
+    meta,
+    sa.Column("tenant_id", sa.String, primary_key=True),
+    sa.Column("webhook_id", sa.String, primary_key=True),
     sa.Column("at", sa.String, nullable=False),
 )
 
@@ -202,6 +237,22 @@ class OldDatabase(RuntimeError):
     """The database was made by an earlier version of ADRIAN."""
 
 
+def use_wal(connection, patience: float = 15) -> None:
+    """Let readers work while something is written.
+
+    SQLite does not wait for a lock when it changes this setting, so waiting is done here.
+    """
+    end = time.monotonic() + patience
+    while True:
+        try:
+            connection.execute("PRAGMA journal_mode=WAL")
+            return
+        except sqlite3.OperationalError as error:
+            if "locked" not in str(error) or time.monotonic() > end:
+                raise
+            time.sleep(0.05)
+
+
 def connect(url: str) -> sa.Engine:
     """Open the database and create anything that is missing."""
     lite = url.startswith("sqlite")
@@ -212,7 +263,7 @@ def connect(url: str) -> sa.Engine:
 
         @sa.event.listens_for(engine, "connect")
         def readers_do_not_block(connection, _):
-            connection.execute("PRAGMA journal_mode=WAL")
+            use_wal(connection)
 
     with engine.begin() as db:
         # Several programs may start at once. Only one creates the tables.

@@ -61,6 +61,7 @@ function Detail({ id, manager, check, changed }: { id: string; manager: boolean;
   const [r, setR] = useState<Record_ | null>(null);
   const [problem, setProblem] = useState("");
   const [reason, setReason] = useState("");
+  const [kind, setKind] = useState("");
   const [words, setWords] = useState("");
   const [busy, setBusy] = useState(false);
   const load = useCallback(() => { api<Record_>(`review/cases/${id}`).then(setR).catch((e) => setProblem(e.message)); }, [id]);
@@ -97,16 +98,21 @@ function Detail({ id, manager, check, changed }: { id: string; manager: boolean;
 
       {waiting && r.busy && <p className="note">A new message is being read. Please wait a moment.</p>}
       {waiting && !unsettled && <div className="decide"><h2>Your decision</h2>
+        <div className="row"><label htmlFor="kind">What was the problem really?</label>
+          <select id="kind" value={kind} onChange={(x) => setKind(x.target.value)}>
+            <option value="">Not sure (teaches ADRIAN nothing)</option>
+            {["damaged", "wrong", "defective", "missing", "overcharged", "other"].map((k) => <option key={k}>{k}</option>)}
+          </select></div>
         <div className="row">
-          <button disabled={busy || r.busy} onClick={() => act("decide", { action: "refund" })}>Refund {r.order && rupees(r.order.amount_paise)}</button>
-          <button disabled={busy || r.busy || !r.order?.in_stock} onClick={() => act("decide", { action: "replace" })}>Replace</button>
+          <button disabled={busy || r.busy} onClick={() => act("decide", { action: "refund", claim_type: kind || null })}>Refund {r.order && rupees(r.order.amount_paise)}</button>
+          <button disabled={busy || r.busy || !r.order?.in_stock} onClick={() => act("decide", { action: "replace", claim_type: kind || null })}>Replace</button>
         </div>
         <div className="row">
           <select aria-label="Reason for refusing" value={reason} onChange={(x) => setReason(x.target.value)}>
             <option value="">Reason for refusing…</option>
             {Object.entries(r.refusals).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
           </select>
-          <button className="danger" disabled={busy || r.busy || !reason} onClick={() => act("decide", { action: "refuse", reason })}>Refuse</button>
+          <button className="danger" disabled={busy || r.busy || !reason} onClick={() => act("decide", { action: "refuse", reason, claim_type: kind || null })}>Refuse</button>
         </div></div>}
       {waiting && unsettled && <div className="decide"><h2>Unconfirmed {r.payment!.action} of {rupees(r.payment!.amount_paise)}</h2>
         <p>The store did not answer, so it may or may not have gone through. {manager ? "Look in the store, then say what happened." : "A manager must check it."}</p>

@@ -432,3 +432,20 @@ def test_an_erased_photo_does_not_break_later_claims(site, world):
     asha.post("/api/claims", data=data, files=files)
     site.work()
     assert len(world.shop.calls) == 2
+
+
+# Learning
+def test_only_a_manager_chooses_what_was_learned(site):
+    form = {"version": 1}
+    assert site.sign_in("asha").put("/api/manager/learned", json=form).status_code == 403
+    assert site.sign_in("ravi").put("/api/manager/learned", json=form).status_code == 403
+    assert site.sign_in("meera").put("/api/manager/learned", json=form).status_code == 409
+    off = site.sign_in("meera").put("/api/manager/learned", json={"version": None})
+    assert off.status_code == 200
+
+
+def test_a_reviewer_confirms_the_real_problem(site, world):
+    case_id = site.claim(site.sign_in("asha"), "My mug broke and gave me an electric shock")
+    form = {"action": "refund", "claim_type": "defective"}
+    assert site.sign_in("ravi").post(f"/api/review/cases/{case_id}/decide", json=form).is_success
+    assert world.control.reviews()[0]["confirmed_type"] == "defective"

@@ -14,12 +14,15 @@ from adrian.agent.graph import Adrian, Parts  # noqa: E402
 from adrian.agent.planner import HybridPlanner  # noqa: E402
 from adrian.agent.tools import AgentPlanner  # noqa: E402
 from adrian.domain.models import ClaimType  # noqa: E402
+from adrian.integrations.base import StoreAdapter  # noqa: E402
 from adrian.integrations.demo_store import DemoStore  # noqa: E402
+from adrian.integrations.shopify import ShopifyStore  # noqa: E402
 from adrian.knowledge.meaning import Embedder  # noqa: E402
 from adrian.knowledge.search import PolicySearch  # noqa: E402
 from adrian.models.base import ClaimClassifier, SentimentModel  # noqa: E402
 from adrian.models.bill import RapidBillReader  # noqa: E402
 from adrian.models.fine_tuned import FineTunedClassifier, FineTunedSentiment  # noqa: E402
+from adrian.models.learned_type import LearnedTypes, Teacher  # noqa: E402
 from adrian.models.next_step import LearnedPlanner  # noqa: E402
 from adrian.models.photo_copy import PhotoCopyFinder  # noqa: E402
 from adrian.models.risk import XgbRisk  # noqa: E402
@@ -45,13 +48,12 @@ SENTIMENT_MODEL = "sentiment/seed-0"
 CLAIM_MODEL = "claim-type/seed-0"  # best of three seeds on validation, see docs/PHASE_2.md
 
 
-def claim_classifier(company: Company) -> ClaimClassifier:
+def claim_classifier() -> ClaimClassifier:
     try:
-        trained = FineTunedClassifier(models_dir() / CLAIM_MODEL)
+        return FineTunedClassifier(models_dir() / CLAIM_MODEL)
     except (OSError, ValueError) as error:  # ADRIAN still runs; every claim goes to a person
         log.warning("Claim classifier is not ready, see README: %s", type(error).__name__)
         return NoClassifier()
-    return TwoOpinions(trained, LlamaOpinion(company), company.thresholds.claim_type_confidence)
 
 
 class NoSentiment:
@@ -69,10 +71,21 @@ def sentiment_model() -> SentimentModel:
         return NoSentiment()
 
 
+def open_shop(company: Company) -> StoreAdapter:
+    if company.shop.kind == "demo":
+        return DemoStore(company.tenant_id, company.shop.orders)
+    return ShopifyStore(
+        company.tenant_id,
+        company.shop.domain,
+        os.environ.get("SHOPIFY_CLIENT_ID", ""),
+        os.environ.get("SHOPIFY_CLIENT_SECRET", ""),
+    )
+
+
 def open_offices(engine: sa.Engine) -> dict[str, Office]:
     """Every company, without loading any model."""
     return {
-        name: Office.open(company, engine, DemoStore(name, company.shop.orders))
+        name: Office.open(company, engine, open_shop(company))
         for name, company in load_companies().items()
     }
 
@@ -108,7 +121,7 @@ def build_all(offices: dict[str, Office]) -> dict[str, Adrian]:
     photos = {k: v for o in offices.values() for k, v in o.shop.catalogue_photos().items()}
     embedder, vision = Embedder(), ClipPhotoModel(first.thresholds, photos)
     speech, bills, risk = WhisperSpeech(), RapidBillReader(), XgbRisk()
-    classifier, sentiment = claim_classifier(first), sentiment_model()
+    trained, sentiment = claim_classifier(), sentiment_model()
 
     def one(office: Office) -> Adrian:
         company = office.company
@@ -125,7 +138,13 @@ def build_all(offices: dict[str, Office]) -> dict[str, Adrian]:
                 shop=office.shop,
                 control=office.control,
                 speech=speech,
-                classifier=classifier,
+                classifier=TwoOpinions(
+                    trained,
+                    LlamaOpinion(company),
+                    company.thresholds.claim_type_confidence,
+                    LearnedTypes(office.store, company, embedder),
+                ),
+                teacher=Teacher(office.store, company, embedder),
                 vision=vision,
                 policies=policies,
                 planner=HybridPlanner(company, llama, LearnedPlanner(company, embedder)),

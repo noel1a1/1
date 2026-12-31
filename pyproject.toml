@@ -8,6 +8,7 @@ dependencies = [
   "av>=14,<17",  # faster-whisper 1.2 uses an option newer PyAV removed
   "fastapi>=0.115",
   "faster-whisper>=1.2",
+  "httpx>=0.28",
   "langchain-core>=1.0",
   "langchain-ollama>=1.0",
   "langgraph>=1.0",

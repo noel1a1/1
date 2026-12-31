@@ -5,6 +5,7 @@ The company and the customer always come from the session, never from the reques
 
 import base64
 import hashlib
+import json
 import logging
 import os
 import re
@@ -14,11 +15,14 @@ from typing import Annotated, Literal
 
 import sqlalchemy as sa
 from fastapi import Depends, FastAPI, File, Form, HTTPException, Request, Response, UploadFile
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import FileResponse, JSONResponse
 from pydantic import BaseModel, Field
 
 from adrian.agent.graph import OrderNotFound
 from adrian.domain.models import Action, ClaimType
+from adrian.integrations.shopify import refunded_lines, signed_by_shopify
+from adrian.models.learned_type import Versions
 from adrian.rules.autonomy import why_not_up, wrong_range
 from adrian.service import intake, privacy, review
 from adrian.service.office import Office
@@ -28,6 +32,7 @@ from adrian.storage.accounts import SESSION_SECONDS, Accounts, User
 
 log = logging.getLogger("adrian.api")
 COOKIE = "adrian_session"
+HOOKS = "/webhooks/"  # signed by the store instead
 MAX_BODY = 40 * 1024 * 1024
 SCREENS = ROOT / "web" / "out"
 
@@ -49,6 +54,7 @@ class SignIn(BaseModel):
 class Decision(BaseModel):
     action: Action
     reason: str = Field(default="", max_length=50)
+    claim_type: ClaimType | None = None  # what the reviewer says the problem really was
 
 
 class Words(BaseModel):
@@ -65,6 +71,10 @@ class Settle(BaseModel):
 
 class Stop(BaseModel):
     stopped: bool
+
+
+class UseVersion(BaseModel):
+    version: int | None
 
 
 class Move(BaseModel):
@@ -114,7 +124,7 @@ def create_api(
             size = request.headers.get("content-length", "" if chunked else "0")
             if not size.isdigit() or int(size) > MAX_BODY:
                 response = JSONResponse({"detail": "That is too large to send."}, 413)
-            elif request.headers.get("x-adrian") != "1":
+            elif request.headers.get("x-adrian") != "1" and not request.url.path.startswith(HOOKS):
                 # Other websites cannot add this header, so they cannot act for a signed-in user.
                 response = JSONResponse({"detail": "Please use the ADRIAN screens."}, 403)
         response = response or await call_next(request)
@@ -300,7 +310,8 @@ def create_api(
 
     @api.post("/api/review/cases/{case_id}/decide")
     def decide(case_id: str, form: Decision, user: Staff):
-        return {"told": review.decide(office(user), user, case_id, form.action, form.reason)}
+        told = review.decide(office(user), user, case_id, form.action, form.reason, form.claim_type)
+        return {"told": told}
 
     @api.post("/api/review/cases/{case_id}/message")
     def message(case_id: str, form: Words, user: Staff):
@@ -347,6 +358,7 @@ def create_api(
         return {
             "stopped": o.control.stopped(),
             "levels": levels,
+            "learned": Versions(o.store).all(),
             "cases": states,
             "rules": {
                 "auto_limit_rupees": o.company.payouts.auto_limit_rupees,
@@ -368,9 +380,42 @@ def create_api(
         up = form.direction == "up"
         return {"level": int(review.move_level(office(user), user, form.claim_type, up))}
 
+    @api.put("/api/manager/learned")
+    def use_version(form: UseVersion, user: Manager):
+        try:
+            Versions(office(user).store).use(form.version, user.name)
+        except ValueError as error:
+            raise HTTPException(409, str(error)) from error
+        return {"ok": True}
+
     @api.post("/api/manager/simulate")
     def try_rules(form: Changes, user: Manager):
         return simulate(office(user), form)
+
+    # Store platforms
+    @api.post(HOOKS + "shopify/{tenant_id}")
+    async def from_shopify(tenant_id: str, request: Request):
+        """Shopify may send the same message several times, and expects an answer in 5 seconds."""
+        o = offices.get(tenant_id)
+        if o is None or o.company.shop.kind != "shopify":
+            raise HTTPException(404, "There is nothing here.")
+        body = await request.body()
+        signature = request.headers.get("x-shopify-hmac-sha256", "")
+        if not signed_by_shopify(body, signature, os.environ.get("SHOPIFY_CLIENT_SECRET", "")):
+            raise HTTPException(401, "The signature is not right.")
+        if request.headers.get("x-shopify-shop-domain") != o.company.shop.domain:
+            raise HTTPException(401, "This is another shop.")
+        if request.headers.get("x-shopify-topic") == "refunds/create":
+            await run_in_threadpool(store_refund, o, request.headers["x-shopify-webhook-id"], body)
+        return {"ok": True}
+
+    def store_refund(o: Office, webhook_id: str, body: bytes) -> None:
+        for order_id, reference, paise in refunded_lines(json.loads(body)):
+            # Safe to repeat, so the message is marked as handled only after the work is done.
+            case_id = o.store.refunded_by_store(order_id, reference, paise)
+            if o.store.first_time(f"{webhook_id}:{order_id}"):
+                detail = {"order_id": order_id, "reference": reference}
+                o.store.write_audit(case_id, "store_confirmed_refund", detail)
 
     # Screens
     @api.get("/{path:path}", include_in_schema=False)

@@ -172,7 +172,7 @@ def _check_payout(
     if evidence.preference is not plan.action:
         return _escalate("plan does not match what the customer asked for")
     if plan.action is Action.REPLACE and not order.in_stock:
-        return _escalate("replacement is out of stock")
+        return _escalate("a replacement is not available")
     return Ruling(
         action=plan.action,
         amount_paise=order.amount_paise,

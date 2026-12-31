@@ -4,7 +4,8 @@ import { Problem, Shell, api, percent, plain, rupees, useMe, usePolling, when } 
 
 type Level = { claim_type: string; level: number; reviewed: number; wrong: number; wrong_range: [number, number]; why_not_up: string | null; changed_at: string; changed_by: string; can_pay: boolean };
 type Rules = Record<"auto_limit_rupees" | "damaged_days" | "damage_score" | "item_match_score" | "risk_score" | "max_questions", number>;
-type Overview = { stopped: boolean; levels: Level[]; cases: Record<string, number>; rules: Rules };
+type Version = { version: number; lessons: number; exam_score: number; active: boolean; at: string };
+type Overview = { learned: Version[]; stopped: boolean; levels: Level[]; cases: Record<string, number>; rules: Rules };
 type Result = { claims: number; before: Record<string, number>; after: Record<string, number>; automatic_paise: { before: number; after: number }; moved: { case_id: string; before: string; after: string; why: string }[] };
 const LEVELS = ["Shadow: decides in private", "Assist: proposes, a person approves", "Limited: small payouts alone", "Full: payouts up to the limit alone"];
 const RULE: Record<keyof Rules, [string, string]> = {
@@ -45,8 +46,23 @@ export default function Manage() {
             <button className="quiet" disabled={l.level === 0} onClick={() => put("level", { claim_type: l.claim_type, direction: "down" })}>Move down</button></div>
           {l.why_not_up && l.level < 3 && <small>Not yet: {l.why_not_up}.</small>}
         </article>))}</div>
+      <Learned versions={o.learned} use={(version) => put("learned", { version })} />
       <Simulator rules={o.rules} />
     </Shell>
+  );
+}
+
+function Learned({ versions, use }: { versions: Version[]; use: (version: number | null) => void }) {
+  return (
+    <section>
+      <h2>What ADRIAN learned from your reviewers</h2>
+      <p className="hint">When its two models disagree about the kind of claim, ADRIAN can lean on claim types your reviewers confirmed. Each version has passed a fixed exam. You choose which one is used, and can go back at any time.</p>
+      {!versions.length ? <p>No version yet. Reviewers teach ADRIAN by choosing the real problem when they decide a case.</p> :
+        <div className="wide"><table><thead><tr><th>Version</th><th>Lessons</th><th>Exam</th><th>Made</th><th></th></tr></thead><tbody>
+          {versions.map((v) => <tr key={v.version}><td>{v.version}</td><td>{v.lessons}</td><td>{percent(v.exam_score)}</td><td>{when(v.at)}</td>
+            <td>{v.active ? <button className="quiet" onClick={() => use(null)}>In use. Turn off</button> : <button onClick={() => use(v.version)}>Use this</button>}</td></tr>)}
+        </tbody></table></div>}
+    </section>
   );
 }
 

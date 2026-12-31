@@ -1,4 +1,4 @@
-"""What ADRIAN needs from any store platform. The Phase 6 Shopify adapter will fit this too."""
+"""What ADRIAN needs from any store platform."""
 
 from typing import Protocol
 
@@ -12,9 +12,11 @@ class IntegrationError(RuntimeError):
 
 
 class StoreAdapter(Protocol):
-    simulated: bool
+    simulated: bool  # True only when no real money can move
 
     def catalogue_photos(self) -> dict[str, Image.Image]: ...
+
+    def orders_for(self, customer_id: str) -> list[Order]: ...
 
     def get_order(self, customer_id: str, order_id: str) -> Order | None: ...
 

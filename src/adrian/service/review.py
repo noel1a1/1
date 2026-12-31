@@ -92,7 +92,15 @@ def record(office: Office, case_id: str) -> dict:
     }
 
 
-def _judge(office: Office, case_id: str, kind: str, decided: str, by: str, agreed=None) -> None:
+def _judge(
+    office: Office,
+    case_id: str,
+    kind: str,
+    decided: str,
+    by: str,
+    agreed: bool | None = None,
+    confirmed: ClaimType | None = None,
+) -> None:
     """Record a person's decision, and lower ADRIAN's level if it is now wrong too often."""
     decision = last_decision(office.store.read_audit(case_id))
     proposed = proposal(decision)
@@ -107,6 +115,7 @@ def _judge(office: Office, case_id: str, kind: str, decided: str, by: str, agree
         proposed=proposed,
         decided=decided,
         agreed=agreed,
+        confirmed_type=confirmed.value if confirmed else None,
         by=by,
     )
     level = control.level(claim_type)
@@ -114,7 +123,14 @@ def _judge(office: Office, case_id: str, kind: str, decided: str, by: str, agree
         control.set_level(claim_type, Level(level - 1), "ADRIAN", "people disagreed too often")
 
 
-def decide(office: Office, user: User, case_id: str, action: Action, reason: str = "") -> str:
+def decide(
+    office: Office,
+    user: User,
+    case_id: str,
+    action: Action,
+    reason: str = "",
+    confirmed: ClaimType | None = None,
+) -> str:
     """A person's decision on a waiting case. Returns what the customer was told."""
     store = office.store
     case = store.case(case_id)
@@ -140,7 +156,9 @@ def decide(office: Office, user: User, case_id: str, action: Action, reason: str
         raise NotAllowed("This case is not waiting for a decision.")
     try:
         store.write_audit(
-            case_id, "person_decision", {"action": action.value, "reason": reason, "by": user.name}
+            case_id,
+            "person_decision",
+            {"action": action.value, "reason": reason, "claim_type": confirmed, "by": user.name},
         )
         if action is Action.REFUSE:
             told = (
@@ -165,7 +183,7 @@ def decide(office: Office, user: User, case_id: str, action: Action, reason: str
         raise
     store.add_message(case_id, "person", told)
     store.move_case(case_id, "deciding", "closed")
-    _judge(office, case_id, "decision", action.value, user.name)
+    _judge(office, case_id, "decision", action.value, user.name, confirmed=confirmed)
     return told
 
 

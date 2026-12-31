@@ -85,6 +85,11 @@ class Worker:
         store.add_message(job.case_id, "adrian", SORRY, message_id=f"{job.job_id}-reply")
         self._companies[job.tenant_id].forget(job.job_id)
 
+    def _learn(self, adrian: Adrian) -> None:
+        """Prepare a new version from confirmed cases. A manager decides whether it is used."""
+        if adrian.p.teacher and adrian.p.teacher.collect():
+            log.info("learning %s: %s", adrian.p.company.tenant_id, adrian.p.teacher.train()[1])
+
     def run_forever(self, stop: threading.Event, idle: float = 0.5) -> None:
         cleaned = 0.0
         while not stop.is_set():
@@ -92,6 +97,7 @@ class Worker:
                 if time.time() - cleaned > 3600:
                     for adrian in self._companies.values():
                         remove_old(adrian.p.store, adrian.p.company.privacy.keep_days)
+                        self._learn(adrian)
                     cleaned = time.time()
                 if not self.run_once():
                     stop.wait(idle)

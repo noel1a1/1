@@ -57,3 +57,8 @@
 | 53 | A level goes up on the worst likely wrong rate, not the average | A short lucky run should not earn autonomy | 95% right on the reviews so far |
 | 54 | Refused claims reopen when the customer replies | A person should look at a disagreement, not ADRIAN | Starting a new claim |
 | 55 | Streamlit removed | The new screens replace it | Keeping both |
+| 56 | Shopify refunds only on a store that reports itself as a development store, and orders marked as tests | Rule 15 is then checked against Shopify's own answer, not a setting | A "sandbox" switch in the config |
+| 57 | Learning only breaks ties between the two models | Wrong lessons can do little harm, and the rule checker still decides | Retraining DistilBERT on confirmed cases |
+| 58 | Tie-break score 0.60, chosen on validation | It added 5 claims and no mistake. 0.50 added 11 claims and one mistake | 0.50 |
+| 59 | Nobody may supply more than 70% of the lessons, so at least two reviewers are needed | One person, careless or dishonest, cannot teach ADRIAN alone | Trusting every reviewer equally |
+| 60 | Automatic replacements are left out for Shopify | There is no repeat-safe way to make one | Draft orders, which could ship twice |

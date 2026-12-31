@@ -3,6 +3,7 @@
 import os
 from datetime import date
 from pathlib import Path
+from typing import Literal
 
 import yaml
 from pydantic import BaseModel, ConfigDict, Field
@@ -76,7 +77,19 @@ class Privacy(Strict):
 
 
 class Shop(Strict):
-    orders: str
+    kind: Literal["demo", "shopify"] = "demo"
+    orders: str = ""  # demo: a file in data/demo
+    domain: str = ""  # shopify: the development store's myshopify.com address
+
+
+class Learning(Strict):
+    allowed: bool  # the company agreed in writing that its confirmed cases may teach ADRIAN
+    min_lessons: int = Field(gt=0)
+    min_per_type: int = Field(gt=0)
+    max_share_per_person: float = Field(gt=0, le=1)
+    min_exam_score: float = Field(gt=0, le=1)
+    max_exam_drop: float = Field(ge=0, lt=1)
+    tie_break_score: float = Field(gt=0, le=1)
 
 
 class LLM(Strict):
@@ -100,6 +113,7 @@ class Company(Strict):
     people: People
     privacy: Privacy
     shop: Shop
+    learning: Learning
 
 
 COMPANIES = ROOT / "config" / "companies"
@@ -119,7 +133,7 @@ def load_companies() -> dict[str, Company]:
 
 def database_url() -> str:
     """PostgreSQL when ADRIAN_DATABASE_URL is set, otherwise one file on this computer."""
-    return os.environ.get("ADRIAN_DATABASE_URL") or f"sqlite:///{data_dir() / 'adrian5.db'}"
+    return os.environ.get("ADRIAN_DATABASE_URL") or f"sqlite:///{data_dir() / 'adrian6.db'}"
 
 
 def data_dir() -> Path:
