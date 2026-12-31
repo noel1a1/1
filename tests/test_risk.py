@@ -2,7 +2,7 @@
 
 import pytest
 
-from adrian.domain.models import Action, Flag, RiskCheck, RiskFacts
+from adrian.domain.models import Action, Flag, PhotoCheck, RiskCheck, RiskFacts
 from adrian.models.risk import FACTS, XgbRisk
 from tests.conftest import make_photo
 
@@ -60,6 +60,13 @@ def test_rule_04_a_missing_score_never_pays(world, broken):
 def test_a_failure_is_recorded(world):
     world.risk.result = RuntimeError("down")
     assert Flag.MODEL_FAILURE in world.send().evidence.flags
+
+
+def test_an_unclear_photo_gets_a_question_before_risk_counts(world):
+    world.risk.result = RiskCheck(score=0.9)
+    world.vision.result = PhotoCheck(usable=True, damage_score=0.1, item_match_score=0.9)
+    assert world.send().action is Action.ASK
+    assert world.shop.calls == []
 
 
 def test_low_risk_cannot_replace_a_photo(world):

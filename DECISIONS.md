@@ -27,3 +27,10 @@
 | 23 | A long wait outranks an upset customer | Otherwise calm customers could wait forever behind angry ones | Sorting by sentiment alone |
 | 24 | Sentiment is trained on 24,000 of DynaSent's 93,553 sentences, one pass, one seed | The full set would take hours on this CPU | Full set; three seeds |
 | 25 | Perceptual hash and CLIP similarity are not used to find edited photo copies | At 1% false flags they caught 31% and 17% of copies on validation, and almost no crops | Shipping the hash as a partial fix |
+| 26 | Copies are found by a CLIP shortlist, then lining up details with OpenCV, at a provisional score of 0.90 | Caught 84% of edited copies on test photos. **It breaks the 1% rule we set**: 6% of innocent catalogue photos were flagged. A flag only sends the claim to a person | Waiting for a method that meets the rule, which leaves the app catching only identical files |
+| 27 | A bill can hold a payout back but never cause one or change its amount | Rule 2. Anyone can edit a bill | Paying the total on the bill |
+| 28 | Bill pictures are not stored | They show names and addresses, and only the total is needed | Keeping them with the case |
+| 29 | A total smaller than an item above it counts as unreadable | The reader had dropped a digit. Asking again beats using a wrong number | Using the misread total |
+| 30 | SHAP values come from XGBoost itself, without the SHAP library | Same exact values for tree models, one less dependency | The `shap` package, approved and then removed |
+| 31 | Risk looks at a customer's other orders only | Counting the current claim made every new customer look like someone who always claims | Share of all orders |
+| 32 | The risk model is trained on invented claims and says so wherever its score is shown | No public data links claims to confirmed abuse | Presenting its scores as fraud detection |

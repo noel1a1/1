@@ -84,6 +84,9 @@ Each rule needs a test. If a request conflicts with a rule, stop and tell the ow
 | Measure sentiment (choose on dev, report test) | `uv run --env-file .env python -m evaluation.sentiment dev` |
 | Compare classifiers on validation | `uv run --env-file .env python -m evaluation.classifier_choices` |
 | Score classifiers on the test claims (report only) | `uv run --env-file .env python -m evaluation.claim_test` |
+| Measure photo copies, item match (choose on validation, report test) | `uv run --env-file .env python -m evaluation.photo_copies validation`, same for `evaluation.item_match` |
+| Measure bill reading (`development`, `test` or `indian`) | `uv run --env-file .env python -m evaluation.bills development` |
+| Train and measure the risk model (invented data) | `uv run python -m training.train_risk` |
 | Check labels against a person | `uv run python evaluation/label_check.py` |
 | Lint and format | `uv run ruff check .` and `uv run ruff format .` |
 

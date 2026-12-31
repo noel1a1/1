@@ -17,15 +17,11 @@ Judge damage, item match and reused photos with measured error rates, read bills
 | 5 | Claim risk with XGBoost, explained with SHAP | Precision, recall, calibration | XGBoost, SHAP |
 | 6 | Choose thresholds on validation, then report the whole photo path | False approvals first | Steps 1 to 3 |
 
-## Needs the owner's approval
+## Approved and installed
 
-| What | Size | Licence | Why |
-|---|---|---|---|
-| OpenCV (`opencv-python-headless`) | 47 MB | Apache 2.0 | Lines up small details to find edited copies; RapidOCR needs it too |
-| RapidOCR | 27 MB | Apache 2.0 | Reads bills on the CPU |
-| XGBoost | 55 MB | Apache 2.0 | Claim risk |
-| SHAP | under 1 MB | MIT | Explains each risk score |
-| Amazon Berkeley Objects image index | 6.4 MB | CC BY 4.0 | See below |
+OpenCV, RapidOCR and XGBoost (all Apache 2.0) and the Amazon photo index (CC BY 4.0).
+
+**SHAP was approved but then removed.** XGBoost calculates exact SHAP values for its own trees, so the extra library added nothing. Each score still comes with its SHAP reasons.
 
 **Correction to Phase 1:** the Hugging Face copy of Amazon Berkeley Objects leaves out the file that links photos to listings. None of the 398,212 photos can be matched to a product without it. Amazon publishes it separately.
 
@@ -41,18 +37,57 @@ Judge damage, item match and reused photos with measured error rates, read bills
 
 ## Results so far
 
-### Reused photos: two simple methods, both rejected
+### Reused photos
 
-Real catalogue photos, validation only: 1,000 earlier photos, 1,000 innocent ones, 200 photos edited in nine ways.
+**The rule set beforehand was: catch the most copies while flagging at most 1% of innocent photos. No method met it.**
 
-| Method | Edited copies caught | Innocent photos flagged (95%) |
-|---|---|---|
-| Perceptual hash | 31% of 1,800 | 0.8% (0.3 to 1.6) |
-| CLIP similarity | 17% of 1,800 | 0.8% (0.3 to 1.6) |
+| Method | Data | Edited copies caught | Innocent photos flagged |
+|---|---|---|---|
+| Perceptual hash (rejected) | validation | 31% of 1,800 | 0.8% of 1,000 |
+| CLIP similarity (rejected) | validation | 17% of 1,800 | 0.8% of 1,000 |
+| Details lined up, score 0.90 (in the app) | validation | 85% of 900 | 6.5% of 800 |
+| Details lined up, score 0.90 (in the app) | test, run once | 84% of 900 | 6.0% of 800 (95% 4.5 to 7.9) |
 
-- The hash catches mirrored (100%), shrunk (88%) and re-saved (76%) copies, but no cropped, turned or covered ones.
-- CLIP finds 95% of copies only when it also flags 32% of innocent photos, because catalogue photos look alike. It may still be useful for shortlisting.
-- The app is unchanged and still catches only identical pixels. The test photos have not been used.
+- The first two rows used easier innocent photos: other products only. The last two also include a second photo of a product already on file, so the rows are not directly comparable.
+- Even at a score of 0.99, 1.6% of innocent validation photos were flagged. The 0.90 was a provisional setting, **not** chosen by the rule.
+- The false flags viewed on validation were near-identical studio shots: the same jar with another label, or the same clock with another face. Customers' phone photos should differ more, but that is not measured.
+- A flag never refuses anyone. It sends the claim to a person, with neutral wording.
+
+By edit, on the test photos (100 each): mirrored 100, cropped by 10% 99, saved again 98, half size 97, cropped by 25% 97, turned 96, cropped with brightness and saving 82, brighter 78, **banner over a corner 11**.
+
+### Item match
+
+ITEM_MATCH
+
+### Bill totals
+
+| Bills | Right | No total found | Wrong total |
+|---|---|---|---|
+| Real, development (n=40, rules written on these) | 82% (67 to 93) | 15% | 2% |
+| **Real, held back (n=55, run once)** | **73% (59 to 84)** | **25% (15 to 39)** | **2% (0 to 10)** |
+| SYNTHETIC Indian bills (n=60, rules adjusted on these) | 100% (94 to 100) | 0% | 0% |
+
+- An unreadable bill leads to a question. A different total sends the claim to a person. A matching bill changes nothing, and the amount always comes from the order.
+- The picture of the bill is not stored, only its total.
+- The Indian bills are clean drawings, so 100% there says little about real ones.
+- A bill that covers several orders, or adds delivery charges, will not match and will go to a person.
+
+### Claim risk: INVENTED data only
+
+10,000 invented test claims, 527 of them labelled as abuse. The threshold was chosen on separate validation claims: at most 3% of honest claims sent to a person.
+
+| Model | Abuse sent to a person | Honest sent to a person | Flags that are right |
+|---|---|---|---|
+| Past claims only | 20% (16 to 23) | 2.2% | 33% |
+| Logistic regression | 57% (53 to 61) | 3.2% | 50% |
+| **XGBoost** | **66% (61 to 70)** | **3.0%** | **55%** |
+
+- Calibration: claims given a 50 to 100% score averaged 80%, and 82% were abuse. Brier score 0.027, against 0.050 for always guessing the average.
+- **We wrote the patterns it learned, so this shows that the method works, not that it catches real fraud.**
+- The first version counted the current claim in the customer's history, so a new customer looked like someone who claims on every order. The recipe was corrected and both sets were invented again, which makes these numbers the second attempt.
+- Honest first orders are still held back more often: 4.4% of 1,428.
+- The score never sees mood, wording, language or voice. A low score never helps a claim, and a missing score blocks a payout.
+- It is checked last, just before a payout. A run with the real models showed that an unclear photo raises the score, so an earlier check would have skipped the question about the photo.
 
 ## Limits known in advance
 
