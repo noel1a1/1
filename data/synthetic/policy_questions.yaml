@@ -1,0 +1,108 @@
+# SYNTHETIC questions, written by Claude, who also wrote the policies. No person has checked the marks.
+# `sections` lists every section that answers the question; empty means the policies do not cover it.
+# Choose methods on validation. Score test once.
+validation:
+  - {question: "The vase I ordered came in two pieces, what am I entitled to?", sections: [DMG-1]}
+  - {question: "How many days do I have to tell you my plate arrived chipped?", sections: [DMG-1, DMG-3]}
+  - {question: "Do I have to send a picture of the crack?", sections: [DMG-2]}
+  - {question: "I was travelling and only opened the box after three weeks, the lamp is smashed. Can I still claim?", sections: [DMG-3, DMG-1]}
+  - {question: "The carton was crushed but the kettle inside is fine. Do I get anything?", sections: [DMG-4]}
+  - {question: "The mangoes were rotten when they came", sections: [DMG-5]}
+  - {question: "My son knocked the bowl off the table yesterday, will you replace it?", sections: [DMG-6]}
+  - {question: "One leg of the dining table has split. Do you take the entire table back?", sections: [DMG-7]}
+  - {question: "I asked for a blue shirt and got a green one", sections: [WRG-1]}
+  - {question: "I selected medium by accident, I actually need large", sections: [WRG-2]}
+  - {question: "You sent me somebody else's shoes. Can I try them on or should I leave them packed?", sections: [WRG-3]}
+  - {question: "The mixer does not turn on at all, it came yesterday", sections: [DEF-1]}
+  - {question: "My trimmer stopped working after two months", sections: [DEF-2]}
+  - {question: "What should I try before you accept that the speaker is faulty?", sections: [DEF-3]}
+  - {question: "App shows it was handed over on Tuesday but nobody came to my house", sections: [MIS-1]}
+  - {question: "There was no charger in the box", sections: [MIS-2]}
+  - {question: "It was supposed to reach by the 5th and still has not come, can I cancel?", sections: [MIS-3]}
+  - {question: "Only two of my five things have turned up today", sections: [MIS-4, MIS-2]}
+  - {question: "My card shows 1,450 but the order says 1,250", sections: [OVR-1]}
+  - {question: "Money got deducted two times for one order", sections: [OVR-2]}
+  - {question: "The same phone cover is 100 rupees less today, please give me the balance", sections: [OVR-3]}
+  - {question: "Why is there an extra 49 rupees for paying the delivery boy?", sections: [OVR-4, OVR-1]}
+  - {question: "I just don't like the curtains, can I send them back?", sections: [RET-1]}
+  - {question: "I opened the lipstick and the shade does not suit me", sections: [RET-2]}
+  - {question: "I bought this in the clearance and changed my mind", sections: [RET-3]}
+  - {question: "When will the money show up in my UPI?", sections: [REF-1]}
+  - {question: "I paid the courier in notes, how do I get my money back?", sections: [REF-2]}
+  - {question: "I want the same jug again but it says unavailable", sections: [REF-3]}
+  - {question: "Why does my laptop claim need a manual check when the picture is clear?", sections: [LIM-1]}
+  - {question: "The power bank has puffed up and feels warm", sections: [SAF-1]}
+  - {question: "You already replaced my mug and I want my money back as well", sections: [ONE-1]}
+  - {question: "Am I chatting with a robot?", sections: [PER-1]}
+  - {question: "How soon will somebody respond to my complaint?", sections: [SLA-1]}
+  - {question: "What happens to the picture I uploaded?", sections: [PRV-1]}
+  - {question: "Do you have any job openings?", sections: []}
+  - {question: "Can I get a discount code for my birthday?", sections: []}
+  - {question: "Which phone has the best camera?", sections: []}
+  - {question: "How do I change the email on my account?", sections: []}
+test:
+  - {question: "My mirror reached me shattered, I want my money returned", sections: [DMG-1]}
+  - {question: "Handle of the cup had come off when I opened the parcel, can I choose a new one instead of a refund?", sections: [DMG-1]}
+  - {question: "It is the twentieth day and I just noticed the frame is cracked", sections: [DMG-3]}
+  - {question: "What happens if I report a broken item too late?", sections: [DMG-3, DMG-1]}
+  - {question: "My photo was rejected for being hazy, what do you need to see?", sections: [DMG-2]}
+  - {question: "Is a close-up of the scratch alone enough?", sections: [DMG-2]}
+  - {question: "Box was soaked in the rain, the book itself is dry and okay", sections: [DMG-4]}
+  - {question: "There is a big hole in the courier bag but nothing happened to the toy", sections: [DMG-4]}
+  - {question: "The rose sapling was dead on arrival, how fast must I complain?", sections: [DMG-5]}
+  - {question: "Do I need to post the spoiled sweets back to you?", sections: [DMG-5]}
+  - {question: "I spilled tea on the keyboard, is that covered?", sections: [DMG-6]}
+  - {question: "It slipped from my hand while washing and broke", sections: [DMG-6]}
+  - {question: "Wardrobe door came bent, will you just send another door?", sections: [DMG-7]}
+  - {question: "A shelf of the new fridge is broken", sections: [DMG-7]}
+  - {question: "This is not what I bought, I ordered a pressure cooker and received a frying pan", sections: [WRG-1]}
+  - {question: "Received size 8 though my order clearly says size 10", sections: [WRG-1]}
+  - {question: "I clicked black instead of navy when ordering, my fault", sections: [WRG-2]}
+  - {question: "The model I picked does not fit my car, I chose the wrong one", sections: [WRG-2]}
+  - {question: "Who pays for picking up the incorrect product?", sections: [WRG-3]}
+  - {question: "Should I throw away the tags of the wrong dress you sent?", sections: [WRG-3]}
+  - {question: "Earphones play only on one side, got them three days ago", sections: [DEF-1]}
+  - {question: "The clock looks perfect but its hands do not move", sections: [DEF-1]}
+  - {question: "The blender died after six weeks, whom do I contact?", sections: [DEF-2]}
+  - {question: "Can you share the bill so I can go to the service centre?", sections: [DEF-2]}
+  - {question: "Do I have to open up the radio to prove that it is dead?", sections: [DEF-3]}
+  - {question: "Will you ask me to use a different socket first?", sections: [DEF-3]}
+  - {question: "Status says received by neighbour, but my neighbours have nothing", sections: [MIS-1]}
+  - {question: "Can you get a signature or photo from the delivery agent? I never got my order", sections: [MIS-1]}
+  - {question: "The packet was sealed but there was nothing in it", sections: [MIS-2]}
+  - {question: "Screws for the stand were not included", sections: [MIS-2]}
+  - {question: "My order is a week behind schedule", sections: [MIS-3]}
+  - {question: "Tracking has not moved for twelve days, has my parcel been lost?", sections: [MIS-3]}
+  - {question: "I ordered six chairs and four came today, is the rest coming separately?", sections: [MIS-4]}
+  - {question: "When does a part of my order count as missing?", sections: [MIS-4, MIS-2]}
+  - {question: "You debited more than what was shown on my order", sections: [OVR-1]}
+  - {question: "The invoice figure and the order figure do not match", sections: [OVR-1]}
+  - {question: "Two debits from my bank for a single purchase", sections: [OVR-2]}
+  - {question: "There is a temporary block on my card on top of the payment", sections: [OVR-2]}
+  - {question: "I bought it on Monday and it went on offer on Wednesday", sections: [OVR-3]}
+  - {question: "I was billed for shipping on top of the item price", sections: [OVR-4, OVR-1]}
+  - {question: "Nothing is wrong with the bag, I simply do not need it any more", sections: [RET-1]}
+  - {question: "How long can I keep something before deciding to send it back?", sections: [RET-1]}
+  - {question: "Can I return earbuds I have already used?", sections: [RET-2]}
+  - {question: "The underwear packet is open but unused, will you accept it?", sections: [RET-2]}
+  - {question: "Are things from your clearance sale returnable?", sections: [RET-3]}
+  - {question: "My clearance jacket arrived ripped, am I out of luck?", sections: [RET-3, DMG-1]}
+  - {question: "My refund was approved four days ago and my card statement shows nothing", sections: [REF-1]}
+  - {question: "Will the refund go to my wallet or somewhere else?", sections: [REF-1]}
+  - {question: "It was a COD order. Will someone bring the cash back?", sections: [REF-2]}
+  - {question: "What if you have no more of these to send me?", sections: [REF-3]}
+  - {question: "Is there an amount above which the computer cannot decide?", sections: [LIM-1]}
+  - {question: "I got a shock when I touched the iron", sections: [SAF-1]}
+  - {question: "Smoke came out of the charger, should I keep using it?", sections: [SAF-1]}
+  - {question: "Can I claim again on an order that was already refunded?", sections: [ONE-1]}
+  - {question: "I would rather deal with a real human", sections: [PER-1]}
+  - {question: "Do I need a reason to be put through to your staff?", sections: [PER-1]}
+  - {question: "What is the longest a complaint can take to be settled?", sections: [SLA-1]}
+  - {question: "Does my photo reveal where I live to your team?", sections: [PRV-1]}
+  - {question: "Do you keep my phone number if I type it in the chat?", sections: [PRV-1]}
+  - {question: "Are you open on Sundays?", sections: []}
+  - {question: "Can I pay in instalments?", sections: []}
+  - {question: "Do you ship to Dubai?", sections: []}
+  - {question: "How can I become a seller on your site?", sections: []}
+  - {question: "What is the weather in Kochi today?", sections: []}
+  - {question: "Can you gift wrap my order?", sections: []}

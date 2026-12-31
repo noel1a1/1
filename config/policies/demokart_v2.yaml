@@ -1,0 +1,130 @@
+# DEMO DATA. Fictional policies written for ADRIAN. DRAFT: the app still uses demokart_v1.yaml,
+# because the rule checker does not enforce the exceptions below yet (docs/PHASE_4.md).
+#
+# from / until   when a wording applies, judged by the day the item was delivered
+# exception_to   where two sections disagree, the exception wins over the section it names
+sections:
+  # Damaged
+  - id: DMG-1
+    title: Damaged items
+    from: 2026-10-01
+    text: If an item arrives damaged, broken, cracked, torn or crushed, report it within 7 days of delivery. A confirmed claim gets a full refund or a replacement, whichever the customer prefers.
+  - id: DMG-1
+    title: Damaged items
+    from: 2026-01-01
+    until: 2026-09-30
+    text: If an item arrives damaged, broken, cracked, torn or crushed, report it within 10 days of delivery. A confirmed claim gets a full refund or a replacement, whichever the customer prefers.
+  - id: DMG-2
+    title: Photo evidence for damaged items
+    text: A clear photo showing the whole item and the damage is needed. If the photo is blurry, too small, or does not show the damage, the customer is asked for a better one before any decision.
+  - id: DMG-3
+    title: Late damage reports
+    text: Damage reported after the time allowed is not covered by the automatic refund or replacement. The customer may ask for a person to review the case.
+  - id: DMG-4
+    title: Damaged packaging only
+    exception_to: DMG-1
+    text: A dented, wet or torn outer box is not a damaged item. If the product inside is in good condition, there is no refund or replacement for the packaging.
+  - id: DMG-5
+    title: Fresh food and plants
+    exception_to: DMG-1
+    text: Perishable goods such as fruit, sweets, flowers and live plants must be reported within 2 days of delivery. They are refunded, not replaced, and need not be sent back.
+  - id: DMG-6
+    title: Accidents after delivery
+    exception_to: DMG-1
+    text: Items dropped, spilled on or broken by the customer after delivery are not covered as damaged on arrival.
+  - id: DMG-7
+    title: Furniture and large items
+    exception_to: DMG-1
+    text: For furniture and large appliances, a damaged part such as a leg, door or shelf is replaced first. A full refund is offered only if the part cannot be supplied within 15 days.
+  # Wrong item
+  - id: WRG-1
+    title: Wrong item received
+    text: If the item received is not the item ordered, such as a different product, size or colour, the order is reviewed by a person who arranges an exchange or refund.
+  - id: WRG-2
+    title: Size or colour chosen by mistake
+    exception_to: WRG-1
+    text: If the item matches the order but the customer picked the wrong size, colour or model, it is treated as a change of mind return, not as a wrong item.
+  - id: WRG-3
+    title: Looking after a wrong item
+    text: Keep the wrong item unused, with its tags and packing, until the courier collects it. Collection is free.
+  # Defective
+  - id: DEF-1
+    title: Defective items
+    text: If an item arrives intact but does not work, will not switch on, or stops working within 10 days of delivery, the order is reviewed by a person for a repair, replacement or refund.
+  - id: DEF-2
+    title: Faults after 10 days
+    exception_to: DEF-1
+    text: Faults that appear more than 10 days after delivery are handled by the manufacturer under its warranty. We share the invoice and service centre details.
+  - id: DEF-3
+    title: Simple checks before a fault claim
+    text: Before a fault is confirmed, the customer is asked to charge the item fully, restart it, and try another cable or socket. Nobody has to open or repair the item.
+  # Missing
+  - id: MIS-1
+    title: Parcel marked delivered but not received
+    text: If tracking says delivered but the parcel never came, a person asks the courier for proof of delivery and answers within 3 working days.
+  - id: MIS-2
+    title: Something missing from the parcel
+    text: If the parcel is empty or an item, part or accessory is not inside, report it within 3 days of delivery with a photo of the open box and its label.
+  - id: MIS-3
+    title: Late deliveries
+    text: If an order is still on its way after the promised date, the customer can wait or cancel it for a full refund. An order that is late by 10 days is treated as lost.
+  - id: MIS-4
+    title: Orders sent in several parcels
+    exception_to: MIS-2
+    text: Large orders may be split and arrive on different days. An item is missing only when every parcel in the order is marked delivered.
+  # Overcharged
+  - id: OVR-1
+    title: Charged more than the order total
+    text: If the amount taken is higher than the order total, a person compares the bill with the order record and returns any difference.
+  - id: OVR-2
+    title: Charged twice
+    text: If the same order was paid for two times, the extra payment is returned in full. A pending bank hold that disappears within 7 days is not a second payment.
+  - id: OVR-3
+    title: Price drops after buying
+    exception_to: OVR-1
+    text: If an item becomes cheaper after it was bought, the earlier price stands and the difference is not refunded.
+  - id: OVR-4
+    title: Delivery and cash handling fees
+    exception_to: OVR-1
+    text: Shipping charges and the cash on delivery fee are shown at checkout and added to the bill. They are not an overcharge.
+  # Returns and refunds
+  - id: RET-1
+    title: Change of mind returns
+    text: Unused items in their original packing can be returned within 7 days of delivery for a refund, even when nothing is wrong with them.
+  - id: RET-2
+    title: Items that cannot be returned for hygiene
+    exception_to: RET-1
+    text: Innerwear, cosmetics, earphones and other personal care items cannot be returned once opened, unless they arrived damaged, defective or wrong.
+  - id: RET-3
+    title: Clearance sale items
+    exception_to: RET-1
+    text: Items sold in a clearance sale cannot be returned for a change of mind. Claims for damaged, defective, wrong or missing items still apply.
+  - id: REF-1
+    title: When refunds arrive
+    text: Refunds go back to the original card, UPI or wallet within 7 working days of approval.
+  - id: REF-2
+    title: Refunds for cash on delivery
+    exception_to: REF-1
+    text: Orders paid in cash are refunded by bank transfer or store credit, because cash cannot be sent back. A person collects the details securely.
+  - id: REF-3
+    title: Replacement out of stock
+    text: If the customer wants a replacement and the item is out of stock, a person offers a refund or a similar item.
+  # For every claim
+  - id: LIM-1
+    title: High value claims
+    text: Claims above the automatic limit are decided by a person, whatever the evidence shows.
+  - id: SAF-1
+    title: Safety incidents
+    text: Any report of injury, fire, smoke, electric shock or a swollen battery goes to a person at once. The customer should stop using the item.
+  - id: ONE-1
+    title: One compensation per order
+    text: Each order can be refunded or replaced once. Later requests for the same order are reviewed by a person.
+  - id: PER-1
+    title: Asking for a person
+    text: Claims are first handled by an AI assistant. A customer can ask to speak to a human at any time and does not have to give a reason.
+  - id: SLA-1
+    title: How long a claim takes
+    text: Complaints are acknowledged within 48 hours. We aim to resolve every claim within 30 days, and most are finished sooner.
+  - id: PRV-1
+    title: Photos, recordings and personal details
+    text: Photos and voice messages are used only to decide the claim. Location data is removed from photos, and phone numbers and payment details are hidden before a message is stored.

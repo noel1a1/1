@@ -40,3 +40,7 @@
 | 36 | A product with no catalogue photo sends its photo claims to a person | Rule 4. The match cannot be checked, and a better photo from the customer would not help | Falling back to words; asking for a clearer photo |
 | 37 | The match score is put on a 0 to 1 scale | The risk model and the reviewer's screen read it, and raw similarity of 0.24 would look like a poor match | Showing raw similarity |
 | 38 | Phase 3 closes without photos of real damage; the damage check stays zero-shot at 0.80 | Owner's decision. 0.3% of undamaged photos pass the damage and item checks; missed damage is unmeasured | Waiting for photos; tuning on edited or generated damage and calling it real |
+| 39 | The new policies stay a draft until the rule checker enforces their exceptions | Otherwise ADRIAN would quote rules it does not follow | Switching the app over now |
+| 40 | Policy wording is chosen by the day the item was delivered | The customer is judged by the rules that applied to that delivery, not by later changes | Always using the newest wording |
+| 41 | The LLM's tools only read. It gets no tool that pays | Rule 1 | Giving it a refund tool guarded by a prompt |
+| 42 | Phases 4 to 8 run without an approval stop between them | Owner's decision, 1 January 2027. Accounts, publishing and spending still need a yes | Stopping after each phase |

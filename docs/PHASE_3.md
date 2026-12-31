@@ -1,6 +1,6 @@
 # Phase 3: Photos, bills and risk
 
-Status: **finished 1 January 2027, waiting for the owner's approval.** One gap is left open: no photo of real damage has been tested (owner's decision to go on without them).
+Status: **approved 1 January 2027.** One gap is left open: no photo of real damage has been tested (owner's decision to go on without them).
 
 ## Goal
 
