@@ -34,3 +34,5 @@
 | 30 | SHAP values come from XGBoost itself, without the SHAP library | Same exact values for tree models, one less dependency | The `shap` package, approved and then removed |
 | 31 | Risk looks at a customer's other orders only | Counting the current claim made every new customer look like someone who always claims | Share of all orders |
 | 32 | The risk model is trained on invented claims and says so wherever its score is shown | No public data links claims to confirmed abuse | Presenting its scores as fraud detection |
+| 33 | Risk is checked last, just before a payout | With the real models, an unclear photo raised the score and skipped the question a customer should get | Checking risk before anything else |
+| 34 | Item match stays on words at 0.60 until the owner decides on catalogue photos | A trained layer on catalogue photos accepts 92% of right photos against 65%, but the demo store has no catalogue photos | Raising the limit to 0.93, which turns away about half of the right photos |

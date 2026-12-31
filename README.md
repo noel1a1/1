@@ -30,8 +30,8 @@ The first start downloads about 1.1 GB of speech and photo models. Loading Llama
 
 ```mermaid
 flowchart LR
-    A[Text, voice, photo] --> B[Listen<br/>Whisper]
-    B --> C[Understand<br/>claim type from DistilBERT and Llama,<br/>photo check, policy search]
+    A[Text, voice, photo, bill] --> B[Listen<br/>Whisper]
+    B --> C[Understand<br/>claim type from DistilBERT and Llama,<br/>photo and bill checks, risk score,<br/>policy search]
     C --> D[Plan<br/>code, or Llama if unclear]
     D --> E{Rule checker<br/>plain code}
     E -->|approved| F[Audit log, then refund or replacement]
@@ -47,4 +47,4 @@ Models only propose. [`checker.py`](src/adrian/rules/checker.py) decides, and th
 uv run pytest
 ```
 
-Tests use fake models, so they need no downloads, GPU or Ollama. Measured results and known limits are in [docs/PHASE_0.md](docs/PHASE_0.md) and [docs/PHASE_2.md](docs/PHASE_2.md). Design choices are in [DECISIONS.md](DECISIONS.md).
+Tests use fake models, so they need no downloads, GPU or Ollama. Measured results and known limits are in [docs/PHASE_0.md](docs/PHASE_0.md), [docs/PHASE_2.md](docs/PHASE_2.md) and [docs/PHASE_3.md](docs/PHASE_3.md). Design choices are in [DECISIONS.md](DECISIONS.md).
