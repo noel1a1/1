@@ -1,7 +1,8 @@
-"""Zero-shot photo check with CLIP.
+"""Photo checks with CLIP: is damage visible, and is it the item that was ordered?
 
-CLIP places photos and sentences in one shared space, so a photo can be scored against
-sentences such as "a broken mug" without any training on our products.
+CLIP places photos and sentences in one shared space, so damage can be scored against sentences
+such as "a broken mug" without any training on our products. The item is compared with the shop's
+catalogue photo instead, because words cannot tell two mugs apart.
 """
 
 import numpy as np
@@ -10,6 +11,7 @@ import torch
 from PIL import Image
 
 from adrian.domain.models import PhotoCheck
+from adrian.models.item_match import ItemMatcher
 from adrian.settings import Thresholds
 
 DAMAGED = (
@@ -23,17 +25,6 @@ INTACT = (
     "a photo of a brand new {}",
     "a photo of a {} in perfect condition",
     "a photo of an undamaged {}",
-)
-NOT_THE_ITEM = (
-    "a photo of a person",
-    "a photo of a pet",
-    "a photo of food",
-    "a photo of a street",
-    "a photo of an empty room",
-    "a screenshot of text",
-    "a photo of a cardboard box",
-    "a photo of clothes",
-    "a photo of a car",
 )
 
 
@@ -49,14 +40,15 @@ def sharpness(photo: Image.Image) -> float:
 
 
 class ClipPhotoModel:
-    def __init__(self, thresholds: Thresholds, products: list[str]):
+    def __init__(self, thresholds: Thresholds, catalogue: dict[str, Image.Image]):
         self._t = thresholds
-        self._products = products
+        self._matcher = ItemMatcher()
         self._model, _, self._prepare = open_clip.create_model_and_transforms(
             "ViT-B-32", pretrained="laion2b_s34b_b79k"
         )
         self._model.eval()
         self._tokens = open_clip.get_tokenizer("ViT-B-32")
+        self._catalogue = {name: self.vector(photo) for name, photo in catalogue.items()}
 
     def _text(self, prompts: list[str]) -> torch.Tensor:
         features = self._model.encode_text(self._tokens(prompts))
@@ -69,13 +61,15 @@ class ClipPhotoModel:
         return (image / image.norm()).numpy()
 
     def check(self, photo: Image.Image, product: str) -> PhotoCheck:
+        """Fails when the shop has no catalogue photo, which sends the claim to a person."""
+        expected = self._catalogue[product]
         usable = (
             min(photo.size) >= self._t.photo_min_side_px
             and sharpness(photo) >= self._t.photo_min_sharpness
         )
         with torch.inference_mode():
-            image = self._model.encode_image(self._prepare(photo).unsqueeze(0))
-            image = image / image.norm(dim=-1, keepdim=True)
+            vector = self.vector(photo)
+            image = torch.from_numpy(vector).unsqueeze(0)
             scale = self._model.logit_scale.exp()
 
             groups = [
@@ -84,7 +78,5 @@ class ClipPhotoModel:
             sides = torch.stack([g / g.norm() for g in groups])
             damage = (scale * image @ sides.T).softmax(-1)[0, 0].item()
 
-            others = [f"a photo of a {p}" for p in self._products if p != product]
-            names = self._text([f"a photo of a {product}", *others, *NOT_THE_ITEM])
-            match = (scale * image @ names.T).softmax(-1)[0, 0].item()
+        match = float(self._matcher.score(vector, expected)[0])
         return PhotoCheck(usable=usable, damage_score=damage, item_match_score=match)

@@ -1,0 +1,14 @@
+# Catalogue photos for the demo products. The photos are REAL; the shop, prices and orders are not.
+#
+# Source: Amazon Berkeley Objects (c) Amazon.com, CC BY 4.0, unchanged small versions
+#   https://amazon-berkeley-objects.s3.amazonaws.com/index.html
+#   https://creativecommons.org/licenses/by/4.0/
+# DemoKart is fictional and has no link to Amazon.
+#
+# The set has no photo of a smartphone, so that product has none here. Its claims go to a person.
+photos:
+  - {product: ceramic coffee mug, file: mug.jpg, image_id: 41meWxdioVL, listing: B08B4CYZ1W}
+  - {product: wireless earbuds charging case, file: earbuds.jpg, image_id: 616wgj+i3aL, listing: B07YZJ21KH}
+  - {product: glass water bottle, file: bottle.jpg, image_id: 61+vVuWFZgL, listing: B087RZBP2R}
+  - {product: table lamp, file: lamp.jpg, image_id: 51yhpP7qHVL, listing: B07MBFDWS3}
+  - {product: dinner plate, file: plate.jpg, image_id: 51RhEPbfvHL, listing: B0157FD9MS}

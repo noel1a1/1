@@ -2,6 +2,8 @@
 
 from typing import Protocol
 
+from PIL import Image
+
 from adrian.domain.models import Order
 
 
@@ -11,6 +13,8 @@ class IntegrationError(RuntimeError):
 
 class StoreAdapter(Protocol):
     simulated: bool
+
+    def catalogue_photos(self) -> dict[str, Image.Image]: ...
 
     def get_order(self, customer_id: str, order_id: str) -> Order | None: ...
 

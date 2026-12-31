@@ -14,7 +14,7 @@ windows:
 thresholds:
   claim_type_confidence: 0.60
   damage_score: 0.80
-  item_match_score: 0.60
+  item_match_score: 0.8216     # chosen on validation: docs/PHASE_3.md
   photo_min_side_px: 300
   photo_min_sharpness: 15.0
   photo_copy_shortlist: 10     # earlier photos compared in detail

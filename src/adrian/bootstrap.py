@@ -57,8 +57,7 @@ def build(database_url: str | None = None) -> Adrian:
     except Exception as error:  # ADRIAN still runs; messy claims go to a person
         log.warning("Llama is not ready: %s", type(error).__name__)
     shop = DemoStore(company.tenant_id)
-    products = [o.product for c in shop.customers() for o in shop.orders_for(c)]
-    vision = ClipPhotoModel(company.thresholds, products)
+    vision = ClipPhotoModel(company.thresholds, shop.catalogue_photos())
     return Adrian(
         Parts(
             company=company,

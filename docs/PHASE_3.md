@@ -61,16 +61,18 @@ Each product's second photo plays the customer's photo. Rule set beforehand: acc
 
 | Method | Right item accepted | Another type accepted (wrong) | Different item, same type accepted (wrong) |
 |---|---|---|---|
-| Photo against words, 0.60 (**in the app now**) | 65.0% | 2.7% | 65.5% |
+| Photo against words, 0.60 (in the app until 1 January 2027) | 65.0% | 2.7% | 65.5% |
 | Photo against words, 0.9318 | 52.8% (51.0 to 54.6) | 0.8% (0.5 to 1.2) | 53.2% (51.4 to 55.0) |
 | Against the shop's catalogue photo, zero-shot CLIP | 72.2% (70.6 to 73.8) | 0.8% (0.5 to 1.1) | 25.2% (23.6 to 26.8) |
-| **Against the catalogue photo, with a trained layer** | **92.2% (91.1 to 93.1)** | **0.9% (0.6 to 1.3)** | **34.5% (32.8 to 36.3)** |
+| **Against the catalogue photo, with a trained layer (in the app)** | **92.2% (91.1 to 93.1)** | **0.9% (0.6 to 1.3)** | **34.5% (32.8 to 36.3)** |
 
-- Words cannot tell one mug from another, so the app accepts a different mug as readily as the right one.
-- The trained layer accepts far more right photos, but also more look-alikes than plain CLIP (34.5% against 25.2%).
-- **Not in the app yet.** It needs a catalogue photo for each product, which the demo store does not have. That is a design change for the owner to decide.
+- **The trained layer is in the app since 1 January 2027** (owner's decision). It replaced the words, which could not tell one mug from another. Saving it and converting its similarity to a 0 to 1 score changed no result; the limit on that scale is 0.8216.
+- It accepts far more right photos, but also more look-alikes than plain CLIP (34.5% against 25.2%). **About one in three photos of a different item of the same type still passes.**
+- Five of the six demo products have a catalogue photo (`data/demo/catalogue.yaml`). The dataset has no smartphone, so smartphone claims go to a person.
+- Small check on the demo products' own spare photos: 23 of 25 accepted, and 2 of 100 wrong pairings accepted (both a white plate taken for the glass bottle). The bottle was one of the validation products, so this is not independent evidence.
+- The owner's real earbuds case is a different model from the demo one, and is now rejected as the wrong item (scores 0.22 and 0.14).
 - These are catalogue photos of undamaged goods. Phone photos of broken items will probably match less well.
-- The word method was judged with the dataset's own type names, some of them odd ("biss"), which may understate it.
+- The words were judged with the dataset's own type names, some of them odd ("biss"), which may understate it.
 
 ### Bill totals
 

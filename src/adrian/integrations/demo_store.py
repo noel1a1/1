@@ -4,6 +4,7 @@ from datetime import date, timedelta
 from pathlib import Path
 
 import yaml
+from PIL import Image
 
 from adrian.domain.models import Order
 from adrian.settings import ROOT
@@ -27,6 +28,15 @@ class DemoStore:
             )
             self._orders[order.order_id] = order
         self._done: dict[str, str] = {}
+
+    def catalogue_photos(self) -> dict[str, Image.Image]:
+        """The shop's own photo of each product that has one."""
+        folder = ROOT / "data" / "demo"
+        rows = yaml.safe_load((folder / "catalogue.yaml").read_text(encoding="utf-8"))["photos"]
+        return {
+            row["product"]: Image.open(folder / "catalogue" / row["file"]).convert("RGB")
+            for row in rows
+        }
 
     def orders_for(self, customer_id: str) -> list[Order]:
         return [o for o in self._orders.values() if o.customer_id == customer_id]

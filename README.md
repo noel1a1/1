@@ -48,3 +48,7 @@ uv run pytest
 ```
 
 Tests use fake models, so they need no downloads, GPU or Ollama. Measured results and known limits are in [docs/PHASE_0.md](docs/PHASE_0.md), [docs/PHASE_2.md](docs/PHASE_2.md) and [docs/PHASE_3.md](docs/PHASE_3.md). Design choices are in [DECISIONS.md](DECISIONS.md).
+
+## Credits
+
+Catalogue photos of the demo products come from [Amazon Berkeley Objects](https://amazon-berkeley-objects.s3.amazonaws.com/index.html), © Amazon.com, [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/). Each one is listed in [catalogue.yaml](data/demo/catalogue.yaml). DemoKart has no link to Amazon.

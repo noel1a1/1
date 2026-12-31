@@ -36,3 +36,6 @@
 | 32 | The risk model is trained on invented claims and says so wherever its score is shown | No public data links claims to confirmed abuse | Presenting its scores as fraud detection |
 | 33 | Risk is checked last, just before a payout | With the real models, an unclear photo raised the score and skipped the question a customer should get | Checking risk before anything else |
 | 34 | Item match stays on words at 0.60 until the owner decides on catalogue photos | A trained layer on catalogue photos accepts 92% of right photos against 65%, but the demo store has no catalogue photos | Raising the limit to 0.93, which turns away about half of the right photos |
+| 35 | Replaces 34: the item is matched to the shop's catalogue photo through a trained layer | Owner's decision. 92% of right photos accepted against 65%, and 0.9% of other types against 2.7% | Words; plain CLIP, which accepts fewer look-alikes (25% against 35%) but only 72% of right photos |
+| 36 | A product with no catalogue photo sends its photo claims to a person | Rule 4. The match cannot be checked, and a better photo from the customer would not help | Falling back to words; asking for a clearer photo |
+| 37 | The match score is put on a 0 to 1 scale | The risk model and the reviewer's screen read it, and raw similarity of 0.24 would look like a poor match | Showing raw similarity |
