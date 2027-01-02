@@ -75,3 +75,4 @@
 | 71 | MLflow records runs in one local file, in its own optional group | Tracking and a registry with nothing to host, and ADRIAN itself does not need it | A tracking server; a hosted service |
 | 72 | Models trained on Llama's claims carry "Llama" at the start of their name | Meta's licence requires it once a model is shared | Leaving the name for later |
 | 73 | Docker files are written but marked as not run | Docker does not start on this computer. CI builds the image once the code is pushed | Calling them tested |
+| 74 | Real damage stays unmeasured, and every report says so | Owner's decision, 2 January 2027 | Amazon customers' photos, which have no licence; 20 quick photos by the owner |

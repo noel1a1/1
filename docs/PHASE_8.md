@@ -90,7 +90,7 @@ All 455 tests pass on SQLite in a clean copy of the repository, and again on a r
 
 ## Only the owner can do these
 
-1. Take the damage photos: [DAMAGE_PHOTOS.md](collection/DAMAGE_PHOTOS.md). About 20 minutes.
+1. Damage photos: **left unmeasured, owner's decision on 2 January 2027.** The [guide](collection/DAMAGE_PHOTOS.md) stays in case that changes.
 2. Accept the terms for [Svarah](https://huggingface.co/datasets/ai4bharat/Svarah), the real Indian English speech.
 3. Check the labels in `data/synthetic/label_check.csv`.
 4. Repair Docker Desktop, so the Docker files can be tried.
