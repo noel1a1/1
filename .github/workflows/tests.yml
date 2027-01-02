@@ -16,7 +16,7 @@ jobs:
         database: [sqlite, postgresql]
     services:
       postgres:
-        image: postgres:16  # the same version as the runner's pg_dump, for the backup tests
+        image: postgres:18  # the same version as the runner's pg_dump, for the backup tests
         env:
           POSTGRES_PASSWORD: only-for-tests
         ports: ["5432:5432"]
@@ -61,7 +61,6 @@ jobs:
   image:
     runs-on: ubuntu-latest
     timeout-minutes: 40
-    needs: [python, screens]
     steps:
       - uses: actions/checkout@v4
       - run: docker build -t adrian .

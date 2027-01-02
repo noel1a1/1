@@ -5,6 +5,7 @@ import json
 import os
 import time
 from pathlib import Path
+from types import SimpleNamespace
 
 import httpx
 import pytest
@@ -18,6 +19,7 @@ from adrian.models.llama import ask
 from adrian.service.intake import receive
 from adrian.service.monitor import DAY, health
 from adrian.service.worker import Worker
+from adrian.storage import backup
 from adrian.storage.backup import BackupError, restore, save
 from adrian.storage.control import Control
 from adrian.storage.jobs import MAX_ATTEMPTS
@@ -165,6 +167,16 @@ def test_nothing_is_ever_overwritten(world, database, tmp_path, pg_tools):
         restore(file, database)
     with pytest.raises(BackupError):
         restore(tmp_path / "missing", database)
+
+
+def test_client_programs_newer_than_the_server_are_explained(monkeypatch):
+    said = b'ERROR: unrecognized configuration parameter "transaction_timeout"'
+    monkeypatch.setattr(backup, "_tool", lambda name: name)
+    monkeypatch.setattr(
+        backup.subprocess, "run", lambda *_, **__: SimpleNamespace(returncode=1, stderr=said)
+    )
+    with pytest.raises(BackupError, match="ADRIAN_PG_BIN"):
+        backup._run("pg_restore", sa.make_url("postgresql://a@localhost/b"))
 
 
 def test_the_command_explains_a_problem(tmp_path, monkeypatch, capsys):

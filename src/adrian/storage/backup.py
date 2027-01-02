@@ -43,7 +43,13 @@ def _run(name: str, url: sa.URL, *args: str) -> None:
         [_tool(name), "--dbname", where, *args], capture_output=True, env=os.environ | secret
     )
     if done.returncode:
-        raise BackupError(f"{name} failed: {done.stderr.decode(errors='replace')[-300:]}")
+        problem = done.stderr.decode(errors="replace")[-300:]
+        if "unrecognized configuration parameter" in problem:  # nothing was restored
+            problem += (
+                " The PostgreSQL client programs are newer than the database server. Use ones of the"
+                " same version, and name their folder in ADRIAN_PG_BIN."
+            )
+        raise BackupError(f"{name} failed: {problem}")
 
 
 def save(database: str, file: Path) -> None:

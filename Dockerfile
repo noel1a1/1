@@ -7,13 +7,15 @@ COPY web/ ./
 ENV NEXT_TELEMETRY_DISABLED=1
 RUN npm run build
 
-FROM python:3.12-slim
+FROM python:3.12-slim-trixie
 COPY --from=ghcr.io/astral-sh/uv:0.9 /uv /bin/uv
 ENV UV_COMPILE_BYTECODE=1 UV_LINK_MODE=copy PYTHONUNBUFFERED=1 PATH="/app/.venv/bin:$PATH" \
     HF_HOME=/models/hf ADRIAN_MODELS_DIR=/models/trained ADRIAN_DATA_DIR=/data \
     ADRIAN_HOST=0.0.0.0
+# postgresql-client: backups. Its version, 17, must match the database in compose.yaml.
 # libgomp: XGBoost and scikit-learn. libgl and glib: OpenCV as RapidOCR installs it.
 RUN apt-get update && apt-get install -y --no-install-recommends libgomp1 libgl1 libglib2.0-0 \
+    postgresql-client-17 \
     && rm -rf /var/lib/apt/lists/*
 WORKDIR /app
 COPY pyproject.toml uv.lock README.md ./
