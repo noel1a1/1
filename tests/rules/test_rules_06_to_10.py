@@ -107,7 +107,7 @@ def test_rule_08_other_customers_case_is_hidden(world):
 
 def test_rule_08_companies_are_separate(world):
     case_id = world.send().case_id
-    other = Store(str(world.store.engine.url), "another-company")
+    other = Store(world.store.engine, "another-company")
     assert other.get_case(case_id, "C-01") is None
     assert other.list_cases() == [] and other.read_audit(case_id) == []
     assert other.compensation_for("DK-1001") is None
