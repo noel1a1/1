@@ -35,7 +35,7 @@ No public dataset we found contains real customer claims labelled damaged, wrong
 |---|---|
 | Damaged_Parcel_boxes (Hugging Face, "MIT") | Lists only file paths, and the names look like stock-photo sites, so the uploader probably could not grant that licence |
 | hblim/customer-complaints | Written by ChatGPT; different categories |
-| Amazon Reviews 2023 | No licence stated on its Hugging Face page; 1.5 TB in storage |
+| Amazon Reviews 2023, including customers' photos | No licence: its makers say they cannot give one. The photos belong to the reviewers, and are only links to Amazon, whose terms forbid automated collection. Checked again on 2 January 2027 for damage photos |
 | IndicVoices | 3.3 TB in storage, far more than we need |
 | Roboflow damaged-box sets | Origin of the images not established |
 
