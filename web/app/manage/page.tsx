@@ -1,6 +1,6 @@
 "use client";
 import { useCallback, useState } from "react";
-import { Problem, Shell, api, percent, plain, rupees, useMe, usePolling, when } from "../lib";
+import { Problem, Shell, Tile, api, percent, plain, rupees, useMe, usePolling, when } from "../lib";
 
 type Level = { claim_type: string; level: number; reviewed: number; wrong: number; wrong_range: [number, number]; why_not_up: string | null; changed_at: string; changed_by: string; can_pay: boolean };
 type Rules = Record<"auto_limit_rupees" | "damaged_days" | "damage_score" | "item_match_score" | "risk_score" | "max_questions", number>;
@@ -25,14 +25,18 @@ export default function Manage() {
   if (!me || !o) return <p className="loading">{problem || "Loading…"}</p>;
   return (
     <Shell me={me}>
-      <section className={`switch ${o.stopped ? "stopped" : ""}`}>
-        <div><h1>{o.stopped ? "Automatic actions are stopped" : "Automatic actions are on"}</h1>
-          <p>{o.stopped ? "Every payout goes to a person. ADRIAN still answers and collects evidence." : "Stopping sends every payout to a person at once, including claims being read now."}</p></div>
-        <button className={o.stopped ? "" : "danger"} onClick={() => put("stop", { stopped: !o.stopped })}>{o.stopped ? "Start again" : "Stop all payouts"}</button>
-      </section>
+      <div className="lead">
+        <section className={`hero switch ${o.stopped ? "stopped" : ""}`}>
+          <div><h1>{o.stopped ? "Automatic actions are stopped" : "Automatic actions are on"}</h1>
+            <p>{o.stopped ? "Every payout goes to a person. ADRIAN still answers and collects evidence." : "Stopping sends every payout to a person at once, including claims being read now."}</p></div>
+          <button onClick={() => put("stop", { stopped: !o.stopped })}>{o.stopped ? "Start again" : "Stop all payouts"}</button>
+        </section>
+        <Cases counts={o.cases} />
+      </div>
       <Problem text={problem} />
-      <p className="counts">{Object.entries(o.cases).map(([k, n]) => <span key={k}><b>{n}</b> {STATE[k] ?? plain(k)}</span>)}{!Object.keys(o.cases).length && "No cases yet."}</p>
+      <HealthPart h={o.health} />
 
+      <section className="panel">
       <h2>How far ADRIAN may act alone</h2>
       <p className="hint">A level goes up only after enough reviewed cases with a low wrong rate, and only when you approve. It drops by itself when people disagree too often.</p>
       <div className="cards">{o.levels.map((l) => (
@@ -47,33 +51,48 @@ export default function Manage() {
             <button className="quiet" disabled={l.level === 0} onClick={() => put("level", { claim_type: l.claim_type, direction: "down" })}>Move down</button></div>
           {l.why_not_up && l.level < 3 && <small>Not yet: {l.why_not_up}.</small>}
         </article>))}</div>
-      <HealthPart h={o.health} />
+      </section>
       <Learned versions={o.learned} use={(version) => put("learned", { version })} />
       <Simulator rules={o.rules} />
     </Shell>
   );
 }
 
+const SHADE: Record<string, string> = { with_person: "#4da3ff", waiting_for_customer: "#d6ebff", closed: "#2f5fd0", deciding: "#8be4f5" };
+
+function Cases({ counts }: { counts: Record<string, number> }) {
+  const all = Object.entries(counts), total = all.reduce((sum, [, n]) => sum + n, 0);
+  let from = 0;
+  const parts = all.map(([k, n]) => { const start = from; from += (n / total) * 100; return `${SHADE[k] ?? "#8fa8ff"} ${start}% ${from}%`; });
+  return (
+    <section className="panel"><h2>Cases</h2>
+      <div className="ring">
+        <div className="circle" style={{ background: total ? `conic-gradient(${parts.join(", ")})` : "#ffffff26" }}><div><b>{total}</b><small>in all</small></div></div>
+        <ul>{all.map(([k, n]) => <li key={k}><i style={{ background: SHADE[k] ?? "#8fa8ff" }} /><span><b>{n}</b> {STATE[k] ?? plain(k)}</span></li>)}{!total && <li>No cases yet.</li>}</ul>
+      </div>
+    </section>
+  );
+}
+
 function HealthPart({ h }: { h: Health }) {
-  const rows: [string, string][] = !h.claims ? [] : [
-    ["Messages handled", String(h.claims)], ["Usual time", `${h.typical_seconds} s`], ["Slowest 1 in 20", `${h.slow_seconds} s or more`],
-    ["Longest waits, 1 in 20", `${h.slow_wait} s or more`], ["Sent to a person", percent(h.to_person_share)],
-    ["Something failed", `${percent(h.failing_share)}${Object.keys(h.failures).length ? ` (${Object.entries(h.failures).map(([k, n]) => `${k} ${n}`).join(", ")})` : ""}`],
-    ["Cost of computing", h.rupees_per_claim ? `₹${h.rupees_per_claim} each` : "₹0, on your own computer"],
-    ["Change from the 4 weeks before", h.drift ? `claim types ${h.drift.claim_types}, certainty ${h.drift.sure} (0 is no change)` : "Not enough messages to compare"],
-  ];
   return (
     <section>
       <h2>Health over the last 7 days</h2>
       {h.alerts.map((a) => <p key={a} role="alert" className="problem">{a}</p>)}
-      {!h.claims ? <p>No messages handled yet.</p> : <dl className="facts">{rows.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl>}
+      {!h.claims ? <p>No messages handled yet.</p> : <div className="tiles">
+        <Tile label="Messages handled" icon="chat" value={h.claims}>{h.drift ? `Change from the 4 weeks before: claim types ${h.drift.claim_types}, certainty ${h.drift.sure} (0 is none)` : "Too few to compare with the 4 weeks before"}</Tile>
+        <Tile label="Usual time" icon="clock" value={`${h.typical_seconds} s`}>Slowest 1 in 20: {h.slow_seconds} s or more. Longest waits: {h.slow_wait} s or more</Tile>
+        <Tile label="Sent to a person" icon="person" value={percent(h.to_person_share)} />
+        <Tile label="Something failed" icon="alert" value={percent(h.failing_share)}>{Object.entries(h.failures).map(([k, n]) => `${k} ${n}`).join(", ")}</Tile>
+        <Tile label="Cost of computing" icon="coin" value={h.rupees_per_claim ? `₹${h.rupees_per_claim}` : "₹0"}>{h.rupees_per_claim ? "for each message" : "On your own computer"}</Tile>
+      </div>}
     </section>
   );
 }
 
 function Learned({ versions, use }: { versions: Version[]; use: (version: number | null) => void }) {
   return (
-    <section>
+    <section className="panel">
       <h2>What ADRIAN learned from your reviewers</h2>
       <p className="hint">When its two models disagree about the kind of claim, ADRIAN can lean on claim types your reviewers confirmed. Each version has passed a fixed exam. You choose which one is used, and can go back at any time.</p>
       {!versions.length ? <p>No version yet. Reviewers teach ADRIAN by choosing the real problem when they decide a case.</p> :
@@ -96,7 +115,7 @@ function Simulator({ rules }: { rules: Rules }) {
   };
   const actions = result ? [...new Set([...Object.keys(result.before), ...Object.keys(result.after)])].sort() : [];
   return (
-    <section>
+    <section className="panel">
       <h2>Try different rules on past claims</h2>
       <p className="hint">This replays recorded claims through the real rule checker. Nothing is changed, sent or paid. It cannot know what customers would have answered to a different question.</p>
       <form className="rules" onSubmit={(e) => { e.preventDefault(); run(); }}>

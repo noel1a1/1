@@ -10,3 +10,6 @@ its name must also start with "Llama".
 Catalogue photos in data/demo/catalogue come from Amazon Berkeley Objects,
 (c) Amazon.com, CC BY 4.0. models/item_match.npz was trained on that dataset.
 https://amazon-berkeley-objects.s3.amazonaws.com/index.html
+
+The screens use copies of those catalogue photos (web/public/products) and the Poppins font,
+(c) The Poppins Project Authors, SIL Open Font License 1.1. https://openfontlicense.org

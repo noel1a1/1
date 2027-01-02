@@ -1,6 +1,7 @@
 "use client";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
+import { Icon, IconName } from "./icons";
 
 export type Me = { name: string; role: "customer" | "reviewer" | "manager"; company: string; notice: string | null };
 
@@ -54,23 +55,52 @@ export function usePolling(load: () => void, ms: number | null) {
   }, [load, ms]);
 }
 
-export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
-  const router = useRouter();
-  const leave = async () => { await api("sign-out", "POST").catch(() => null); router.replace("/"); };
+export function Logo() {
   return (
-    <>
-      <header>
-        <strong>{me.company}</strong><span className="by">claims by ADRIAN</span>
-        <nav>
-          {me.role === "manager" && <><a href="/manage">Console</a><a href="/review">Cases</a></>}
-          <span className="who">{me.name}, {me.role}</span>
-          <button className="quiet" onClick={leave}>Sign out</button>
-        </nav>
-      </header>
-      <main>{children}</main>
-      <footer>{me.company} is a fictional demo store. Customers, orders and refunds are invented, and no money moves.</footer>
-    </>
+    <svg className="logo" viewBox="0 0 42 42" aria-hidden="true">
+      <path d="M4 14L21 5l17 9v15l-17 9-17-9z" fill="#4da3ff" /><path d="M4 14l17 9 17-9M21 23v15" stroke="#0a2143" strokeWidth="2.600" fill="none" />
+    </svg>
   );
+}
+
+/** A person's first letter in a circle, coloured by role. */
+export function Face({ name, role }: { name: string; role: string }) {
+  return <span className={`face ${role}`} aria-hidden="true">{name[0]}</span>;
+}
+
+const PLACES: Record<Me["role"], [string, string, IconName][]> = {
+  customer: [["/chat", "Claims", "chat"]],
+  reviewer: [["/review", "Cases", "cases"]],
+  manager: [["/manage", "Console", "console"], ["/review", "Cases", "cases"]],
+};
+
+export function Shell({ me, children }: { me: Me; children: React.ReactNode }) {
+  const router = useRouter(), path = usePathname();
+  const leave = async () => { await api("sign-out", "POST").catch(() => null); router.replace("/"); };
+  const hour = new Date().getHours();
+  return (
+    <div className="app">
+      <nav className="rail" aria-label="Main">
+        <Logo />
+        {PLACES[me.role].map(([to, label, icon]) => (
+          <a key={to} href={to} className={path.startsWith(to) ? "here" : ""} aria-current={path.startsWith(to) ? "page" : undefined}><Icon name={icon} />{label}</a>))}
+        <button onClick={leave}><Icon name="out" />Sign out</button>
+      </nav>
+      <div className="inside">
+        <header className="top">
+          <p>Good {hour < 12 ? "morning" : hour < 17 ? "afternoon" : "evening"}, <b>{me.name[0].toUpperCase() + me.name.slice(1)}</b></p>
+          <span className="chip">{me.company} · {me.role}</span><Face name={me.name} role={me.role} />
+        </header>
+        <main>{children}</main>
+        <footer>Claims by ADRIAN. {me.company} is a fictional demo store. Customers, orders and refunds are invented, and no money moves. Product photos: Amazon Berkeley Objects, CC BY 4.0.</footer>
+      </div>
+    </div>
+  );
+}
+
+/** One number on a bright tile. Colours only tell tiles apart. */
+export function Tile({ label, icon, value, children }: { label: string; icon: IconName; value: React.ReactNode; children?: React.ReactNode }) {
+  return <div className="tile"><span>{label}<Icon name={icon} /></span><strong>{value}</strong>{children && <small>{children}</small>}</div>;
 }
 
 export function Problem({ text }: { text: string }) {

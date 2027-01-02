@@ -74,5 +74,6 @@
 | 70 | That classifier does not replace DistilBERT, although it scored higher on the test (0.84 against 0.78) | Switching because of a test score is choosing on the test | Swapping them |
 | 71 | MLflow records runs in one local file, in its own optional group | Tracking and a registry with nothing to host, and ADRIAN itself does not need it | A tracking server; a hosted service |
 | 72 | Models trained on Llama's claims carry "Llama" at the start of their name | Meta's licence requires it once a model is shared | Leaving the name for later |
-| 73 | Docker files are written but marked as not run | Docker does not start on this computer. CI builds the image once the code is pushed | Calling them tested |
+| 73 | The Docker image is checked on GitHub, and `compose.yaml` is marked as not run | Docker does not start on this computer | Calling the full setup tested |
 | 74 | Real damage stays unmeasured, and every report says so | Owner's decision, 2 January 2027 | Amazon customers' photos, which have no licence; 20 quick photos by the owner |
+| 75 | One look for all screens: a blue glass window, with no separate light and dark versions | Owner's choice, 2 January 2027. The font and photos are served by ADRIAN itself | The plain teal screens; a maroon version |

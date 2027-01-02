@@ -44,7 +44,7 @@ These are DemoKart's accounts. The second store, Nestly, has `nadia`, `omar` and
 
 If you rebuild the screens while ADRIAN is running, restart it. It only allows the scripts it saw when it started.
 
-**With Docker:** `docker compose up --build` is meant to start everything, including PostgreSQL and Ollama. It has not been run yet, because Docker does not start on the computer ADRIAN was built on.
+**With Docker:** `docker compose up --build` is meant to start everything, including PostgreSQL and Ollama. GitHub builds the image and checks that the web service answers, but the full setup has not been run yet, because Docker does not start on the computer ADRIAN was built on.
 
 ### Better models, optional
 

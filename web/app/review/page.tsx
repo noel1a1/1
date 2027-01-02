@@ -1,6 +1,7 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { Problem, Shell, api, percent, plain, rupees, useMe, usePolling, when } from "../lib";
+import { Product } from "../icons";
+import { Problem, Shell, Tile, api, percent, plain, rupees, useMe, usePolling, when } from "../lib";
 
 type Row = { case_id: string; order_id: string; complaint: string; created_at: string; why?: string; decided?: string; busy?: boolean };
 type Queue = { waiting: Row[]; checks: Row[] };
@@ -35,23 +36,23 @@ export default function Review() {
   if (!me) return <p className="loading">Loading…</p>;
   const list = (rows: Row[], empty: string) => rows.length ? (
     <ul className="list">{rows.map((r) => (
-      <li key={r.case_id}><button className={r.case_id === open ? "on" : ""} onClick={() => setOpen(r.case_id)}>
+      <li key={r.case_id}><button className={r.case_id === open ? "on" : ""} onClick={() => setOpen(r.case_id)}><span className="words">
         <b>{r.complaint || "No words, see the photo"}</b>
         <span>{r.why ? <em className={r.why === "safety" || r.why === "legal" ? "urgent" : ""}>{r.why}</em> : `ADRIAN chose ${r.decided}`} · {r.order_id} · {when(r.created_at)}</span>
-      </button></li>))}
+      </span></button></li>))}
     </ul>) : <p className="hint">{empty}</p>;
   return (
     <Shell me={me}>
       <div className="two">
         <aside>
           <Problem text={problem} />
-          <h2>Waiting for a decision{queue && ` (${queue.waiting.length})`}</h2>
-          {queue && list(queue.waiting, "Nothing is waiting. New cases appear here by themselves.")}
-          <h2>Check an automatic decision{queue && ` (${queue.checks.length})`}</h2>
-          {queue && list(queue.checks, "Nothing to check. About one in ten automatic decisions is picked.")}
+          <div><h2>Waiting for a decision{queue && ` (${queue.waiting.length})`}</h2>
+          {queue && list(queue.waiting, "Nothing is waiting. New cases appear here by themselves.")}</div>
+          <div><h2>Check an automatic decision{queue && ` (${queue.checks.length})`}</h2>
+          {queue && list(queue.checks, "Nothing to check. About one in ten automatic decisions is picked.")}</div>
         </aside>
         {open ? <Detail key={open} id={open} manager={me.role === "manager"} check={!!queue?.checks.some((c) => c.case_id === open)} changed={load} />
-          : <section className="blank"><p>Choose a case. The most urgent are at the top: safety, legal, long waits, then upset customers.</p></section>}
+          : <section className="panel blank"><p>Choose a case. The most urgent are at the top: safety, legal, long waits, then upset customers.</p></section>}
       </div>
     </Shell>
   );
@@ -78,11 +79,8 @@ function Detail({ id, manager, check, changed }: { id: string; manager: boolean;
   if (!r) return <section><Problem text={problem} /><p className="loading">Loading…</p></section>;
   const e = r.decision?.evidence, waiting = r.case.status === "with_person", unsettled = r.payment && r.payment.status !== "done";
   const facts: [string, React.ReactNode][] = e ? [
-    ["Claim type", `${e.claim_type}${e.claim_confidence < 0.6 ? " (unsure)" : ""}`],
-    ["Customer wants", e.preference ?? "not said"],
-    ["Photo", e.photo ? (e.photo.usable ? `damage ${percent(e.photo.damage_score)}, right item ${percent(e.photo.item_match_score)}` : "not clear enough") : "none"],
     ["Bill", e.bill ? (e.bill.total_paise === null ? "could not be read" : `${rupees(e.bill.total_paise)}, ${e.bill.matches_order ? "matches" : "differs from"} the order`) : "none"],
-    ["Risk score", e.risk ? <>{percent(e.risk.score)}{e.risk.reasons.length > 0 && `: ${e.risk.reasons.join(", ")}`}<small> Trained on invented claims. A reason to look, not proof.</small></> : "not checked"],
+    ["Risk score based on", e.risk ? <>{e.risk.reasons.join(", ") || "nothing in particular"}<small> Trained on invented claims. A reason to look, not proof.</small></> : "not checked"],
     ["Policies found", e.policies.map((p) => `${p.section_id} ${p.title} (${p.version})`).join("; ") || "none"],
     ["Raised", e.flags.map(plain).join(", ") || "nothing"],
     ["Why it went this way", r.decision!.ruling.reasons.join(", ")],
@@ -92,10 +90,13 @@ function Detail({ id, manager, check, changed }: { id: string; manager: boolean;
   ] : [];
   return (
     <section className="detail" ref={top}>
-      <h1>{r.order?.product ?? r.case.order_id}</h1>
-      <p>{r.case.case_id} · {r.case.order_id} · {r.order && `${rupees(r.order.amount_paise)} · ${r.order.delivered_on ? `delivered ${r.order.delivered_on}` : "not delivered"} · ${r.order.in_stock ? "in stock" : "out of stock"}`}</p>
-      <blockquote>{r.case.complaint || "No words were kept."}</blockquote>
-      {r.case.photo_hash && <img src={`/api/review/cases/${id}/photo`} alt="Photo sent by the customer" onError={(x) => { x.currentTarget.style.display = "none"; }} />}
+      <div className="hero"><div>
+        <h1>{r.order?.product ?? r.case.order_id}</h1>
+        <blockquote>{r.case.complaint || "No words were kept."}</blockquote>
+        <div className="row">{r.order && <><span className="chip bright">{rupees(r.order.amount_paise)}</span>
+          <span className="chip">{r.order.delivered_on ? `Delivered ${r.order.delivered_on}` : "Not delivered"}</span><span className="chip">{r.order.in_stock ? "In stock" : "Out of stock"}</span></>}
+          <span className="chip">{r.case.order_id}</span><span className="chip">{r.case.case_id}</span></div></div>
+        {r.order && <Product name={r.order.product} />}</div>
 
       {r.proposal_hidden && <p className="note">ADRIAN is in shadow mode for this kind of claim. It has an answer, shown after you decide, so that it can be compared fairly.</p>}
       {r.proposed && <p className="note">ADRIAN {waiting ? "would choose" : "chose"}: <b>{r.proposed}</b>.</p>}
@@ -128,13 +129,27 @@ function Detail({ id, manager, check, changed }: { id: string; manager: boolean;
       <Problem text={problem} />
       {r.payment && r.payment.status === "done" && <p>Paid: {r.payment.action}, {rupees(r.payment.amount_paise)}, {r.payment.reference}</p>}
 
-      {!!facts.length && <><h2>What ADRIAN found</h2><dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></>}
-      <h2>Conversation</h2>
-      <ol className="lines">{r.messages.map((m) => <li key={m.message_id}><small>{m.sender} · {when(m.at)}</small><p>{m.text}</p></li>)}</ol>
-      {waiting && <form className="send" onSubmit={(x) => { x.preventDefault(); act("message", { text: words }); }}>
-        <label htmlFor="words">Write to the customer</label><textarea id="words" rows={2} maxLength={2000} value={words} onChange={(x) => setWords(x.target.value)} />
-        <div className="row"><button className="quiet" disabled={busy || !words.trim()}>Send message</button></div></form>}
-      <details><summary>Audit log ({r.trail.length})</summary>
+      {e && <div className="tiles">
+        <Tile label="Claim type" icon="tag" value={e.claim_type}>{e.claim_confidence < 0.6 ? "ADRIAN is unsure" : "ADRIAN is sure"}</Tile>
+        <Tile label="Customer wants" icon="chat" value={e.preference ?? "Not said"} />
+        <Tile label="Damage in photo" icon="eye" value={e.photo?.usable ? percent(e.photo.damage_score) : e.photo ? "Unclear" : "No photo"}>{e.photo?.usable && "How sure the model is"}</Tile>
+        <Tile label="Right item" icon="check" value={e.photo?.usable ? percent(e.photo.item_match_score) : "Not checked"}>{e.photo?.usable && "Match with the shop's photo"}</Tile>
+        <Tile label="Risk score" icon="shield" value={e.risk ? percent(e.risk.score) : "Not checked"}>{e.risk && "Not proof of anything"}</Tile>
+      </div>}
+      <div className="beside">
+        <div>
+          {r.case.photo_hash && <img className="sent" src={`/api/review/cases/${id}/photo`} alt="Photo sent by the customer" onError={(x) => { x.currentTarget.style.display = "none"; }} />}
+          {!!facts.length && <div className="panel"><h2>What ADRIAN found</h2><dl>{facts.map(([k, v]) => <div key={k}><dt>{k}</dt><dd>{v}</dd></div>)}</dl></div>}
+        </div>
+        <div className="panel">
+          <h2>Conversation</h2>
+          <ol className="lines">{r.messages.map((m) => <li key={m.message_id} className={m.sender}><small>{m.sender === "adrian" ? "ADRIAN" : plain(m.sender)} · {when(m.at)}</small><p>{m.text || "No words"}</p></li>)}</ol>
+          {waiting && <form className="send" onSubmit={(x) => { x.preventDefault(); act("message", { text: words }); }}>
+            <label htmlFor="words">Write to the customer</label><textarea id="words" rows={2} maxLength={2000} value={words} onChange={(x) => setWords(x.target.value)} />
+            <div className="row"><button className="go" disabled={busy || !words.trim()}>Send message</button></div></form>}
+        </div>
+      </div>
+      <details className="panel"><summary>Audit log ({r.trail.length})</summary>
         {r.trail.map((t, i) => <div key={i} className="trail"><b>{plain(t.event)}</b> <small>{when(t.at)}</small><pre>{JSON.stringify(t.detail, null, 2)}</pre></div>)}</details>
     </section>
   );

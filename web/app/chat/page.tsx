@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { Icon, Product } from "../icons";
 import { Problem, STATUS, Shell, api, rupees, useMe, usePolling, when } from "../lib";
 
 type Order = { order_id: string; product: string; amount_paise: number; delivered_on: string | null };
@@ -38,20 +39,25 @@ export default function Chat() {
     <Shell me={me}>
       <div className="two">
         <aside>
-          <h2>Your orders</h2>
+          <div><h2>Your orders</h2>
           <ul className="list">{orders.map((o) => (
             <li key={o.order_id}><button className={o === order ? "on" : ""} onClick={() => setOrder(o)}>
-              <b>{o.product}</b><span>{rupees(o.amount_paise)} · {o.delivered_on ? `delivered ${o.delivered_on}` : "on its way"}</span>
-              <span>{o.order_id}{cases.some((c) => c.order_id === o.order_id) && ` · ${STATUS[cases.find((c) => c.order_id === o.order_id)!.status]}`}</span>
+              <Product name={o.product} /><span className="words"><b>{o.product}</b><span>{rupees(o.amount_paise)} · {o.delivered_on ? `delivered ${o.delivered_on}` : "on its way"}</span>
+              <span>{o.order_id}{cases.some((c) => c.order_id === o.order_id) && ` · ${STATUS[cases.find((c) => c.order_id === o.order_id)!.status]}`}</span></span>
             </button></li>))}
-          </ul>
+          </ul></div>
           <MyData />
         </aside>
-        <section className="talk">
+        <section>
           <Problem text={problem} />
-          {order && <h1>{order.product}</h1>}
+          {order && <div className="hero"><div>
+            <h1>{order.product}</h1>
+            <div className="row"><span className="chip bright">{rupees(order.amount_paise)}</span><span className="chip">{order.delivered_on ? `Delivered ${order.delivered_on}` : "On its way"}</span>
+              {shown && <span className="chip">{STATUS[shown.status]}</span>}</div></div>
+            <Product name={order.product} /></div>}
+          <div className="panel">
           {!shown && <p className="hint">What went wrong? You can type in English, record a message, or add a photo. Say whether you want a refund or a replacement.</p>}
-          <ol aria-live="polite">{shown?.messages.map((m) => (
+          <ol className="lines" aria-live="polite">{shown?.messages.map((m) => (
             <li key={m.message_id} className={m.sender}>
               <small>{SENDER[m.sender]} · {when(m.at)}</small>
               <p>{m.text || (m.attached.includes("audio") ? "Voice message" : "No words")}</p>
@@ -60,6 +66,7 @@ export default function Chat() {
             {shown?.busy && <li className="adrian working"><p>Checking your claim. This can take a minute.</p></li>}
           </ol>
           {order && <Send order={order} caseId={caseId} busy={!!shown?.busy} sent={(id) => { setProblem(""); setCaseId(id); loadCases(); api<Talk>(`cases/${id}`).then(setTalk); }} />}
+          </div>
         </section>
       </div>
     </Shell>
@@ -102,7 +109,7 @@ function Send({ order, caseId, busy, sent }: { order: Order; caseId: string | nu
     } catch { setProblem("The microphone isn't available. You can type instead."); }
   };
   const pick = (kind: string, label: string) => (
-    <label className="pick">{files[kind] ? `${label} added` : `Add ${label.toLowerCase()}`}
+    <label className="pick"><Icon name={kind === "photo" ? "photo" : "bill"} />{files[kind] ? `${label} added` : `Add ${label.toLowerCase()}`}
       <input type="file" accept="image/jpeg,image/png,image/webp" onChange={(e) => { const f = e.target.files?.[0]; if (f) setFiles({ ...files, [kind]: f }); e.target.value = ""; }} />
     </label>
   );
@@ -113,12 +120,12 @@ function Send({ order, caseId, busy, sent }: { order: Order; caseId: string | nu
       <textarea id="text" rows={3} maxLength={2000} value={text} onChange={(e) => setText(e.target.value)} />
       <div className="row">
         {pick("photo", "Photo")}{pick("bill", "Bill")}
-        <button type="button" className="quiet" onClick={record}>{recording ? "Stop recording" : files.audio ? "Record again" : "Record"}</button>
+        <button type="button" className="quiet" onClick={record}><Icon name={recording ? "stop" : "voice"} />{recording ? "Stop recording" : files.audio ? "Record again" : "Record"}</button>
         {!!Object.keys(files).length && <button type="button" className="quiet" onClick={() => setFiles({})}>Remove files</button>}
-        <button disabled={busy || sending || empty || recording}>{sending ? "Sending…" : "Send"}</button>
+        <button className="go" disabled={busy || sending || empty || recording}><Icon name="send" />{sending ? "Sending…" : "Send"}</button>
       </div>
       <Problem text={problem} />
-      <button type="button" className="link" disabled={busy || sending} onClick={() => send("I want to talk to a person", {})}>Talk to a person</button>
+      <div><button type="button" className="link" disabled={busy || sending} onClick={() => send("I want to talk to a person", {})}>Talk to a person</button></div>
     </form>
   );
 }
@@ -126,7 +133,7 @@ function Send({ order, caseId, busy, sent }: { order: Order; caseId: string | nu
 function Notice({ text, done }: { text: string; done: () => void }) {
   const [problem, setProblem] = useState("");
   return (
-    <section className="notice"><h1>Before you start</h1><p>{text}</p><Problem text={problem} />
+    <section className="panel notice"><h1>Before you start</h1><p>{text}</p><Problem text={problem} />
       <button onClick={() => api("notice", "POST").then(done).catch((e) => setProblem(e.message))}>I understand, continue</button>
     </section>
   );
@@ -147,7 +154,7 @@ function MyData() {
     .then((r) => setTold(`Your messages and photos were erased from ${r.erased} closed ${r.erased === 1 ? "claim" : "claims"}.`))
     .catch((e) => setTold(e.message)).finally(() => setSure(false));
   return (
-    <details><summary>Your data</summary>
+    <details className="panel"><summary>Your data</summary>
       <p><button className="quiet" onClick={take}>Download my data</button></p>
       <p>{sure
         ? <><button className="danger" onClick={erase}>Erase for good</button> <button className="quiet" onClick={() => setSure(false)}>Keep it</button></>

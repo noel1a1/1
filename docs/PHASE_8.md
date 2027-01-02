@@ -60,13 +60,12 @@ Retraining the four small models gave exactly the files already in use.
 
 ## Checks
 
-All 455 tests pass on SQLite in a clean copy of the repository, and again on a real PostgreSQL. In the running app, every screen was tried in the browser, and again at phone width: chat, deciding a case, stopping payouts, lowering a level and the policy simulator. Two display problems were fixed. A microphone recording was not tried.
+All 456 tests pass on SQLite, and the suite also runs on a real PostgreSQL. GitHub repeats both on each push. In the running app, every screen was tried in the browser, and again at phone width: chat, deciding a case, stopping payouts, lowering a level and the policy simulator. Two display problems were fixed. A microphone recording was not tried.
 
 ## What does not work
 
 - **No photo of real damage and no real Indian English speech has been tested.** These are the two largest gaps.
-- **The Docker files have never been run.** Docker does not start on this computer. Only their format was checked.
-- **The GitHub checks have never run,** because nothing has been pushed.
+- **The whole Docker setup has never been run.** GitHub builds the image and checks that the web service answers. `compose.yaml`, which adds PostgreSQL, a worker and Ollama, is untested because Docker does not start on this computer.
 - No hosted demo yet.
 - Shopify was tested against a pretend server only.
 - An AI wrote nearly all test text and its right answers. No person has checked them.
@@ -92,8 +91,8 @@ All 455 tests pass on SQLite in a clean copy of the repository, and again on a r
 1. Damage photos: **left unmeasured, owner's decision on 2 January 2027.** The [guide](collection/DAMAGE_PHOTOS.md) stays in case that changes.
 2. Accept the terms for [Svarah](https://huggingface.co/datasets/ai4bharat/Svarah), the real Indian English speech.
 3. Check the labels in `data/synthetic/label_check.csv`.
-4. Repair Docker Desktop, so the Docker files can be tried.
-5. Say when to push. The repository is public and named `1`. Renaming it to `adrian` and choosing a licence come first.
+4. Repair Docker Desktop, so `compose.yaml` can be tried.
+5. Rename the public repository from `1` to `adrian`, and choose a licence.
 6. Create a Shopify development store, and an account for hosting the demo.
 7. Have a lawyer read the policies and [PRIVACY.md](PRIVACY.md).
 8. Answer the interview questions of each phase.
