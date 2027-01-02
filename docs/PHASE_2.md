@@ -66,7 +66,7 @@ Llama wrote 1,413 claims. Its blind second label matched on 1,141 (81%). Samples
 | **Llama 3.2 3B itself, no training** | 0 | **0.81 (0.72 to 0.88)** |
 
 - The rule fixed beforehand was the lowest threshold where 90% of answered claims are right. DistilBERT alone met it on only one of three seeds: it is often wrong while very sure.
-- Where DistilBERT (seed 0) and Llama agreed, 60 of 64 were right. That rule, seed 0 and the existing 0.60 threshold were committed (`0d14707`) before the test was run.
+- Where DistilBERT (seed 0) and Llama agreed, 60 of 64 were right. That rule, seed 0 and the existing 0.60 threshold were committed (`68cdb99`) before the test was run.
 - Claude wrote both Llama's label descriptions and these claims, which may flatter Llama.
 
 ### Claim type, on 300 synthetic test claims (run once)
