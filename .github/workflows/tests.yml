@@ -32,7 +32,15 @@ jobs:
       - run: uv sync --locked
       - run: uv run ruff check .
       - run: uv run ruff format --check .
-      - run: uv run pytest -n 4 --cov=adrian --cov-report=term
+      - name: Tests
+        shell: bash  # with pipefail, so a failed test still fails the step
+        run: uv run pytest -n 4 --cov=adrian --cov-report=term | tee tests.log
+      - name: Name the failed tests on the run's page
+        if: failure()
+        run: |
+          psql --version; pg_dump --version
+          echo "::error::$(pg_dump --version)"
+          grep -E '^(FAILED|ERROR|E  )' tests.log | cut -c1-400 | head -8 | sed 's/^/::error::/'
 
   screens:
     runs-on: ubuntu-latest
