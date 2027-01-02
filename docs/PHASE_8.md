@@ -55,7 +55,6 @@ With nothing cached, the downloads (about 2 GB for Llama, 1.1 GB for the other m
 | Automatic checks on GitHub: tests on both databases, screens, Docker image | `.github/workflows/tests.yml` |
 | Docker files | `Dockerfile`, `compose.yaml` |
 | Architecture, model cards, privacy notes | `docs/` |
-| Demo script, case study, resume lines, mock interview | `docs/job/` |
 
 Retraining the four small models gave exactly the files already in use.
 

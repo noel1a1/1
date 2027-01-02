@@ -8,3 +8,6 @@ __pycache__/
 var/
 data/private/
 .claude/
+
+# Resume, interview and demo notes stay on this computer
+docs/job/

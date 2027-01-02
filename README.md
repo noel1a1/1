@@ -88,7 +88,6 @@ The tests use pretend models, so they need no downloads, GPU or Ollama. They tak
 | [Model cards](docs/MODEL_CARDS.md) | What each model is for, how it scored, where it fails |
 | [Data and privacy](docs/PRIVACY.md) | What is kept, for how long, and which controls exist |
 | [Decisions](DECISIONS.md) | Each design choice and what was rejected |
-| [Case study](docs/job/CASE_STUDY.md) | The project in two pages |
 | Phase reports | [0](docs/PHASE_0.md) [1](docs/PHASE_1.md) [2](docs/PHASE_2.md) [3](docs/PHASE_3.md) [4](docs/PHASE_4.md) [5](docs/PHASE_5.md) [6](docs/PHASE_6.md) [7](docs/PHASE_7.md) [8](docs/PHASE_8.md) |
 
 ## Credits
